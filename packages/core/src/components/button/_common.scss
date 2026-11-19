@@ -141,7 +141,7 @@ $button-intents: (
 // Intent at each state
 $button-intent-states: (
   "primary": (
-    var(--bp-intent-primary-rest),
+    rebeccapurple,
     var(--bp-intent-primary-hover),
     var(--bp-intent-primary-active),
     var(--bp-intent-primary-foreground),
