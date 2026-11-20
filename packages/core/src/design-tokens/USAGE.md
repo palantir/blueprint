@@ -103,6 +103,15 @@ background-image: var(--bp-surface-layer-primary);
 
 The wrapping is triggered by the `com.blueprint.role: "stackable-layer"` annotation in the token JSON. The build system in `sd.config.ts` detects this role and applies the `linear-gradient()` wrapper during compilation.
 
+## Divider tokens
+
+Use divider colors for separators between content, including CardList items. Both tokens switch from black in light mode to white in dark mode.
+
+| Token                      | Light mode   | Dark mode    |
+| -------------------------- | ------------ | ------------ |
+| `--bp-divider-color`       | Black at 15% | White at 20% |
+| `--bp-divider-color-muted` | Black at 10% | White at 10% |
+
 ## Example: Button component
 
 The Button component (`src/components/button/`) demonstrates how surface and intent tokens work together. The key files are `_common.scss` (shared mixins) and `_button.scss` (component styles).

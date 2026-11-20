@@ -147,6 +147,7 @@ const BASE_TOKEN_SOURCES = [
     "src/design-tokens/tokens/base/palette.tokens.json",
     "src/design-tokens/tokens/base/intent.tokens.json",
     "src/design-tokens/tokens/base/surface.tokens.json",
+    "src/design-tokens/tokens/base/divider.tokens.json",
     "src/design-tokens/tokens/base/typography.tokens.json",
     "src/design-tokens/tokens/base/emphasis.tokens.json",
 ] as const;
@@ -164,6 +165,7 @@ const THEMES: readonly ThemeConfig[] = [
         include: BASE_TOKEN_SOURCES,
         sources: [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
+            "src/design-tokens/tokens/themes/dark/divider.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
         ],
         selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',

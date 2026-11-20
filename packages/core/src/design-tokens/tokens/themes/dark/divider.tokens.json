@@ -1,0 +1,20 @@
+{
+    "divider": {
+        "color": {
+            "$value": "{palette.white}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.2
+                }
+            }
+        },
+        "color-muted": {
+            "$value": "{palette.white}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.1
+                }
+            }
+        }
+    }
+}
