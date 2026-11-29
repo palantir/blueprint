@@ -28,6 +28,7 @@ import {
 } from "@blueprintjs/core";
 import { QueryList, Select } from "@blueprintjs/select";
 import { afterEach, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
+import { unmountWrappers } from "@blueprintjs/test-commons/vitest-utils";
 
 import { TimezoneSelect, type TimezoneSelectProps } from "../..";
 import { getCurrentTimezone } from "../../common/getTimezone";
@@ -53,7 +54,13 @@ describe("<TimezoneSelect>", () => {
         value: LOS_ANGELES_TZ,
     };
 
-    afterEach(() => onChange.mockClear());
+    let mountedWrappers: Array<ReactWrapper<TimezoneSelect>> = [];
+
+    afterEach(async () => {
+        onChange.mockClear();
+        await unmountWrappers(mountedWrappers);
+        mountedWrappers = [];
+    });
 
     it("should open popover when clicking on button target", () => {
         // remove isOpen from popoverProps
@@ -180,7 +187,9 @@ describe("<TimezoneSelect>", () => {
     });
 
     function mountTS(props: Partial<TimezoneSelectProps> = {}): ReactWrapper<TimezoneSelect> {
-        return mount(<TimezoneSelect {...DEFAULT_PROPS} {...props} />);
+        const wrapper: ReactWrapper<TimezoneSelect> = mount(<TimezoneSelect {...DEFAULT_PROPS} {...props} />);
+        mountedWrappers.push(wrapper);
+        return wrapper;
     }
 
     function findSelect(timezoneSelect: ReactWrapper<TimezoneSelect>) {
