@@ -6,8 +6,6 @@ import { render, screen, within } from "@testing-library/react";
 
 import { describe, expect, it } from "@blueprintjs/test-commons/vitest";
 
-import { Classes } from "../../common";
-
 import { Menu } from "./menu";
 import { MenuItem } from "./menuItem";
 import { MenuSection } from "./menuSection";
