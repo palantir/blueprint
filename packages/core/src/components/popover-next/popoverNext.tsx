@@ -337,11 +337,9 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
             const eventTarget = (
                 nativeEvent.composed ? nativeEvent.composedPath()[0] : nativeEvent.target
             ) as HTMLElement;
-            // if click was in target, target event listener will handle things, so don't close
-            if (
-                !Utils.elementIsOrContains(targetRef.current, eventTarget) ||
-                event.nativeEvent instanceof KeyboardEvent
-            ) {
+            // if click was in target, target event listener will handle things, so don't close. A key event can be
+            // native, from Overlay2's document listener, so check `nativeEvent` rather than `event.nativeEvent`.
+            if (!Utils.elementIsOrContains(targetRef.current, eventTarget) || nativeEvent instanceof KeyboardEvent) {
                 setOpenState(false, event);
             }
         },
