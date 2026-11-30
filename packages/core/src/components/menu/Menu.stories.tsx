@@ -15,6 +15,7 @@ import { PopoverNext } from "../popover-next/popoverNext";
 import { Menu } from "./menu";
 import { MenuDivider } from "./menuDivider";
 import { MenuItem } from "./menuItem";
+import { MenuSection } from "./menuSection";
 
 type MenuItemArg = React.ComponentProps<typeof MenuItem>;
 
@@ -39,7 +40,7 @@ const disabledArgs = ["large", "small"] as const satisfies ReadonlyArray<keyof R
 const meta: Meta<MenuStoryArgs> = {
     title: "Core/Menu",
     component: Menu,
-    subcomponents: { MenuItem, MenuDivider },
+    subcomponents: { MenuItem, MenuDivider, MenuSection },
     decorators: [storybookLayoutDecorator],
     parameters: {
         layout: "centered",
@@ -447,6 +448,50 @@ export const MenuDividerExample: Story = {
                         <MenuItem icon="folder-close" text="New folder" />
                         <MenuDivider />
                         <MenuItem icon="cog" text="Settings" />
+                    </Menu>
+                </Flex>
+            </Flex>
+        );
+    },
+};
+
+/**
+ * Use `MenuSection` to group items under a title. Set its `roleStructure` to match the `roleStructure` of its
+ * `MenuItem` children.
+ */
+export const MenuSectionExample: Story = {
+    name: "Section",
+    argTypes: {
+        size: { table: { disable: true } },
+    },
+    render: args => {
+        const { menuProps } = splitArgs(args);
+        return (
+            <Flex gap={4} alignItems="start">
+                <Flex flexDirection="column" gap={1} alignItems="center">
+                    <StoryLabel title="In a menu" />
+                    <Menu {...menuProps}>
+                        <MenuSection title="Edit">
+                            <MenuItem icon="cut" text="Cut" label="⌘X" />
+                            <MenuItem icon="duplicate" text="Copy" label="⌘C" />
+                        </MenuSection>
+                        <MenuSection title="View">
+                            <MenuItem icon="zoom-in" text="Zoom in" label="⌘+" />
+                            <MenuItem icon="zoom-out" text="Zoom out" label="⌘-" />
+                        </MenuSection>
+                    </Menu>
+                </Flex>
+                <Flex flexDirection="column" gap={1} alignItems="center">
+                    <StoryLabel title="In a listbox" />
+                    <Menu {...menuProps} role="listbox" aria-label="Locations">
+                        <MenuSection title="Recent Locations" roleStructure="listoption">
+                            <MenuItem icon="map-marker" text="London" roleStructure="listoption" selected={true} />
+                            <MenuItem icon="map-marker" text="New York" roleStructure="listoption" />
+                        </MenuSection>
+                        <MenuSection title="All Locations" roleStructure="listoption">
+                            <MenuItem icon="map-marker" text="Denver" roleStructure="listoption" />
+                            <MenuItem icon="map-marker" text="Palo Alto" roleStructure="listoption" />
+                        </MenuSection>
                     </Menu>
                 </Flex>
             </Flex>
