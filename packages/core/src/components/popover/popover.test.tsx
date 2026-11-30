@@ -308,6 +308,16 @@ describe("<Popover>", () => {
             expect(container.querySelector("[aria-haspopup]")).not.toBeInTheDocument();
         });
 
+        it("renders without aria-haspopup attr for hover interaction that includes the popover", () => {
+            const { container } = render(
+                <Popover content="content" interactionKind="hover" isOpen={true}>
+                    <Button text="target" />
+                </Popover>,
+            );
+
+            expect(container.querySelector("[aria-haspopup]")).not.toBeInTheDocument();
+        });
+
         it("applies fill class to target when fill={true}", () => {
             const { container } = render(
                 <Popover content="content" fill={true}>
