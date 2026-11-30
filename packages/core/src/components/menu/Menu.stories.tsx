@@ -494,6 +494,19 @@ export const MenuSectionExample: Story = {
                         </MenuSection>
                     </Menu>
                 </Flex>
+                <Flex flexDirection="column" gap={1} alignItems="center">
+                    <StoryLabel title="In a list" />
+                    <Menu {...menuProps} role="list" aria-label="Resources">
+                        <MenuSection title="Guides" roleStructure="listitem">
+                            <MenuItem icon="book" text="Getting started" roleStructure="listitem" />
+                            <MenuItem icon="book" text="Theming" roleStructure="listitem" />
+                        </MenuSection>
+                        <MenuSection title="Reference" roleStructure="listitem">
+                            <MenuItem icon="code" text="API" roleStructure="listitem" />
+                            <MenuItem icon="code" text="Changelog" roleStructure="listitem" />
+                        </MenuSection>
+                    </Menu>
+                </Flex>
             </Flex>
         );
     },
