@@ -10,6 +10,7 @@ import { Flex } from "@blueprintjs/labs";
 
 import { Intent, Size } from "../../common";
 import { Button } from "../button/buttons";
+import { H2 } from "../html/html";
 import { PopoverNext } from "../popover-next/popoverNext";
 
 import { Menu } from "./menu";
@@ -469,7 +470,7 @@ export const MenuSectionExample: Story = {
         return (
             <Flex gap={4} alignItems="start">
                 <Flex flexDirection="column" gap={1} alignItems="center">
-                    <StoryLabel title="In a menu" />
+                    <ColumnHeading title="In a menu" />
                     <Menu {...menuProps}>
                         <MenuSection title="Edit">
                             <MenuItem icon="cut" text="Cut" label="⌘X" />
@@ -482,7 +483,7 @@ export const MenuSectionExample: Story = {
                     </Menu>
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
-                    <StoryLabel title="In a listbox" />
+                    <ColumnHeading title="In a listbox" />
                     <Menu {...menuProps} role="listbox" aria-label="Locations">
                         <MenuSection title="Recent Locations" roleStructure="listoption">
                             <MenuItem icon="map-marker" text="London" roleStructure="listoption" selected={true} />
@@ -495,7 +496,7 @@ export const MenuSectionExample: Story = {
                     </Menu>
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
-                    <StoryLabel title="In a list" />
+                    <ColumnHeading title="In a list" />
                     <Menu {...menuProps} role="list" aria-label="Resources">
                         <MenuSection title="Guides" roleStructure="listitem">
                             <MenuItem icon="book" text="Getting started" roleStructure="listitem" />
@@ -549,3 +550,7 @@ export const SubmenuOpensOnHover: Story = {
         });
     },
 };
+
+function ColumnHeading({ title }: { title: string }) {
+    return <H2 style={{ fontSize: 12 }}>{title}</H2>;
+}
