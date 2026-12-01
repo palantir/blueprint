@@ -15,7 +15,7 @@
  */
 
 import classNames from "classnames";
-import { addDays, format, isSameMinute, isSameSecond } from "date-fns";
+import { addDays, format, startOfMinute, startOfSecond } from "date-fns";
 import type { DateFormatter, DayModifiers, DayMouseEventHandler, ModifiersClassNames } from "react-day-picker";
 
 import { Boundary, DISPLAYNAME_PREFIX, Divider } from "@blueprintjs/core";
@@ -60,8 +60,6 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
     };
 
     public static displayName = `${DISPLAYNAME_PREFIX}.DateRangePicker`;
-
-    private pendingSelection?: { selectedRange: DateRange; value: DateRange };
 
     // these will get merged with the user's own
     private modifiers: DayModifiers = {
@@ -155,13 +153,6 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         super.componentDidUpdate(prevProps);
 
         const isControlled = prevProps.value !== undefined && this.props.value !== undefined;
-        // consume the pending selection on the first update after it was emitted so it can't match a later value
-        const pendingSelection = this.pendingSelection;
-        this.pendingSelection = undefined;
-        const isPendingSelection =
-            pendingSelection != null &&
-            this.props.value != null &&
-            pendingSelection.value.every((date, index) => date?.getTime() === this.props.value![index]?.getTime());
 
         if (prevProps.contiguousCalendarMonths !== this.props.contiguousCalendarMonths) {
             const initialMonth = getInitialMonth(this.props, getInitialValue(this.props));
@@ -171,13 +162,9 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         if (
             isControlled &&
             (!DateUtils.areRangesEqual(prevProps.value!, this.props.value!) ||
-                prevProps.contiguousCalendarMonths !== this.props.contiguousCalendarMonths ||
-                isPendingSelection)
+                prevProps.contiguousCalendarMonths !== this.props.contiguousCalendarMonths)
         ) {
-            const value = isPendingSelection ? pendingSelection!.selectedRange : (this.props.value ?? NULL_RANGE);
-            if (value !== this.state.value) {
-                this.setState({ value });
-            }
+            this.setState({ value: this.props.value ?? NULL_RANGE });
         }
 
         if (this.props.selectedShortcutIndex !== prevProps.selectedShortcutIndex) {
@@ -234,14 +221,14 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
     }
 
     private maybeRenderTimePickers(isShowingOneMonth: boolean) {
-        const timePickerProps = this.getTimePickerProps();
-        if (timePickerProps == null) {
+        // timePrecision may be set as a root prop or as a property inside timePickerProps, so we need to check both
+        const { timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
+        if (timePrecision == null && timePickerProps === DateRangePicker.defaultProps.timePickerProps) {
             return null;
         }
 
-        const { timePrecision = timePickerProps.precision } = this.props;
         const isLongTimePicker =
-            timePickerProps.useAmPm ||
+            timePickerProps?.useAmPm ||
             timePrecision === TimePrecision.SECOND ||
             timePrecision === TimePrecision.MILLISECOND;
 
@@ -252,11 +239,13 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
                 })}
             >
                 <TimePicker
+                    precision={timePrecision}
                     {...timePickerProps}
                     onChange={this.handleTimeChangeLeftCalendar}
                     value={this.state.time[0]}
                 />
                 <TimePicker
+                    precision={timePrecision}
                     {...timePickerProps}
                     onChange={this.handleTimeChangeRightCalendar}
                     value={this.state.time[1]}
@@ -273,26 +262,29 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             value[dateIndex] != null ? DateUtils.clone(value[dateIndex]!) : this.getDefaultDate(dateIndex),
             newTime,
         );
-        const newDateRange: DateRange = [value[0], value[1]];
-        const isPartialSingleDayRange = this.props.allowSingleDayRange && (value[0] == null) !== (value[1] == null);
-        if (!isPartialSingleDayRange || value[dateIndex] != null) {
-            newDateRange[dateIndex] = newValue;
-        }
-        const newTimeRange: DateRange = [time[0], time[1]];
+        let newDateRange: DateRange = [value[0], value[1]];
+        let newTimeRange: DateRange = [time[0], time[1]];
         newTimeRange[dateIndex] = newTime;
 
-        const displayedTimeRange = this.getDisplayedTimeRange();
-        displayedTimeRange[dateIndex] = newTime;
-        const completedRange = isPartialSingleDayRange
-            ? this.getCompletedRange(newDateRange, displayedTimeRange)
-            : newDateRange;
+        const singleDate =
+            this.props.allowSingleDayRange && (value[0] == null) !== (value[1] == null) ? (value[0] ?? value[1]) : null;
+        if (singleDate == null) {
+            newDateRange[dateIndex] = newValue;
+        } else {
+            // with one day selected, use both displayed times on that day once the start is before the end
+            const displayedTimeRange = this.getDisplayedTimeRange();
+            displayedTimeRange[dateIndex] = newTime;
+            const singleDayRange = this.getSingleDayRange(singleDate, displayedTimeRange);
+            if (singleDayRange != null) {
+                newDateRange = singleDayRange;
+                newTimeRange = singleDayRange;
+            } else if (value[dateIndex] != null) {
+                newDateRange[dateIndex] = newValue;
+            }
+        }
 
-        this.pendingSelection = { selectedRange: newDateRange, value: completedRange };
-        this.props.onChange?.(completedRange);
-        this.setState({
-            time: completedRange === newDateRange ? newTimeRange : completedRange,
-            value: newDateRange,
-        });
+        this.props.onChange?.(newDateRange);
+        this.setState({ time: newTimeRange, value: newDateRange });
     };
 
     // When a user sets the time value before choosing a date, we need to pick a date for them
@@ -314,6 +306,35 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
 
         return otherDate;
     };
+
+    // matches what each TimePicker shows: its value, or its default when it has none, clamped to the bounds
+    private getDisplayedTimeRange(): NonNullDateRange {
+        const {
+            defaultValue,
+            minTime = TimePicker.defaultProps.minTime!,
+            maxTime = TimePicker.defaultProps.maxTime!,
+        } = this.props.timePickerProps ?? {};
+        const [startTime, endTime] = this.state.time;
+        return [
+            DateUtils.getTimeInRange(startTime ?? defaultValue ?? minTime, minTime, maxTime),
+            DateUtils.getTimeInRange(endTime ?? defaultValue ?? minTime, minTime, maxTime),
+        ];
+    }
+
+    // compares at the displayed precision so times that look equal don't form a range
+    private getSingleDayRange(date: Date, [startTime, endTime]: NonNullDateRange): NonNullDateRange | null {
+        const { timePickerProps, timePrecision } = this.props;
+        const precision = timePickerProps?.precision ?? timePrecision;
+        const truncate =
+            precision === TimePrecision.MILLISECOND
+                ? (d: Date) => d
+                : precision === TimePrecision.SECOND
+                  ? startOfSecond
+                  : startOfMinute;
+        const start = DateUtils.getDateTime(date, startTime)!;
+        const end = DateUtils.getDateTime(date, endTime)!;
+        return truncate(start) < truncate(end) ? [start, end] : null;
+    }
 
     private handleTimeChangeLeftCalendar = (time: Date) => {
         this.handleTimeChange(time, 0);
@@ -443,75 +464,16 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         this.props.onShortcutChange?.(shortcut, selectedShortcutIndex);
     };
 
-    private updateSelectedRange = (selectedRange: DateRange, selectedTimeRange?: DateRange) => {
-        const timeRange = selectedTimeRange ?? this.state.time;
-        const dateRange: DateRange = [
-            DateUtils.getDateTime(selectedRange[0], timeRange[0]),
-            DateUtils.getDateTime(selectedRange[1], timeRange[1]),
-        ];
-        const nextRange = dateRange.every((date, index) => date?.getTime() === this.state.value[index]?.getTime())
-            ? this.state.value
-            : dateRange;
-        const completedRange = this.getCompletedRange(nextRange, selectedTimeRange ?? this.getDisplayedTimeRange());
-        this.pendingSelection = { selectedRange: nextRange, value: completedRange };
+    private updateSelectedRange = (selectedRange: DateRange, selectedTimeRange: DateRange = this.state.time) => {
+        selectedRange[0] = DateUtils.getDateTime(selectedRange[0], selectedTimeRange[0]);
+        selectedRange[1] = DateUtils.getDateTime(selectedRange[1], selectedTimeRange[1]);
 
         if (this.props.value == null) {
             // uncontrolled range selection
-            this.setState({ time: completedRange === nextRange ? timeRange : completedRange, value: nextRange });
-        } else {
-            // batch an update with the parent's response so the pending selection is consumed even if it ignores onChange
-            this.forceUpdate();
+            this.setState({ time: selectedTimeRange, value: selectedRange });
         }
-        this.props.onChange?.(completedRange);
+        this.props.onChange?.(selectedRange);
     };
-
-    private getTimePickerProps(): DateRangePickerProps["timePickerProps"] {
-        const { timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
-        if (timePrecision == null && timePickerProps === DateRangePicker.defaultProps.timePickerProps) {
-            return undefined;
-        }
-        return { precision: timePrecision, ...timePickerProps };
-    }
-
-    // matches what each TimePicker shows: its value, or its default when it has none, clamped to the bounds
-    private getDisplayedTimeRange(): NonNullDateRange {
-        const {
-            defaultValue,
-            minTime = TimePicker.defaultProps.minTime!,
-            maxTime = TimePicker.defaultProps.maxTime!,
-        } = this.props.timePickerProps ?? {};
-        const [startTime, endTime] = this.state.time;
-        return [
-            DateUtils.getTimeInRange(startTime ?? defaultValue ?? minTime, minTime, maxTime),
-            DateUtils.getTimeInRange(endTime ?? defaultValue ?? minTime, minTime, maxTime),
-        ];
-    }
-
-    private getCompletedRange(selectedRange: DateRange, timeRange: DateRange): DateRange {
-        const timePickerProps = this.getTimePickerProps();
-        if (
-            !this.props.allowSingleDayRange ||
-            (selectedRange[0] == null) === (selectedRange[1] == null) ||
-            timePickerProps == null
-        ) {
-            return selectedRange;
-        }
-
-        const displayedTimeRange = this.getDisplayedTimeRange();
-        const startTime = timeRange[0] ?? displayedTimeRange[0];
-        const endTime = timeRange[1] ?? displayedTimeRange[1];
-        const selectedDate = selectedRange[0] ?? selectedRange[1]!;
-        const start = DateUtils.getDateTime(selectedDate, startTime)!;
-        const end = DateUtils.getDateTime(selectedDate, endTime)!;
-        const precision = timePickerProps.precision;
-        const isSameDisplayedTime =
-            precision === TimePrecision.MILLISECOND
-                ? DateUtils.isSameTime(start, end)
-                : precision === TimePrecision.SECOND
-                  ? isSameSecond(start, end)
-                  : isSameMinute(start, end);
-        return start < end && !isSameDisplayedTime ? [start, end] : selectedRange;
-    }
 }
 
 function getIsSingleMonthOnly(props: DateRangePickerProps): boolean {
