@@ -25,6 +25,7 @@ import { dayPickerClassNameOverrides } from "../../common/classes";
 import { DateRangeSelectionStrategy } from "../../common/dateRangeSelectionStrategy";
 import { combineModifiers, HOVERED_RANGE_MODIFIER } from "../../common/dayPickerModifiers";
 import { MonthAndYear } from "../../common/monthAndYear";
+import { getDefaultMaxTime, getDefaultMinTime } from "../../common/timeUnit";
 import { DatePickerProvider } from "../date-picker/datePickerContext";
 import { LOCALE, MAX_DATE, MIN_DATE } from "../dateConstants";
 import { DateFnsLocalizedComponent } from "../dateFnsLocalizedComponent";
@@ -165,8 +166,9 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
                 prevProps.contiguousCalendarMonths !== this.props.contiguousCalendarMonths)
         ) {
             // keep a one-day selection when the parent passes back the range it was completed to
-            if (!isSameDateTimeRange(this.props.value!, this.getCompletedRange(this.state.value))) {
-                this.setState({ value: this.props.value ?? NULL_RANGE });
+            const value = this.props.value ?? NULL_RANGE;
+            if (!isSameDateTimeRange(value, this.getCompletedRange(this.state.value))) {
+                this.setState({ value });
             }
         }
 
@@ -457,8 +459,8 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
 
         const {
             defaultValue,
-            minTime = TimePicker.defaultProps.minTime!,
-            maxTime = TimePicker.defaultProps.maxTime!,
+            minTime = getDefaultMinTime(),
+            maxTime = getDefaultMaxTime(),
         } = this.props.timePickerProps ?? {};
         const startTime = DateUtils.getTimeInRange(timeRange[0] ?? defaultValue ?? minTime, minTime, maxTime);
         const endTime = DateUtils.getTimeInRange(timeRange[1] ?? defaultValue ?? minTime, minTime, maxTime);

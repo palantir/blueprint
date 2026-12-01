@@ -1300,7 +1300,7 @@ describe("<DateRangePicker>", () => {
 
             dateRange.left.clickDay(10);
             dateRange.setTimeInput("minute", "right", 45);
-            const [start, end] = onChangeSpy.mock.lastCall![0] as DateRange;
+            const [start, end] = onChangeSpy.mock.lastCall?.[0] ?? [null, null];
 
             expect(start).not.toBeNull();
             expect(end).not.toBeNull();
