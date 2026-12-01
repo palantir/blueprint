@@ -58,6 +58,22 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = props => {
             </span>
         );
     }
+    if (props.href == null) {
+        return (
+            <button
+                className={classes}
+                disabled={props.disabled}
+                onClick={props.onClick as React.MouseEventHandler<HTMLElement> | undefined}
+                onFocus={props.onFocus as React.FocusEventHandler<HTMLElement> | undefined}
+                type="button"
+            >
+                {icon}
+                {props.text}
+                {props.children}
+            </button>
+        );
+    }
+
     return (
         <a
             className={classes}
