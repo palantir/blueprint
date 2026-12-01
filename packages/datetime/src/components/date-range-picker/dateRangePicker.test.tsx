@@ -1822,6 +1822,40 @@ describe("<DateRangePicker> partial-range time selection", () => {
         expect(lastRange.map(date => date?.getDate())).toEqual([14, 14]);
     });
 
+    it("does not restore an ignored pending selection when the parent later sets the same range", () => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        const { rerender } = renderWithTestingLibrary(
+            <DateRangePicker {...pickerProps} defaultValue={undefined} onChange={onChange} value={multiDayRange} />,
+        );
+        fireEvent.click(screen.getByRole("gridcell", { name: "12" }));
+        const ignoredRange = onChange.mock.lastCall![0];
+
+        rerender(
+            <DateRangePicker {...pickerProps} defaultValue={undefined} onChange={onChange} value={ignoredRange} />,
+        );
+        fireEvent.click(screen.getByRole("gridcell", { name: "14" }));
+
+        const lastRange = onChange.mock.lastCall![0];
+        expect(lastRange.map(date => date?.getDate())).toEqual([14, 14]);
+    });
+
+    it("does not treat equal time bounds passed as new dates as a bounds change", async () => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        const getProps = (): DateRangePickerProps => ({
+            ...pickerProps,
+            defaultValue: undefined,
+            onChange,
+            timePickerProps: { defaultValue: defaultTime, minTime: new Date(2024, 0, 10, 0) },
+        });
+        const { rerender } = renderWithTestingLibrary(<DateRangePicker {...getProps()} />);
+        rerender(<DateRangePicker {...getProps()} />);
+
+        fireEvent.click(await screen.findByRole("gridcell", { name: "10" }));
+        fireEvent.click(screen.getByRole("gridcell", { name: "12" }));
+
+        expect(onChange).toHaveBeenLastCalledWith([selectedDate, new Date(2024, 0, 12)]);
+    });
+
     it.each([false, true])(
         "keeps the calendar anchor when editing the missing end clock (controlled=%s)",
         isControlled => {

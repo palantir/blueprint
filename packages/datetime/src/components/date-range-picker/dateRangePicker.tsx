@@ -157,7 +157,9 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         super.componentDidUpdate(prevProps);
 
         const isControlled = prevProps.value !== undefined && this.props.value !== undefined;
+        // consume the pending selection on the first update after it was emitted so it can't match a later value
         const pendingSelection = this.pendingSelection;
+        this.pendingSelection = undefined;
         const isPendingSelection =
             pendingSelection != null &&
             this.props.value != null &&
@@ -174,7 +176,6 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
                 prevProps.contiguousCalendarMonths !== this.props.contiguousCalendarMonths ||
                 isPendingSelection)
         ) {
-            this.pendingSelection = undefined;
             const value = isPendingSelection ? pendingSelection!.selectedRange : (this.props.value ?? NULL_RANGE);
             if (value !== this.state.value) {
                 this.setState({ value });
@@ -191,8 +192,8 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             this.setState({ defaultTimeRange: [defaultTime, defaultTime] });
         } else if (
             timePickerProps != null &&
-            (prevProps.timePickerProps?.minTime !== timePickerProps.minTime ||
-                prevProps.timePickerProps?.maxTime !== timePickerProps.maxTime)
+            (prevProps.timePickerProps?.minTime?.getTime() !== timePickerProps.minTime?.getTime() ||
+                prevProps.timePickerProps?.maxTime?.getTime() !== timePickerProps.maxTime?.getTime())
         ) {
             const previousTimeRange = this.getDisplayedTimeRange(this.state.time, prevProps);
             this.setState({ time: this.getDisplayedTimeRange(previousTimeRange) });
@@ -279,7 +280,7 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         const newValue = DateUtils.getDateTime(
             value[dateIndex] != null ? DateUtils.clone(value[dateIndex]!) : this.getDefaultDate(dateIndex),
             newTime,
-        )!;
+        );
         const newDateRange: DateRange = [value[0], value[1]];
         const isPartialSingleDayRange = this.props.allowSingleDayRange && (value[0] == null) !== (value[1] == null);
         if (!isPartialSingleDayRange || value[dateIndex] != null) {
@@ -478,6 +479,9 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
                 time: nextTimeRange,
                 value: nextRange,
             });
+        } else {
+            // batch an update with the parent's response so the pending selection is consumed even if it ignores onChange
+            this.forceUpdate();
         }
         this.props.onChange?.(completedRange);
     };
