@@ -42,9 +42,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /**
- * With `allowSingleDayRange` and a `timePrecision`, selecting one day and choosing a start time
- * earlier than the end time emits both endpoints on that day. Ranges with equal or reversed
- * times stay partial.
+ * With `allowSingleDayRange` and a `timePrecision`, a single selected day is emitted with both endpoints
+ * on that day when the start time is earlier than the end time. Clicking another day still extends it.
+ * Ranges with equal or reversed times stay partial.
  */
 export const SingleDayTimeRange: Story = {
     name: "Single-day time range",

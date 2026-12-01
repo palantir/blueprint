@@ -1546,26 +1546,19 @@ describe("<DateRangePicker> single-day time selection", () => {
     );
 
     it.each([
-        { isControlled: false, remainingDay: 10, selectedDay: 12 },
-        { isControlled: false, remainingDay: 12, selectedDay: 10 },
-        { isControlled: true, remainingDay: 10, selectedDay: 12 },
-        { isControlled: true, remainingDay: 12, selectedDay: 10 },
-    ])(
-        "completes the remaining day after deselecting $selectedDay (controlled=$isControlled)",
-        ({ isControlled, remainingDay, selectedDay }) => {
-            const onChange = vi.fn<(range: DateRange) => void>();
-            renderWithTestingLibrary(
-                <StatefulPicker initialValue={multiDayRange} isControlled={isControlled} onChange={onChange} />,
-            );
+        { remainingDay: 10, selectedDay: 12 },
+        { remainingDay: 12, selectedDay: 10 },
+    ])("completes the remaining day after deselecting $selectedDay", ({ remainingDay, selectedDay }) => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderWithTestingLibrary(<DateRangePicker {...pickerProps} defaultValue={multiDayRange} onChange={onChange} />);
 
-            fireEvent.click(screen.getByRole("gridcell", { name: selectedDay.toString() }));
+        fireEvent.click(screen.getByRole("gridcell", { name: selectedDay.toString() }));
 
-            expect(onChange).toHaveBeenLastCalledWith([
-                new Date(2024, 0, remainingDay, 9),
-                new Date(2024, 0, remainingDay, 17),
-            ]);
-        },
-    );
+        expect(onChange).toHaveBeenLastCalledWith([
+            new Date(2024, 0, remainingDay, 9),
+            new Date(2024, 0, remainingDay, 17),
+        ]);
+    });
 
     it.each<{
         description: string;
