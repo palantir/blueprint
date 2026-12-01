@@ -70,18 +70,21 @@
   }
 }
 
-button.#{$ns}-breadcrumb {
+:where(button.#{$ns}-breadcrumb) {
+  appearance: none;
   background: none;
   border: none;
   cursor: pointer;
-  font-family: inherit;
-  line-height: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
   padding: 0;
   text-align: inherit;
+  text-transform: inherit;
+}
 
-  &:hover:not(:disabled) {
-    color: $pt-link-color;
-  }
+button.#{$ns}-breadcrumb:hover:not(:disabled) {
+  color: $pt-link-color;
 }
 
 .#{$ns}-breadcrumb-current {
