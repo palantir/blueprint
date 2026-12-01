@@ -16,10 +16,9 @@
 
 import type { Locale } from "date-fns";
 
-import type { DateRange, NonNullDateRange } from "../../common";
+import type { DateRange } from "../../common";
 
 export interface DateRangePickerState {
-    defaultTimeRange: NonNullDateRange;
     hoverValue?: DateRange;
     locale: Locale | undefined;
     value: DateRange;
