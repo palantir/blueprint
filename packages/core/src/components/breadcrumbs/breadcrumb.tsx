@@ -19,7 +19,7 @@ import classNames from "classnames";
 import { type ActionProps, Classes, DISPLAYNAME_PREFIX, type LinkProps } from "../../common";
 import { Icon } from "../icon/icon";
 
-export interface BreadcrumbProps extends ActionProps<HTMLAnchorElement>, LinkProps {
+export interface BreadcrumbProps extends ActionProps<HTMLAnchorElement | HTMLButtonElement>, LinkProps {
     children?: React.ReactNode;
 
     /** Whether this breadcrumb is the current breadcrumb. */
