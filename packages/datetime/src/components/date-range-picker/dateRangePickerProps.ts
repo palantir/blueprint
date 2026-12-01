@@ -49,9 +49,8 @@ export interface DateRangePickerProps
     /**
      * Called when the user selects a day.
      * If no days are selected, it will pass `[null, null]`.
-     * If only one day is selected, it will pass a partial range with one `null` endpoint,
-     * unless single-day ranges are allowed and, after a time change or deselecting one end of a range,
-     * the start time is earlier than the end time. In that case, both endpoints use that day with their times.
+     * If a start date is selected but not an end date, it will pass `[selectedDate, null]`.
+     * With `allowSingleDayRange`, editing the selected date's time fills the other end with the same day when the start is earlier than the end.
      * If both a start and end date are selected, it will pass `[startDate, endDate]`.
      */
     onChange?: (selectedDates: DateRange) => void;
