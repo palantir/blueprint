@@ -1622,31 +1622,6 @@ describe("<DateRangePicker> partial-range time selection", () => {
         expect(onChange).toHaveBeenLastCalledWith([selectedDate, null]);
     });
 
-    it("preserves the displayed clamped end time when the maximum time increases", () => {
-        const onChange = vi.fn<(range: DateRange) => void>();
-        const { rerender } = renderWithTestingLibrary(
-            <DateRangePicker
-                {...pickerProps}
-                onChange={onChange}
-                timePickerProps={{ defaultValue: defaultTime, maxTime: new Date(2024, 0, 10, 10) }}
-            />,
-        );
-        expect(screen.getAllByLabelText("hours (24hr clock)")[1]).toHaveValue(10);
-
-        rerender(
-            <DateRangePicker
-                {...pickerProps}
-                onChange={onChange}
-                timePickerProps={{ defaultValue: defaultTime, maxTime: new Date(2024, 0, 10, 18) }}
-            />,
-        );
-        expect(screen.getAllByLabelText("hours (24hr clock)")[1]).toHaveValue(10);
-
-        changeHour(0, 9);
-
-        expect(onChange).toHaveBeenLastCalledWith([new Date(2024, 0, 10, 9), new Date(2024, 0, 10, 10)]);
-    });
-
     it.each<{
         description: string;
         isComplete: boolean;
@@ -1837,23 +1812,6 @@ describe("<DateRangePicker> partial-range time selection", () => {
 
         const lastRange = onChange.mock.lastCall![0];
         expect(lastRange.map(date => date?.getDate())).toEqual([14, 14]);
-    });
-
-    it("does not treat equal time bounds passed as new dates as a bounds change", async () => {
-        const onChange = vi.fn<(range: DateRange) => void>();
-        const getProps = (): DateRangePickerProps => ({
-            ...pickerProps,
-            defaultValue: undefined,
-            onChange,
-            timePickerProps: { defaultValue: defaultTime, minTime: new Date(2024, 0, 10, 0) },
-        });
-        const { rerender } = renderWithTestingLibrary(<DateRangePicker {...getProps()} />);
-        rerender(<DateRangePicker {...getProps()} />);
-
-        fireEvent.click(await screen.findByRole("gridcell", { name: "10" }));
-        fireEvent.click(screen.getByRole("gridcell", { name: "12" }));
-
-        expect(onChange).toHaveBeenLastCalledWith([selectedDate, new Date(2024, 0, 12)]);
     });
 
     it.each([false, true])(
