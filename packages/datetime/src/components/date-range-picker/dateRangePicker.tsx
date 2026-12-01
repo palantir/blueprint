@@ -220,12 +220,18 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         ];
     }
 
-    private maybeRenderTimePickers(isShowingOneMonth: boolean) {
+    private isShowingTimePickers() {
         // timePrecision may be set as a root prop or as a property inside timePickerProps, so we need to check both
         const { timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
-        if (timePrecision == null && timePickerProps === DateRangePicker.defaultProps.timePickerProps) {
+        return timePrecision != null || timePickerProps !== DateRangePicker.defaultProps.timePickerProps;
+    }
+
+    private maybeRenderTimePickers(isShowingOneMonth: boolean) {
+        if (!this.isShowingTimePickers()) {
             return null;
         }
+
+        const { timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
 
         const isLongTimePicker =
             timePickerProps?.useAmPm ||
@@ -444,7 +450,25 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         // state, at leasts until the mouse moves again
         this.setState({ hoverValue: nextValue });
         this.props.onHoverChange?.(nextValue, selectedDay, boundary);
-        this.updateSelectedRange(nextValue);
+
+        // deselecting one end of a multi-day range keeps the remaining day with both displayed times
+        const [start, end] = this.state.value;
+        const remainingDate = (nextValue[0] == null) !== (nextValue[1] == null) ? (nextValue[0] ?? nextValue[1]) : null;
+        const isDeselection =
+            this.props.allowSingleDayRange &&
+            this.isShowingTimePickers() &&
+            start != null &&
+            end != null &&
+            remainingDate != null &&
+            (DateUtils.isSameDay(remainingDate, start) || DateUtils.isSameDay(remainingDate, end));
+        const singleDayRange = isDeselection
+            ? this.getSingleDayRange(remainingDate, this.getDisplayedTimeRange())
+            : null;
+        if (singleDayRange != null) {
+            this.updateSelectedRange(singleDayRange, singleDayRange);
+        } else {
+            this.updateSelectedRange(nextValue);
+        }
     };
 
     private handleShortcutClick = (shortcut: DateRangeShortcut, selectedShortcutIndex: number) => {

@@ -1498,6 +1498,7 @@ describe("<DateRangePicker>", () => {
 describe("<DateRangePicker> partial-range time selection", () => {
     const selectedDate = new Date(2024, 0, 10);
     const defaultTime = new Date(2024, 0, 10, 17);
+    const multiDayRange: DateRange = [new Date(2024, 0, 10, 9), new Date(2024, 0, 12, 17)];
     const pickerProps: DateRangePickerProps = {
         allowSingleDayRange: true,
         defaultValue: [new Date(2024, 0, 10, 8), null],
@@ -1620,6 +1621,52 @@ describe("<DateRangePicker> partial-range time selection", () => {
         changeHour(1, 18);
 
         expect(onChange).toHaveBeenLastCalledWith([defaultTime, new Date(2024, 0, 10, 18)]);
+    });
+
+    it.each([
+        { isControlled: false, remainingDay: 10, selectedDay: 12 },
+        { isControlled: false, remainingDay: 12, selectedDay: 10 },
+        { isControlled: true, remainingDay: 10, selectedDay: 12 },
+        { isControlled: true, remainingDay: 12, selectedDay: 10 },
+    ])(
+        "completes the remaining day after deselecting $selectedDay (controlled=$isControlled)",
+        ({ isControlled, remainingDay, selectedDay }) => {
+            const onChange = vi.fn<(range: DateRange) => void>();
+            renderWithTestingLibrary(
+                <StatefulPicker initialValue={multiDayRange} isControlled={isControlled} onChange={onChange} />,
+            );
+
+            fireEvent.click(screen.getByRole("gridcell", { name: selectedDay.toString() }));
+
+            expect(onChange).toHaveBeenLastCalledWith([
+                new Date(2024, 0, remainingDay, 9),
+                new Date(2024, 0, remainingDay, 17),
+            ]);
+        },
+    );
+
+    it.each<{ description: string; expectedRange: DateRange; props: DateRangePickerProps; selectedDay: number }>([
+        {
+            description: "keeps deselection partial when single-day ranges are disabled",
+            expectedRange: [multiDayRange[0], null],
+            props: { allowSingleDayRange: false },
+            selectedDay: 12,
+        },
+        {
+            description: "keeps a new range partial when clicking outside a complete range",
+            expectedRange: [new Date(2024, 0, 14, 9), null],
+            props: {},
+            selectedDay: 14,
+        },
+    ])("$description", ({ expectedRange, props, selectedDay }) => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderWithTestingLibrary(
+            <DateRangePicker {...pickerProps} {...props} defaultValue={multiDayRange} onChange={onChange} />,
+        );
+
+        fireEvent.click(screen.getByRole("gridcell", { name: selectedDay.toString() }));
+
+        expect(onChange).toHaveBeenLastCalledWith(expectedRange);
     });
 
     it.each([false, true])("completes the range when editing the missing end clock (controlled=%s)", isControlled => {
