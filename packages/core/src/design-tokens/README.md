@@ -22,7 +22,6 @@ Tokens are available as CSS custom properties on `:root`:
 | Palette     | `--bp-palette-*`     | Raw color values (gray, blue, green, etc.)          |
 | Intent      | `--bp-intent-*`      | Semantic colors (primary, success, warning, danger) |
 | Surface     | `--bp-surface-*`     | Backgrounds, borders, shadows, spacing, z-index     |
-| Divider     | `--bp-divider-*`     | Theme-aware content separator colors                |
 | Typography  | `--bp-typography-*`  | Font families, sizes, weights, line heights, colors |
 | Iconography | `--bp-iconography-*` | Icon sizes and colors                               |
 | Emphasis    | `--bp-emphasis-*`    | Focus rings, transitions, easing                    |
@@ -37,7 +36,7 @@ pnpm run build:tokens  # Generate tokens
 
 ### Token Structure
 
-Tokens follow the [DTCG](https://tr.designtokens.org/format/) specification. Source files live in `tokens/base/` (6 files: palette, intent, surface, divider, typography, emphasis) with theme overrides in `tokens/themes/` (which currently includes only dark tokens).
+Tokens follow the [DTCG](https://tr.designtokens.org/format/) specification. Source files live in `tokens/base/` (5 files: palette, intent, surface, typography, emphasis) with theme overrides in `tokens/themes/` (which currently includes only dark tokens).
 
 Each token uses these standard DTCG properties:
 
