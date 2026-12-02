@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: Preserve custom intent text colors inside nested dark scopes
+  links:
+  - https://github.com/palantir/blueprint/pull/8471

@@ -18,6 +18,18 @@ Five intent types are defined in `tokens/base/intent.tokens.json`, each with int
 
 Intent tokens do not change between light and dark themes — the same blue is used for `primary` in both modes. Theme-specific adjustments happen at the surface layer (e.g. `--bp-surface-background-color-primary-rest`) which derives from intent tokens but applies lightness/chroma scaling per theme.
 
+## Intent text tokens
+
+The text tokens in `tokens/base/typography.tokens.json` and `tokens/themes/dark/typography.tokens.json` have different light and dark defaults. In browsers supporting `light-dark()`, the build exposes each primary, success, warning, and danger text token once on `:root`:
+
+```css
+--bp-typography-color-primary-rest: light-dark(var(--bp-palette-blue-2), var(--bp-palette-blue-5));
+```
+
+`.bp6-dark` and `[data-bp-color-scheme="dark"]` select the dark value through `color-scheme: dark`. They do not redeclare these public text tokens, so a custom token value on an ancestor is inherited by nested dark content. Browsers without `light-dark()` support retain separate light and dark token declarations.
+
+If a custom theme contains both light and dark values and spans scopes of both modes, assign a `light-dark(light, dark)` value to the public token. A single fixed color remains fixed across nested scopes.
+
 ## Surface tokens
 
 Surface tokens control the structural and spatial properties shared across components: borders, border-radius, shadows, spacing, and background colors. They are defined in `tokens/base/surface.tokens.json` with dark-mode overrides in `tokens/themes/dark/surface.tokens.json`.
