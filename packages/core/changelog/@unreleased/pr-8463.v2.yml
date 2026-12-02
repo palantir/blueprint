@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: "[core] Fix NumericInput text field alignment inside a Label"
+  links:
+  - https://github.com/palantir/blueprint/pull/8463
