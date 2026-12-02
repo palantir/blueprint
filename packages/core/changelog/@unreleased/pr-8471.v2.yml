@@ -1,5 +1,5 @@
 type: fix
 fix:
-  description: Preserve custom intent text colors inside nested dark scopes
+  description: Expose typography color theme overrides across light and dark scopes
   links:
   - https://github.com/palantir/blueprint/pull/8471

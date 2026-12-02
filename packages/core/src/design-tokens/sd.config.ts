@@ -117,8 +117,6 @@ type FormatOptions = {
     readonly outputReferences: boolean;
     readonly selector: string;
     readonly onlySourceTokens: boolean;
-    readonly themeName: string;
-    readonly darkIntentTextValues: Readonly<Record<string, unknown>>;
 };
 
 /**
@@ -133,13 +131,17 @@ type ThemeConfig = {
     readonly destination: string;
 };
 
+/** A resolved build plan pairing a theme name with its Style Dictionary {@link Config}. */
+type BuildPlan = {
+    readonly themeName: string;
+    readonly config: Config;
+};
+
 // -- Constants ----------------------------------------------------------------
 
 /** CSS `@supports` query for relative color syntax, used for progressive enhancement. */
 const SUPPORTS_RELATIVE_COLOR = "@supports (color: oklch(from var(--any-color) l c h))";
-const SUPPORTS_LIGHT_DARK = "@supports (color: light-dark(white, black))";
-const SUPPORTS_NO_LIGHT_DARK = "@supports not (color: light-dark(white, black))";
-const INTENT_TEXT_TOKEN = /^bp-typography-color-(?:primary|success|warning|danger)-(?:rest|hover|active|disabled)$/;
+const TYPOGRAPHY_COLOR_PREFIX = "bp-typography-color-";
 
 /** Base token sources in dependency order, from raw values to higher-level semantic tokens. */
 const BASE_TOKEN_SOURCES = [
@@ -841,15 +843,11 @@ const parseFormatOptions = (options: unknown): FormatOptions => {
     const outputReferences = obj?.outputReferences;
     const selector = obj?.selector;
     const onlySourceTokens = obj?.onlySourceTokens;
-    const themeName = obj?.themeName;
-    const darkIntentTextValues = parseObject(obj?.darkIntentTextValues);
 
     return {
         outputReferences: typeof outputReferences === "boolean" ? outputReferences : false,
         selector: typeof selector === "string" ? selector : ":root",
         onlySourceTokens: typeof onlySourceTokens === "boolean" ? onlySourceTokens : false,
-        themeName: typeof themeName === "string" ? themeName : "light",
-        darkIntentTextValues: darkIntentTextValues ?? {},
     };
 };
 
@@ -879,48 +877,36 @@ const applyRoleToValue = (value: string, token: TransformedToken): string => {
 const formatBaseDeclaration = (classification: TokenClassification, token: TransformedToken): string => {
     const finalValue = applyRoleToValue(classification.fallbackValue, token);
     const comment = classification.description !== undefined ? ` /** ${classification.description} */` : "";
+    if (classification.name.startsWith(TYPOGRAPHY_COLOR_PREFIX)) {
+        return `  --${classification.name}-default: ${finalValue};${comment}\n${formatTypographyColorAlias(classification.name)}`;
+    }
     return `  --${classification.name}: ${finalValue};${comment}`;
 };
+
+const formatTypographyColorAlias = (name: string): string =>
+    `  --${name}: var(--bp-theme-${name.slice(3)}, var(--${name}-default));`;
 
 /** Formats a CSS custom property declaration for the `@supports` enhanced block. */
 const formatEnhancedDeclaration = (classification: TokenClassification, token: TransformedToken): string => {
     const modernValue = classification.modernValue;
     if (modernValue === undefined) return "";
     const finalValue = applyRoleToValue(modernValue, token);
-    return `  --${classification.name}: ${finalValue};`;
-};
-
-const formatConditionalBlock = (condition: string, selector: string, declarations: readonly string[]): string =>
-    [condition + " {", `  ${selector} {`, ...declarations.map(declaration => "  " + declaration), "  }", "}"].join(
-        "\n",
-    );
-
-const collectDarkIntentTextValues = (tokens: readonly TransformedToken[]): Readonly<Record<string, string>> => {
-    const fallbackMap = makeFallbackMap(tokens, buildTokenMap(tokens));
-    const values: Record<string, string> = {};
-    for (const token of tokens) {
-        if (token.isSource && INTENT_TEXT_TOKEN.test(token.name)) {
-            const classification = classifyToken(token, fallbackMap, true);
-            if (classification.modernValue !== undefined) {
-                throw new Error(`Mode-aware intent text token ${token.name} requires a static dark value`);
-            }
-            values[token.name] = classification.fallbackValue;
-        }
+    if (classification.name.startsWith(TYPOGRAPHY_COLOR_PREFIX)) {
+        return `  --${classification.name}-default: ${finalValue};`;
     }
-    return values;
+    return `  --${classification.name}: ${finalValue};`;
 };
 
 /**
  * Generates the full CSS output with progressive enhancement.
- * Emits base values, then modern color syntax and mode-aware intent text values for capable browsers.
+ * Emits a base block with hex fallbacks for all tokens, followed by an `@supports`
+ * block that overrides derived tokens with modern color syntax for capable browsers.
  */
 const formatProgressiveEnhancementCss = (
     tokens: readonly TransformedToken[],
     selector: string,
     onlySourceTokens: boolean,
     outputReferences: boolean,
-    themeName: string,
-    darkIntentTextValues: Readonly<Record<string, unknown>>,
 ): string => {
     // Build the full token map and fallback map from ALL tokens (including non-source)
     // so that reference resolution and derived-color fallback computation works correctly.
@@ -930,54 +916,35 @@ const formatProgressiveEnhancementCss = (
     // Filter to only source tokens for output when requested.
     const outputTokens = onlySourceTokens ? tokens.filter(t => t.isSource) : tokens;
     const classifications = outputTokens.map(token => classifyToken(token, fallbackMap, outputReferences));
-
-    const classifiedTokens = classifications.map((classification, index) => ({
-        classification,
-        token: outputTokens[index],
-    }));
-    const intentTextTokens = classifiedTokens.filter(({ classification }) =>
-        INTENT_TEXT_TOKEN.test(classification.name),
-    );
-    const baseTokens =
-        themeName === "dark"
-            ? classifiedTokens.filter(({ classification }) => !INTENT_TEXT_TOKEN.test(classification.name))
-            : classifiedTokens;
+    const typographyColorAliases = classifications
+        .filter(classification => classification.name.startsWith(TYPOGRAPHY_COLOR_PREFIX))
+        .map(classification => formatTypographyColorAlias(classification.name));
 
     const header = `/**\n * Do not edit directly, this file was auto-generated.\n */\n\n${selector} {`;
-    const baseDeclarations = baseTokens.map(({ classification, token }) =>
-        formatBaseDeclaration(classification, token),
+    const baseDeclarations = classifications.map((classification, index) =>
+        formatBaseDeclaration(classification, outputTokens[index]),
     );
-    // Token-only stylesheets also need the scheme for light-dark() to resolve inside dark scopes.
-    if (themeName === "dark") {
-        baseDeclarations.unshift("  color-scheme: dark;");
-    }
-    const blocks = [[header, ...baseDeclarations, "}"].join("\n")];
 
-    const enhancedDeclarations = baseTokens
-        .filter(({ classification }) => classification.modernValue !== undefined)
-        .map(({ classification, token }) => formatEnhancedDeclaration(classification, token));
-    if (enhancedDeclarations.length > 0) {
-        blocks.push(formatConditionalBlock(SUPPORTS_RELATIVE_COLOR, selector, enhancedDeclarations));
-    }
+    const enhancedTokens = classifications
+        .map((classification, index) => ({ classification, token: outputTokens[index] }))
+        .filter(({ classification }) => classification.modernValue !== undefined);
 
-    if (themeName === "light") {
-        const declarations = intentTextTokens.map(({ classification, token }) => {
-            const darkValue = darkIntentTextValues[classification.name];
-            if (typeof darkValue !== "string" || classification.modernValue !== undefined) {
-                throw new Error(`Missing static dark value for mode-aware intent text token ${classification.name}`);
-            }
-            const lightValue = applyRoleToValue(classification.fallbackValue, token);
-            return `  --${classification.name}: light-dark(${lightValue}, ${darkValue});`;
-        });
-        blocks.push(formatConditionalBlock(SUPPORTS_LIGHT_DARK, selector, declarations));
-    } else if (intentTextTokens.length > 0) {
-        const declarations = intentTextTokens.map(({ classification, token }) =>
-            formatBaseDeclaration(classification, token),
-        );
-        blocks.push(formatConditionalBlock(SUPPORTS_NO_LIGHT_DARK, selector, declarations));
+    const baseBlock = [header, ...baseDeclarations, "}"].join("\n");
+    const themeRootBlock = onlySourceTokens ? "" : `\n.bp6-theme-root {\n${typographyColorAliases.join("\n")}\n}\n`;
+
+    if (enhancedTokens.length === 0) {
+        return baseBlock + "\n" + themeRootBlock;
     }
 
-    return blocks.join("\n\n") + "\n";
+    const supportsHeader = `\n${SUPPORTS_RELATIVE_COLOR} {\n  ${selector} {`;
+    const enhancedDeclarations = enhancedTokens.map(
+        ({ classification, token }) => "  " + formatEnhancedDeclaration(classification, token),
+    );
+    const supportsFooter = "  }\n}";
+
+    const supportsBlock = [supportsHeader, ...enhancedDeclarations, supportsFooter].join("\n");
+
+    return baseBlock + "\n" + themeRootBlock + supportsBlock + "\n";
 };
 
 // -- Initialization -----------------------------------------------------------
@@ -1014,16 +981,8 @@ const initializeStyleDictionary = (sd: typeof StyleDictionary): void => {
     sd.registerFormat({
         name: "bp/css/variables",
         format: ({ dictionary, options }) => {
-            const { selector, onlySourceTokens, outputReferences, themeName, darkIntentTextValues } =
-                parseFormatOptions(options);
-            return formatProgressiveEnhancementCss(
-                dictionary.allTokens,
-                selector,
-                onlySourceTokens,
-                outputReferences,
-                themeName,
-                darkIntentTextValues,
-            );
+            const { selector, onlySourceTokens, outputReferences } = parseFormatOptions(options);
+            return formatProgressiveEnhancementCss(dictionary.allTokens, selector, onlySourceTokens, outputReferences);
         },
     });
 };
@@ -1031,7 +990,7 @@ const initializeStyleDictionary = (sd: typeof StyleDictionary): void => {
 // -- Theme Configuration ------------------------------------------------------
 
 /** Converts a {@link ThemeConfig} into a full Style Dictionary {@link Config} object. */
-const makeThemeConfig = (theme: ThemeConfig, darkIntentTextValues: Readonly<Record<string, string>> = {}): Config => ({
+const makeThemeConfig = (theme: ThemeConfig): Config => ({
     include: theme.include ? [...theme.include] : undefined,
     source: [...theme.sources],
     preprocessors: ["tokens-studio"],
@@ -1047,8 +1006,6 @@ const makeThemeConfig = (theme: ThemeConfig, darkIntentTextValues: Readonly<Reco
                         outputReferences: true,
                         selector: theme.selector,
                         onlySourceTokens: theme.include !== undefined,
-                        themeName: theme.name,
-                        darkIntentTextValues,
                     },
                 },
             ],
@@ -1058,31 +1015,34 @@ const makeThemeConfig = (theme: ThemeConfig, darkIntentTextValues: Readonly<Reco
 
 // -- Build Execution ----------------------------------------------------------
 
-const executeThemeBuild = async (themeName: string, sd: StyleDictionary): Promise<void> => {
+/** Creates a {@link BuildPlan} for each theme configuration. */
+const planBuilds = (themes: readonly ThemeConfig[]): readonly BuildPlan[] =>
+    themes.map(theme => ({
+        themeName: theme.name,
+        config: makeThemeConfig(theme),
+    }));
+
+/** Executes a single build plan by instantiating Style Dictionary and building all platforms. */
+const executeBuildPlan = async (plan: BuildPlan): Promise<void> => {
+    const sd = new StyleDictionary(plan.config);
     try {
         await sd.buildAllPlatforms();
     } catch (error) {
-        console.error(`Error building theme "${themeName}":`, error);
+        console.error(`Error building theme "${plan.themeName}":`, error);
         throw error;
     }
 };
 
 /**
- * Entry point: reads dark token values before emitting the light tokens so their defaults can be paired.
+ * Entry point: initializes Style Dictionary, plans builds for all themes, and
+ * executes them sequentially. This is the main export consumed by the build script.
  */
 export const buildAllThemes = async (): Promise<void> => {
     initializeStyleDictionary(StyleDictionary);
-    const darkTheme = THEMES.find(theme => theme.name === "dark");
-    if (darkTheme === undefined) {
-        throw new Error("Dark theme token configuration is required");
-    }
-    const darkSd = new StyleDictionary(makeThemeConfig(darkTheme));
-    const darkTokens = await darkSd.getPlatformTokens("css");
-    const darkIntentTextValues = collectDarkIntentTextValues(darkTokens.allTokens);
+    const plans = planBuilds(THEMES);
 
-    for (const theme of THEMES) {
-        console.info(`Planned build for theme: ${theme.name}`);
-        const sd = theme.name === "dark" ? darkSd : new StyleDictionary(makeThemeConfig(theme, darkIntentTextValues));
-        await executeThemeBuild(theme.name, sd);
+    for (const plan of plans) {
+        console.info(`Planned build for theme: ${plan.themeName}`);
+        await executeBuildPlan(plan);
     }
 };

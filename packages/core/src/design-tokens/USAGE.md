@@ -18,17 +18,36 @@ Five intent types are defined in `tokens/base/intent.tokens.json`, each with int
 
 Intent tokens do not change between light and dark themes — the same blue is used for `primary` in both modes. Theme-specific adjustments happen at the surface layer (e.g. `--bp-surface-background-color-primary-rest`) which derives from intent tokens but applies lightness/chroma scaling per theme.
 
-## Intent text tokens
+## Typography color tokens
 
-The text tokens in `tokens/base/typography.tokens.json` and `tokens/themes/dark/typography.tokens.json` have different light and dark defaults. In browsers supporting `light-dark()`, the build exposes each primary, success, warning, and danger text token once on `:root`:
+Each `--bp-typography-color-*` token resolves from a mode-specific `-default` token and an optional inherited `--bp-theme-typography-color-*` override. For example, the generated CSS for primary text at rest follows this pattern:
 
 ```css
---bp-typography-color-primary-rest: light-dark(var(--bp-palette-blue-2), var(--bp-palette-blue-5));
+:root {
+    --bp-typography-color-primary-rest-default: var(--bp-palette-blue-2);
+    --bp-typography-color-primary-rest: var(
+        --bp-theme-typography-color-primary-rest,
+        var(--bp-typography-color-primary-rest-default)
+    );
+}
+
+.bp6-theme-root {
+    --bp-typography-color-primary-rest: var(
+        --bp-theme-typography-color-primary-rest,
+        var(--bp-typography-color-primary-rest-default)
+    );
+}
+
+.bp6-dark {
+    --bp-typography-color-primary-rest-default: var(--bp-palette-blue-5);
+    --bp-typography-color-primary-rest: var(
+        --bp-theme-typography-color-primary-rest,
+        var(--bp-typography-color-primary-rest-default)
+    );
+}
 ```
 
-`.bp6-dark` and `[data-bp-color-scheme="dark"]` select the dark value through `color-scheme: dark`. They do not redeclare these public text tokens, so a custom token value on an ancestor is inherited by nested dark content. Browsers without `light-dark()` support retain separate light and dark token declarations.
-
-If a custom theme contains both light and dark values and spans scopes of both modes, assign a `light-dark(light, dark)` value to the public token. A single fixed color remains fixed across nested scopes.
+The same pattern applies to muted text and every default, primary, success, warning, and danger text state. Dark scopes change the default and redeclare the public alias, while an inherited theme override continues to take precedence. The `.bp6-theme-root` declaration lets an override set on that element resolve there, even when the root document has no override. Theme providers should set `--bp-theme-typography-color-*` on each theme root, including portal roots, and leave `--bp-typography-color-*-default` and `--bp-typography-color-*` to Blueprint.
 
 ## Surface tokens
 
