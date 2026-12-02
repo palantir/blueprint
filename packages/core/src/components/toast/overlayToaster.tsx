@@ -150,14 +150,18 @@ export class OverlayToaster extends AbstractPureComponent<OverlayToasterProps, O
     // auto-incrementing identifier for un-keyed toasts
     private toastId = 0;
 
-    private toastRefs: Record<string, React.RefObject<HTMLElement>> = {};
-
-    /** Compute a new collection of toast refs (usually after updating toasts) */
-    private getToastRefs = (toasts: ToastOptions[]) => {
-        return toasts.reduce<typeof this.toastRefs>((refs, toast) => {
-            refs[toast.key!] = createRef<HTMLElement>();
+    /**
+     * Compute a new collection of toast refs (usually after updating toasts). A toast keeps the same ref for as long
+     * as it is shown, so that its exit transition runs on its own DOM element.
+     */
+    private getToastRefs = (toasts: ToastOptions[], prevRefs: OverlayToasterState["toastRefs"]) => {
+        // toast keys come from the user, so use a map without a prototype (a key like "__proto__" or "valueOf"
+        // must not read or write Object.prototype) and only reuse refs that are own properties of the old map
+        return toasts.reduce<OverlayToasterState["toastRefs"]>((refs, toast) => {
+            const key = toast.key!;
+            refs[key] = Object.prototype.hasOwnProperty.call(prevRefs, key) ? prevRefs[key] : createRef<HTMLElement>();
             return refs;
-        }, {});
+        }, Object.create(null));
     };
 
     public show(props: ToastProps, key?: string) {
@@ -227,7 +231,7 @@ export class OverlayToaster extends AbstractPureComponent<OverlayToasterProps, O
     private updateToastsInState(getNewToasts: (toasts: ToastOptions[]) => ToastOptions[]) {
         this.setState(prevState => {
             const toasts = getNewToasts(prevState.toasts);
-            return { toastRefs: this.getToastRefs(toasts), toasts };
+            return { toastRefs: this.getToastRefs(toasts, prevState.toastRefs), toasts };
         });
     }
 
@@ -240,7 +244,7 @@ export class OverlayToaster extends AbstractPureComponent<OverlayToasterProps, O
                 }
                 return !matchesKey;
             });
-            return { toastRefs: this.getToastRefs(toasts), toasts };
+            return { toastRefs: this.getToastRefs(toasts, prevState.toastRefs), toasts };
         });
     }
 
@@ -264,7 +268,7 @@ export class OverlayToaster extends AbstractPureComponent<OverlayToasterProps, O
                 canEscapeKeyClose={this.props.canEscapeKeyClear}
                 canOutsideClickClose={false}
                 className={classes}
-                childRefs={this.toastRefs}
+                childRefs={this.state.toastRefs}
                 enforceFocus={false}
                 hasBackdrop={false}
                 isOpen={this.state.toasts.length > 0 || Children.count(this.props.children) > 0}
@@ -297,7 +301,9 @@ export class OverlayToaster extends AbstractPureComponent<OverlayToasterProps, O
 
     private renderToast = (toast: ToastOptions) => {
         const { key, ...toastProps } = toast;
-        return <Toast key={key} {...toastProps} onDismiss={this.getDismissHandler(toast)} />;
+        // Overlay2 uses this ref (via `childRefs`) as the toast's transition node, so it must be on the toast element.
+        const ref = this.state.toastRefs[key] as React.RefObject<HTMLDivElement> | undefined;
+        return <Toast key={key} {...toastProps} ref={ref} onDismiss={this.getDismissHandler(toast)} />;
     };
 
     private createToastOptions(props: ToastProps, key = `toast-${this.toastId++}`) {
