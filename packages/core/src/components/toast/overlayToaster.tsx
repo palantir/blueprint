@@ -22,6 +22,7 @@ import { AbstractPureComponent, Classes, Position } from "../../common";
 import { TOASTER_CREATE_NULL, TOASTER_MAX_TOASTS_INVALID, TOASTER_WARN_INLINE } from "../../common/errors";
 import { DISPLAYNAME_PREFIX } from "../../common/props";
 import { isNodeEnv } from "../../common/utils";
+import { OverlaysProvider } from "../../context/overlays/overlaysProvider";
 import { Overlay2 } from "../overlay2/overlay2";
 
 import type { OverlayToasterProps } from "./overlayToasterProps";
@@ -97,7 +98,14 @@ export class OverlayToaster extends AbstractPureComponent<OverlayToasterProps, O
 
         return new Promise<Toaster>((resolve, reject) => {
             try {
-                domRenderer(<OverlayToaster {...props} ref={handleRef} usePortal={false} />, toasterComponentRoot);
+                // The toaster is rendered into its own React root, which the application cannot wrap in its own
+                // <OverlaysProvider>, so we provide one here to give the toaster's <Overlay2> an overlay stack.
+                domRenderer(
+                    <OverlaysProvider>
+                        <OverlayToaster {...props} ref={handleRef} usePortal={false} />
+                    </OverlaysProvider>,
+                    toasterComponentRoot,
+                );
             } catch (error) {
                 // Note that we're catching errors from the domRenderer function
                 // call, but not errors when rendering <OverlayToaster>, which
