@@ -26,6 +26,8 @@
   vertical-align: middle;
 
   svg {
+    // Avoid inheriting box-sizing from the animated parent, which causes per-frame style updates in Chrome 158+.
+    box-sizing: border-box;
     display: block;
   }
 
