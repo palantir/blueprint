@@ -24,7 +24,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
         canEscapeKeyClose,
         captureDismiss = false,
         content,
-        enforceFocus,
+        enforceFocus = true,
         floatingData,
         handleContentFocusChange,
         handleMouseEnter,
@@ -114,12 +114,6 @@ export function PopoverPopup(props: PopoverPopupProps) {
 
     const defaultAutoFocus = isHoverInteractionKind ? false : undefined;
 
-    // A hover popover should not take keyboard focus: the user pointed at or tabbed to the
-    // trigger, they did not ask to go inside. Keeping focus enforcement on means tabbing past
-    // the trigger pulls focus off the element the user was heading for, which closes the
-    // popover and leaves focus on nothing. Consumers can still pass enforceFocus explicitly.
-    const defaultEnforceFocus = isHoverInteractionKind ? false : undefined;
-
     // Override shouldReturnFocusOnClose based on interaction type:
     // - Hover interactions: only once the popover has actually taken focus. One opened by the
     //   pointer never held focus, so there is nothing to hand back, and restoring would send the
@@ -141,7 +135,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
             canEscapeKeyClose={canEscapeKeyClose}
             canOutsideClickClose={interactionKind === PopoverInteractionKind.CLICK}
             childRef={transitionContainerElement}
-            enforceFocus={enforceFocus ?? defaultEnforceFocus}
+            enforceFocus={enforceFocus}
             hasBackdrop={hasBackdrop}
             isOpen={floatingData.isOpen}
             lazy={lazy}
