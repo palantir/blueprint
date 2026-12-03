@@ -10,14 +10,8 @@
   @return linear-gradient(90deg, rgba($color, 0) 0%, $color 50%);
 }
 
-$header-menu-primary-color-css: if(
-  $pt-intent-primary == $blue3,
-  var(--bp-intent-primary-rest),
-  $pt-intent-primary
-) !default;
-
 @function selected-menu-background($background-color) {
-  $selected-color: color-mix(in srgb, $header-menu-primary-color-css 10%, $background-color);
+  $selected-color: color-mix(in srgb, var(--bp-intent-primary-rest) 10%, $background-color);
 
   // The transparent stop needs the same RGB channels to avoid a dark edge in the fade.
   @return linear-gradient(90deg, rgb(from $selected-color r g b / 0) 0%, $selected-color 50%);
@@ -42,30 +36,6 @@ $dark-selectable-header-menu-selected-background: menu-background(
 $dark-selectable-header-menu-selected-hover-background: menu-background(
   color.mix($pt-intent-primary, $dark-header-hover-background-color, 10%)
 );
-$selectable-header-menu-selected-background-css: selected-menu-background(
-  $header-background-color
-) !default;
-$selectable-header-menu-selected-hover-background-css: selected-menu-background(
-  $header-hover-background-color
-) !default;
-$dark-selectable-header-menu-selected-background-css: selected-menu-background(
-  $dark-header-background-color
-) !default;
-$dark-selectable-header-menu-selected-hover-background-css: selected-menu-background(
-  $dark-header-hover-background-color
-) !default;
-// Keep explicit Sass icon-color overrides while the defaults follow the runtime token.
-$header-menu-open-background-color-css: if(
-  $pt-icon-color-selected == $blue3,
-  var(--bp-intent-primary-rest),
-  $pt-icon-color-selected
-) !default;
-$dark-header-menu-open-background-color-css: if(
-  $pt-dark-icon-color-selected == $blue3,
-  var(--bp-intent-primary-rest),
-  $pt-dark-icon-color-selected
-) !default;
-
 .#{$ns}-table-header {
   align-items: flex-start;
   flex: 1 1 auto;
@@ -104,17 +74,13 @@ $dark-header-menu-open-background-color-css: if(
   }
 
   &.#{$ns}-table-header-selected::before {
-    background-image: linear-gradient(
-      90deg,
-      rgba($header-selected-background-color, 0.1),
-      rgba($header-selected-background-color, 0.1)
-    );
+    background-image: linear-gradient(90deg, rgba($blue3, 0.1), rgba($blue3, 0.1));
 
     @supports (color: color-mix(in srgb, currentColor 10%, transparent)) {
       background-image: linear-gradient(
         90deg,
-        color-mix(in srgb, $header-selected-background-color-css 10%, transparent),
-        color-mix(in srgb, $header-selected-background-color-css 10%, transparent)
+        color-mix(in srgb, $header-selected-background-color 10%, transparent),
+        color-mix(in srgb, $header-selected-background-color 10%, transparent)
       );
     }
   }
@@ -184,7 +150,7 @@ $dark-header-menu-open-background-color-css: if(
 
     @supports (color: rgb(from currentColor r g b / 0)) and
       (color: color-mix(in srgb, currentColor 10%, transparent)) {
-      background-image: $selectable-header-menu-selected-background-css;
+      background-image: selected-menu-background($header-background-color);
     }
 
     .#{$ns}-dark & {
@@ -192,7 +158,7 @@ $dark-header-menu-open-background-color-css: if(
 
       @supports (color: rgb(from currentColor r g b / 0)) and
         (color: color-mix(in srgb, currentColor 10%, transparent)) {
-        background-image: $dark-selectable-header-menu-selected-background-css;
+        background-image: selected-menu-background($dark-header-background-color);
       }
     }
   }
@@ -202,7 +168,7 @@ $dark-header-menu-open-background-color-css: if(
 
     @supports (color: rgb(from currentColor r g b / 0)) and
       (color: color-mix(in srgb, currentColor 10%, transparent)) {
-      background-image: $selectable-header-menu-selected-hover-background-css;
+      background-image: selected-menu-background($header-hover-background-color);
     }
 
     .#{$ns}-dark & {
@@ -210,7 +176,7 @@ $dark-header-menu-open-background-color-css: if(
 
       @supports (color: rgb(from currentColor r g b / 0)) and
         (color: color-mix(in srgb, currentColor 10%, transparent)) {
-        background-image: $dark-selectable-header-menu-selected-hover-background-css;
+        background-image: selected-menu-background($dark-header-hover-background-color);
       }
     }
   }
@@ -277,12 +243,12 @@ $dark-header-menu-open-background-color-css: if(
   }
 
   &.#{$ns}-popover-open .#{$ns}-icon {
-    background-color: $header-menu-open-background-color-css;
+    background-color: var(--bp-intent-primary-rest);
     box-shadow: none;
     color: var(--bp-intent-primary-foreground);
 
     .#{$ns}-dark & {
-      background-color: $dark-header-menu-open-background-color-css;
+      background-color: var(--bp-intent-primary-rest);
       box-shadow: none;
       color: var(--bp-intent-primary-foreground);
     }

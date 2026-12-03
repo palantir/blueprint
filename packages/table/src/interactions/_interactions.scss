@@ -8,19 +8,8 @@ $resize-handle-position-correction: calc(
   var(--bp-surface-spacing, #{$pt-spacing}) * -0.75
 ) !default;
 $resize-handle-padding: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 0.5) !default;
-$resize-handle-color: $pt-intent-primary !default;
-$resize-handle-dragging-color: $pt-intent-primary !default;
-// Keep explicit Sass color overrides while the defaults follow the runtime token.
-$resize-handle-color-css: if(
-  $resize-handle-color == $blue3,
-  var(--bp-intent-primary-rest),
-  $resize-handle-color
-) !default;
-$resize-handle-dragging-color-css: if(
-  $resize-handle-dragging-color == $blue3,
-  var(--bp-intent-primary-rest),
-  $resize-handle-dragging-color
-) !default;
+$resize-handle-color: var(--bp-intent-primary-rest) !default;
+$resize-handle-dragging-color: var(--bp-intent-primary-rest) !default;
 
 // we want to square off the margin around the handle
 // so we need a special value based on the handle icon shape
@@ -94,7 +83,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
   }
 
   &:active {
-    color: $table-primary-text-color-css;
+    color: var(--bp-typography-color-primary-rest);
   }
 
   .#{$ns}-dark & {
@@ -105,7 +94,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
     }
 
     &:active {
-      color: $table-primary-text-color-css;
+      color: var(--bp-typography-color-primary-rest);
     }
   }
 }
@@ -149,12 +138,12 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
 }
 
 .#{$ns}-table-resize-handle {
-  background-color: $resize-handle-color-css;
+  background-color: $resize-handle-color;
   position: absolute;
   z-index: $pt-z-index-overlay;
 
   &.#{$ns}-table-dragging {
-    background-color: $resize-handle-dragging-color-css;
+    background-color: $resize-handle-dragging-color;
   }
 }
 
@@ -173,7 +162,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
 }
 
 .#{$ns}-table-resize-guides .#{$ns}-table-horizontal-guide {
-  background-color: $resize-handle-dragging-color-css;
+  background-color: $resize-handle-dragging-color;
   height: $resize-handle-width;
   margin-top: $resize-handle-position-correction;
 
@@ -183,7 +172,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
 }
 
 .#{$ns}-table-resize-guides .#{$ns}-table-vertical-guide {
-  background-color: $resize-handle-dragging-color-css;
+  background-color: $resize-handle-dragging-color;
   margin-left: $resize-handle-position-correction;
   width: $resize-handle-width;
 

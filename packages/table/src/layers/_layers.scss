@@ -4,17 +4,7 @@
 @import "../cell/common";
 
 $region-default-color: $gray3 !default;
-$region-selected-color: $pt-intent-primary !default;
-// Keep explicit Sass color overrides while the default follows the runtime token.
-$region-selected-color-css: if(
-  $region-selected-color == $blue3,
-  var(--bp-intent-primary-rest),
-  $region-selected-color
-) !default;
-// These offsets reproduce blue4 from the default primary blue3 in dark mode.
-$dark-region-selected-color-css: oklch(
-  from var(--bp-intent-primary-rest) calc(l + 0.095) calc(c - 0.004) calc(h - 0.232)
-) !default;
+$region-selected-color: var(--bp-intent-primary-rest) !default;
 
 .#{$ns}-table-overlay-layer {
   inset: 0;
@@ -34,12 +24,11 @@ $dark-region-selected-color-css: oklch(
 }
 
 .#{$ns}-table-selection-region {
-  background-color: rgba($region-selected-color, 0.1);
+  background-color: rgba($blue3, 0.1);
   border: $cell-border-width solid $region-selected-color;
-  border-color: $region-selected-color-css;
 
   @supports (color: color-mix(in srgb, currentColor 10%, transparent)) {
-    background-color: color-mix(in srgb, $region-selected-color-css 10%, transparent);
+    background-color: color-mix(in srgb, $region-selected-color 10%, transparent);
   }
 
   .#{$ns}-dark & {
@@ -48,8 +37,15 @@ $dark-region-selected-color-css: oklch(
 
     @supports (color: oklch(from var(--bp-intent-primary-rest) l c h)) and
       (color: color-mix(in srgb, currentColor 10%, transparent)) {
-      background-color: color-mix(in srgb, $dark-region-selected-color-css 10%, transparent);
-      border-color: $dark-region-selected-color-css;
+      // These offsets reproduce blue4 from the default primary blue3 in dark mode.
+      background-color: color-mix(
+        in srgb,
+        oklch(from $region-selected-color calc(l + 0.095) calc(c - 0.004) calc(h - 0.232)) 10%,
+        transparent
+      );
+      border-color: oklch(
+        from $region-selected-color calc(l + 0.095) calc(c - 0.004) calc(h - 0.232)
+      );
     }
   }
 
