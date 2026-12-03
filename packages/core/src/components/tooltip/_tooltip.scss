@@ -98,7 +98,7 @@
     &.#{$ns}-intent-#{$intent} {
       .#{$ns}-popover-content {
         background: var(--bp-intent-#{$intent}-rest);
-        color: var(--bp-intent-#{$intent}-foreground);
+        color: var(--bp-palette-white);
       }
 
       .#{$ns}-popover-arrow-fill {
