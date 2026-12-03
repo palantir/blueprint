@@ -31,7 +31,7 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
     (
       transform: scale(0.8) scale(1),
     ),
-    $duration: $pt-transition-duration,
+    $duration: var(--bp-emphasis-transition-duration),
     $after: "> &"
   );
   // override typography & icon colors because we use a dark background
