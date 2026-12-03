@@ -25,6 +25,13 @@ $pt-dark-intent-text-colors: (
   "danger": $red4,
 );
 
+// Keep Sass intent overrides while the default primary text follows the runtime token.
+$table-primary-text-color-css: if(
+  $pt-intent-primary == $blue3,
+  var(--bp-typography-color-primary-rest),
+  $pt-intent-primary
+) !default;
+
 $cell-border-width: 1px !default;
 
 /*

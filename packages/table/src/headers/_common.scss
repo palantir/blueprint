@@ -16,5 +16,11 @@ $dark-column-header-text-color: $pt-dark-text-color !default;
 $dark-row-header-text-color: $pt-dark-text-color-muted !default;
 
 $header-selected-background-color: $pt-intent-primary !default;
+// Keep explicit Sass color overrides while the default follows the runtime token.
+$header-selected-background-color-css: if(
+  $header-selected-background-color == $blue3,
+  var(--bp-intent-primary-rest),
+  $header-selected-background-color
+) !default;
 
 $interaction-bar-height: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5) !default;
