@@ -10,6 +10,12 @@ $tag-input-padding: var(--bp-surface-spacing) !default;
 $tag-input-icon-padding: ($pt-input-height - $pt-icon-size-standard) * 0.5 !default;
 $tag-input-icon-padding-large: ($pt-input-height-large - $pt-icon-size-large) * 0.5 !default;
 
+$tag-input-focus-shadow-color: color-mix(
+  in srgb,
+  var(--bp-emphasis-focus-color) 75.2%,
+  transparent
+);
+
 .#{$ns}-tag-input {
   @include pt-flex-container(row, $fill: ".#{$ns}-tag-input-values");
   align-items: flex-start;
@@ -119,7 +125,10 @@ $tag-input-icon-padding-large: ($pt-input-height-large - $pt-icon-size-large) * 
 
   &.#{$ns}-active {
     background-color: $input-background-color;
-    box-shadow: input-transition-shadow($input-shadow-color-focus, true), $input-box-shadow-focus;
+    box-shadow:
+      inset 0 0 0 1px $tag-input-focus-shadow-color,
+      0 0 0 1px $tag-input-focus-shadow-color,
+      $input-box-shadow-focus;
 
     &.#{$ns}-intent-primary {
       box-shadow:
@@ -165,7 +174,8 @@ $tag-input-icon-padding-large: ($pt-input-height-large - $pt-icon-size-large) * 
     &.#{$ns}-active {
       background-color: $dark-input-background-color;
       box-shadow:
-        dark-input-transition-shadow($dark-input-shadow-color-focus, true),
+        inset 0 0 0 1px $tag-input-focus-shadow-color,
+        0 0 0 1px $tag-input-focus-shadow-color,
         $pt-dark-input-box-shadow;
 
       &.#{$ns}-intent-primary {
