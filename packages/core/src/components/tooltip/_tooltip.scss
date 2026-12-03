@@ -7,26 +7,23 @@
 @import "../popover/common";
 @import "./common";
 
-$tooltip-arrow-box-shadow: 1px 1px 6px
-  color-mix(in srgb, var(--bp-palette-black) #{$pt-drop-shadow-opacity * 100%}, transparent) !default;
-$dark-tooltip-arrow-box-shadow: 1px 1px 6px
-  color-mix(in srgb, var(--bp-palette-black) #{$pt-dark-drop-shadow-opacity * 100%}, transparent) !default;
-
 $tooltip-padding-compact-vertical: var(--bp-surface-spacing) !default;
 $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !default;
 
 .#{$ns}-tooltip {
+  --bp-tooltip-arrow-border-opacity: 0.1;
+  --bp-tooltip-arrow-box-shadow: 1px 1px 6px var(--bp-tooltip-shadow-color);
+  --bp-tooltip-shadow: var(--bp-surface-shadow-3);
+  --bp-tooltip-shadow-color: #11141833;
+
+  @supports (color: color-mix(in srgb, red 40%, transparent)) {
+    --bp-tooltip-shadow-color: color-mix(in srgb, var(--bp-palette-black) 20%, transparent);
+  }
+
   @include popover-sizing(
     $arrow-square-size: $pt-spacing * 5.5,
     $arrow-offset: $pt-spacing * 0.75,
     $arrow-target-offset: -$pt-spacing
-  );
-  @include popover-appearance(
-    $tooltip-background-color,
-    $tooltip-text-color,
-    $pt-tooltip-box-shadow,
-    $tooltip-arrow-box-shadow,
-    $pt-border-shadow-opacity
   );
   // lightweight scale for tooltips
   @include react-transition(
@@ -39,6 +36,17 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
   );
   // override typography & icon colors because we use a dark background
   @include pt-dark-typography-colors;
+
+  // Match Popover's dark-theme specificity so Tooltip's inverse appearance wins in both themes.
+  &.#{$ns}-popover {
+    @include popover-appearance(
+      $tooltip-background-color,
+      $tooltip-text-color,
+      var(--bp-tooltip-shadow),
+      var(--bp-tooltip-arrow-box-shadow),
+      var(--bp-tooltip-arrow-border-opacity)
+    );
+  }
 
   .#{$ns}-popover-content {
     padding: $tooltip-padding-vertical $tooltip-padding-horizontal;
@@ -74,14 +82,17 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
   }
 
   &.#{$ns}-dark,
-  .#{$ns}-dark & {
-    @include popover-appearance(
-      $dark-tooltip-background-color,
-      $dark-tooltip-text-color,
-      $pt-dark-tooltip-box-shadow,
-      $dark-tooltip-arrow-box-shadow,
-      $pt-dark-border-shadow-opacity
-    );
+  .#{$ns}-dark &,
+  [data-bp-color-scheme="dark"] & {
+    --bp-tooltip-arrow-border-opacity: 0.2;
+    --bp-tooltip-shadow-color: #11141866;
+    --bp-tooltip-shadow:
+      0 2px 4px var(--bp-tooltip-shadow-color), 0 8px 24px var(--bp-tooltip-shadow-color);
+
+    @supports (color: color-mix(in srgb, red 40%, transparent)) {
+      --bp-tooltip-shadow-color: color-mix(in srgb, var(--bp-palette-black) 40%, transparent);
+    }
+
     // override typography because we use a light background
     @include pt-typography-colors;
   }
