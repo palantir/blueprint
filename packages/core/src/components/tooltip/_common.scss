@@ -1,11 +1,11 @@
 // Copyright 2021 Palantir Technologies, Inc. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
-$tooltip-background-color: var(--bp-palette-dark-gray-5) !default;
-$tooltip-text-color: var(--bp-palette-light-gray-5) !default;
+$tooltip-background-color: var(--bp-surface-background-color-inverse) !default;
+$tooltip-text-color: var(--bp-typography-color-inverse) !default;
 
-$dark-tooltip-background-color: var(--bp-palette-light-gray-3) !default;
-$dark-tooltip-text-color: var(--bp-palette-dark-gray-5) !default;
+$dark-tooltip-background-color: var(--bp-surface-background-color-inverse) !default;
+$dark-tooltip-text-color: var(--bp-typography-color-inverse) !default;
 
 $tooltip-padding-vertical: calc(var(--bp-surface-spacing) * 2) !default;
 $tooltip-padding-horizontal: calc(var(--bp-surface-spacing) * 3) !default;
