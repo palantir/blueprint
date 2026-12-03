@@ -11,8 +11,37 @@ import { Portal } from "../../components/portal/portal";
 import type { ThemeAPI } from "../../theme";
 import { BlueprintProvider } from "../blueprintProvider";
 
-import { ThemeProvider, type ThemeRepresentations } from "./themeProvider";
+import { areColorsValid, ThemeProvider, type ThemeRepresentations } from "./themeProvider";
+import { THEME_TOKEN_MAP } from "./themeTokenMap";
 import { useBlueprintThemeTokens, useBlueprintThemeValue } from "./useBlueprintTheme";
+
+describe("areColorsValid", () => {
+    it.each([
+        undefined,
+        {},
+        { primary: {} },
+        { primary: { background: {} } },
+        { primary: { background: { hover: { dark: "navy", light: "blue" } } } },
+        { primary: { foreground: { dark: "white", light: "white" } } },
+        { text: { muted: { dark: "silver", light: "black" } } },
+        { futureIntent: "red", primary: { futureField: "red" } },
+    ])("accepts %j", colors => {
+        expect(areColorsValid(THEME_TOKEN_MAP.colors, colors)).toBe(true);
+    });
+
+    it.each([
+        null,
+        "red",
+        { primary: "red" },
+        { primary: { background: "red" } },
+        { primary: { background: { hover: "red" } } },
+        { primary: { background: { hover: { light: "blue" } } } },
+        { primary: { foreground: { dark: 1, light: "white" } } },
+        { text: { muted: ["red"] } },
+    ])("rejects %j", colors => {
+        expect(areColorsValid(THEME_TOKEN_MAP.colors, colors)).toBe(false);
+    });
+});
 
 describe("ThemeProvider", () => {
     it.each([
@@ -28,6 +57,14 @@ describe("ThemeProvider", () => {
         { borderRadius: "4em", version: 1 },
         { fontFamily: null, version: 1 },
         { fontFamily: ["Arial"], version: 1 },
+        { colors: "red", version: 1 },
+        { colors: { primary: "red" }, version: 1 },
+        { colors: { primary: { foreground: 1 } }, version: 1 },
+        { colors: { primary: { foreground: "red" } }, version: 1 },
+        { colors: { primary: { foreground: { light: "red" } } }, version: 1 },
+        { colors: { danger: { background: { hover: null } } }, version: 1 },
+        { colors: { text: { muted: ["red"] } }, version: 1 },
+        { borderRadius: "8px", colors: { warning: { text: "red" } }, version: 1 },
     ])("provides no overrides for an invalid representation: %j", representation => {
         const { result } = renderHook(() => ({ theme: useBlueprintThemeValue(), tokens: useBlueprintThemeTokens() }), {
             wrapper: ({ children }) => (
@@ -176,4 +213,50 @@ describe("ThemeProvider", () => {
         rerender(view());
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("");
     });
+
+    it("maps nested colors to tokens and updates them when the mode changes", () => {
+        const themes = {
+            "1": {
+                colors: {
+                    default: { text: { disabled: { dark: "gray", light: "gray" } } },
+                    primary: {
+                        background: { hover: { dark: "navy", light: "blue" } },
+                        foreground: { dark: "white", light: "white" },
+                    },
+                    text: { muted: { dark: "silver", light: "black" } },
+                    warning: { background: { rest: { dark: "gold", light: "orange" } }, futureField: "ignored" },
+                },
+                version: 1,
+            },
+        };
+        const { rerender } = render(
+            <ThemeProvider isDarkMode={false} themesByVersion={themes}>
+                <TokensConsumer />
+            </ThemeProvider>,
+        );
+        const root = screen.getByTestId("root");
+        expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("blue");
+        expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
+        expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
+        expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("black");
+        expect(root.style.getPropertyValue("--bp-intent-warning-rest")).toBe("orange");
+        expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("orange");
+
+        rerender(
+            <ThemeProvider isDarkMode={true} themesByVersion={themes}>
+                <TokensConsumer />
+            </ThemeProvider>,
+        );
+        expect(screen.getByTestId("root")).toBe(root);
+        expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("navy");
+        expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
+        expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
+        expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("silver");
+        expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("gold");
+    });
 });
+
+function TokensConsumer() {
+    const tokens = useBlueprintThemeTokens();
+    return <div data-testid="root" style={tokens} />;
+}
