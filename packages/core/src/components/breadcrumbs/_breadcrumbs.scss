@@ -70,6 +70,23 @@
   }
 }
 
+:where(button.#{$ns}-breadcrumb) {
+  appearance: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+  padding: 0;
+  text-align: inherit;
+  text-transform: inherit;
+}
+
+button.#{$ns}-breadcrumb:hover:not(:disabled) {
+  color: $pt-link-color;
+}
+
 .#{$ns}-breadcrumb-current {
   color: inherit;
   font-weight: 600;
@@ -133,6 +150,10 @@
 
   .#{$ns}-breadcrumb.#{$ns}-disabled {
     color: $pt-dark-text-color-disabled;
+  }
+
+  button.#{$ns}-breadcrumb:hover:not(:disabled) {
+    color: $pt-dark-link-color;
   }
 
   .#{$ns}-breadcrumb-current {
