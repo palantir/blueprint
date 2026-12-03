@@ -275,7 +275,7 @@ $control-indicator-spacing: calc(var(--bp-surface-spacing) * 2) !default;
     @include control-checked-colors(":indeterminate");
 
     .#{$ns}-control-indicator {
-      border-radius: var(--bp-surface-border-radius);
+      border-radius: 4px;
     }
 
     input:checked ~ .#{$ns}-control-indicator {
