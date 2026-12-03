@@ -4,6 +4,7 @@
 /* stylelint-disable alpha-value-notation */
 
 @use "sass:color";
+@use "sass:meta";
 
 @import "@blueprintjs/icons/lib/scss/variables";
 @import "../../common/variables";
@@ -34,7 +35,7 @@ $dark-input-background-color-disabled: color-mix(
   var(--bp-palette-dark-gray-5) 50%,
   transparent
 ) !default;
-$dark-input-shadow-color-focus: $pt-dark-focus-indicator-color;
+$dark-input-shadow-color-focus: $input-shadow-color-focus;
 
 $control-indicator-size: $pt-icon-size-standard !default;
 $control-indicator-size-large: $pt-icon-size-large !default;
@@ -74,16 +75,18 @@ $control-group-stack: (
   $focus: false,
   $outer-shadow-focus-width: 1px
 ) {
-  // color-mix() scales the input alpha; make it opaque first so 75.2% replaces,
-  // rather than compounds, the existing alpha.
-  $opaque-color: color.change($color, $alpha: 1);
-
   @if $focus {
-    @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
-      0 0 0 $outer-shadow-focus-width color-mix(in srgb, $opaque-color 75.2%, transparent);
+    $focus-color: $color;
+
+    @if meta.type-of($color) == "color" {
+      // Sass colors need their alpha replaced; CSS expressions already carry their own alpha.
+      $focus-color: color-mix(in srgb, color.change($color, $alpha: 1) 75.2%, transparent);
+    }
+
+    @return inset 0 0 0 1px $focus-color, 0 0 0 $outer-shadow-focus-width $focus-color;
   } @else {
-    @return 0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent),
-      0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent);
+    @return 0 0 0 0 color-mix(in srgb, $color 0%, transparent),
+      0 0 0 0 color-mix(in srgb, $color 0%, transparent);
   }
 }
 
@@ -92,15 +95,7 @@ $control-group-stack: (
   $focus: false,
   $outer-shadow-focus-width: 1px
 ) {
-  $opaque-color: color.change($color, $alpha: 1);
-
-  @if $focus {
-    @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
-      0 0 0 $outer-shadow-focus-width color-mix(in srgb, $opaque-color 75.2%, transparent);
-  } @else {
-    @return 0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent),
-      0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent);
-  }
+  @return input-transition-shadow($color, $focus, $outer-shadow-focus-width);
 }
 
 @mixin pt-input() {
