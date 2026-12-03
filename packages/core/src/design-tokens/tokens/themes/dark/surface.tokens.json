@@ -151,7 +151,7 @@
         },
         "background-color": {
             "$type": "color",
-            "$description": "Dark mode app backgrounds: black → dark-gray on interaction",
+            "$description": "Dark mode surface backgrounds, including inverse surfaces",
             "default": {
                 "rest": {
                     "$value": "{intent.default.rest}",
@@ -189,6 +189,10 @@
                         "com.blueprint.derive": { "lightnessScale": 0.279, "chromaScale": 0.377, "hueOffset": -2.74 }
                     }
                 }
+            },
+            "inverse": {
+                "$value": "{palette.light-gray.3}",
+                "$description": "Inverse surface used to distinguish contextual overlays from the app background"
             }
         }
     }
