@@ -7,9 +7,6 @@
 @import "../popover/common";
 @import "./common";
 
-$tooltip-padding-compact-vertical: var(--bp-surface-spacing) !default;
-$tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !default;
-
 .#{$ns}-tooltip {
   --bp-tooltip-arrow-border-opacity: 0.1;
   --bp-tooltip-arrow-box-shadow: 1px 1px 6px var(--bp-tooltip-shadow-color);

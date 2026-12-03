@@ -9,3 +9,5 @@ $dark-tooltip-text-color: var(--bp-typography-color-inverse) !default;
 
 $tooltip-padding-vertical: calc(var(--bp-surface-spacing) * 2) !default;
 $tooltip-padding-horizontal: calc(var(--bp-surface-spacing) * 3) !default;
+$tooltip-padding-compact-vertical: var(--bp-surface-spacing) !default;
+$tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !default;
