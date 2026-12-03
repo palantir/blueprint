@@ -26,6 +26,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
         content,
         enforceFocus,
         floatingData,
+        handleContentFocusChange,
         handleMouseEnter,
         handleMouseLeave,
         handleOverlayClose,
@@ -48,6 +49,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
         portalContainer,
         transitionDuration = 300,
         usePortal = true,
+        wasFocusInsidePopover,
     } = props;
 
     const transitionContainerElement = useRef<HTMLDivElement>(null);
@@ -84,6 +86,17 @@ export function PopoverPopup(props: PopoverPopupProps) {
         popoverHandlers.onMouseEnter = handleMouseEnter;
         popoverHandlers.onMouseLeave = handleMouseLeave;
     }
+    if (isHoverInteractionKind) {
+        popoverHandlers.onFocus = () => handleContentFocusChange(true);
+        popoverHandlers.onBlur = event => {
+            // Blur also fires when focus moves between two elements inside the popover, so only
+            // report leaving when the element focused next is outside it.
+            const container = transitionContainerElement.current;
+            handleContentFocusChange(
+                event.relatedTarget instanceof Node && (container?.contains(event.relatedTarget) ?? false),
+            );
+        };
+    }
 
     const basePlacement = getBasePlacement(floatingData.placement);
     const popoverClasses = classNames(
@@ -109,11 +122,13 @@ export function PopoverPopup(props: PopoverPopupProps) {
     const defaultEnforceFocus = isHoverInteractionKind ? false : undefined;
 
     // Override shouldReturnFocusOnClose based on interaction type:
-    // - Hover interactions: always false (focus should stay on trigger per WCAG)
+    // - Hover interactions: only once the popover has actually taken focus. One opened by the
+    //   pointer never held focus, so there is nothing to hand back, and restoring would send the
+    //   user to wherever focus sat beforehand — usually the very start of the document.
     // - ESC keypress: always true (keyboard users need focus returned)
     // - Otherwise: use prop value (defaults to true)
     const shouldReturnFocusOnClose = isHoverInteractionKind
-        ? false
+        ? props.shouldReturnFocusOnClose === true && wasFocusInsidePopover
         : isClosingViaEscapeKeypress || props.shouldReturnFocusOnClose;
 
     const ref = useMergeRefs([floatingData.refs.setFloating, transitionContainerElement]);

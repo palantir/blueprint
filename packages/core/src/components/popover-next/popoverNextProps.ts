@@ -494,6 +494,7 @@ export interface PopoverPopupProps
     > {
     arrowRef: React.MutableRefObject<null>;
     floatingData: ReturnType<typeof usePopover>;
+    handleContentFocusChange: (isFocusInside: boolean) => void;
     handleMouseEnter: (event: React.MouseEvent<HTMLElement>) => void;
     handleMouseLeave: (event: React.MouseEvent<HTMLElement>) => void;
     handleOverlayClose: (event?: React.SyntheticEvent<HTMLElement>) => void;
@@ -501,6 +502,7 @@ export interface PopoverPopupProps
     hasDarkParent: boolean;
     isClosingViaEscapeKeypress: boolean;
     isHoverInteractionKind: boolean;
+    wasFocusInsidePopover: boolean;
 }
 
 /**
