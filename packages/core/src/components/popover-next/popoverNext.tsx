@@ -106,18 +106,6 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
     const targetRef = useRef<HTMLElement>(null);
     const timeoutIds = useRef<number[]>([]);
 
-    // Mirrors wasFocusInsidePopover so that the close handler can read it synchronously. The
-    // state drives a prop, which has to be correct during the last open render; the ref is read
-    // while closing, which happens before that state could be updated and re-rendered.
-    const isFocusInsidePopover = useRef(false);
-
-    // Set when the popover closes while holding focus, because Overlay2 will then move focus back
-    // onto the target. For hover interactions, focusing the target is itself the gesture that
-    // opens the popover, so without this the popover would reopen the moment it closed and could
-    // never be dismissed. Cleared once focus genuinely leaves the target, so a later return opens
-    // the popover as usual.
-    const shouldIgnoreNextTargetFocus = useRef(false);
-
     const isControlled = isOpen !== undefined;
     const isContentEmpty = content == null || Utils.isEmptyString(content);
 
@@ -221,8 +209,6 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                     // or the rare special case in uncontrolled mode when the `disabled` flag is toggled true
                     onClose?.(event!);
                     setIsClosingViaEscapeKeypress(isEscapeKeypressEvent(event?.nativeEvent));
-                    shouldIgnoreNextTargetFocus.current = isFocusInsidePopover.current;
-                    isFocusInsidePopover.current = false;
                 }
             }
         },
@@ -288,10 +274,9 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
     const handleTargetFocus = useCallback(
         (event: React.FocusEvent<HTMLElement>) => {
             if (openOnTargetFocus && isHoverInteractionKind) {
-                if (shouldIgnoreNextTargetFocus.current) {
-                    // ignore this focus event -- the popover just closed and handed focus back to
-                    // the target, so this is our own focus move rather than the user arriving.
-                    shouldIgnoreNextTargetFocus.current = false;
+                if (event.relatedTarget != null && (popoverElement?.contains(event.relatedTarget) ?? false)) {
+                    // ignore this focus event -- focus came from inside the popover, otherwise the
+                    // popover immediately reopens and leave it impossible to dismiss.
                     return;
                 }
                 if (event.relatedTarget == null && !lostFocusOnSamePage.current) {
@@ -302,7 +287,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                 handleMouseEnter(event as unknown as React.MouseEvent<HTMLElement>);
             }
         },
-        [handleMouseEnter, isHoverInteractionKind, openOnTargetFocus],
+        [handleMouseEnter, isHoverInteractionKind, openOnTargetFocus, popoverElement],
     );
 
     const handleTargetBlur = useCallback(
@@ -322,9 +307,6 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                 }
             }
             lostFocusOnSamePage.current = event.relatedTarget != null;
-            // Focus has genuinely left the target, so the next arrival is the user's and should
-            // open the popover again.
-            shouldIgnoreNextTargetFocus.current = false;
         },
         [handleMouseLeave, isElementInPopover, isHoverInteractionKind, openOnTargetFocus, popoverElement],
     );
@@ -371,11 +353,6 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         },
         [setOpenState, targetRef],
     );
-
-    const handleContentFocusChange = useCallback((isFocusInside: boolean) => {
-        isFocusInsidePopover.current = isFocusInside;
-        setWasFocusInsidePopover(isFocusInside);
-    }, []);
 
     const updateDarkParent = useCallback(() => {
         if (usePortal && floatingData.isOpen) {
@@ -424,7 +401,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                     animation={animation}
                     arrowRef={arrowRef}
                     floatingData={floatingData}
-                    handleContentFocusChange={handleContentFocusChange}
+                    handleContentFocusChange={setWasFocusInsidePopover}
                     handleMouseEnter={handleMouseEnter}
                     handleMouseLeave={handleMouseLeave}
                     handleOverlayClose={handleOverlayClose}

@@ -91,10 +91,9 @@ export function PopoverPopup(props: PopoverPopupProps) {
         popoverHandlers.onBlur = event => {
             // Blur also fires when focus moves between two elements inside the popover, so only
             // report leaving when the element focused next is outside it.
-            const container = transitionContainerElement.current;
-            handleContentFocusChange(
-                event.relatedTarget instanceof Node && (container?.contains(event.relatedTarget) ?? false),
-            );
+            const isFocusStillInside =
+                transitionContainerElement.current?.contains(event.relatedTarget as Node) ?? false;
+            handleContentFocusChange(isFocusStillInside);
         };
     }
 
