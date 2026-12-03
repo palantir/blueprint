@@ -145,24 +145,28 @@ $button-intent-states: (
     var(--bp-intent-primary-hover),
     var(--bp-intent-primary-active),
     var(--bp-intent-primary-foreground),
+    var(--bp-intent-primary-disabled),
   ),
   "success": (
     var(--bp-intent-success-rest),
     var(--bp-intent-success-hover),
     var(--bp-intent-success-active),
     var(--bp-intent-success-foreground),
+    var(--bp-intent-success-disabled),
   ),
   "warning": (
     var(--bp6-button-warning-rest),
     var(--bp-intent-warning-hover),
     var(--bp-intent-warning-active),
     var(--bp-intent-warning-foreground),
+    var(--bp-intent-warning-disabled),
   ),
   "danger": (
     var(--bp-intent-danger-rest),
     var(--bp-intent-danger-hover),
     var(--bp-intent-danger-active),
     var(--bp-intent-danger-foreground),
+    var(--bp-intent-danger-disabled),
   ),
   "default": (
     var(--bp-intent-default-rest),
@@ -178,24 +182,28 @@ $button-intent-states: (
     var(--bp-intent-primary-hover),
     var(--bp-intent-primary-active),
     var(--bp-intent-primary-foreground),
+    var(--bp-intent-primary-disabled),
   ),
   "success": (
     var(--bp-intent-success-rest),
     var(--bp-intent-success-hover),
     var(--bp-intent-success-active),
     var(--bp-intent-success-foreground),
+    var(--bp-intent-success-disabled),
   ),
   "warning": (
     var(--bp6-button-warning-rest),
     var(--bp-intent-warning-hover),
     var(--bp-intent-warning-active),
     var(--bp-intent-warning-foreground),
+    var(--bp-intent-warning-disabled),
   ),
   "danger": (
     var(--bp-intent-danger-rest),
     var(--bp-intent-danger-hover),
     var(--bp-intent-danger-active),
     var(--bp-intent-danger-foreground),
+    var(--bp-intent-danger-disabled),
   ),
   "default": (
     var(--bp-intent-default-rest),
@@ -368,7 +376,8 @@ $button-dark-minimal-active-text-colors: (
   $default-color,
   $hover-color,
   $active-color,
-  $text-color: var(--bp-palette-white)
+  $text-color: var(--bp-palette-white),
+  $disabled-color: color-mix(in srgb, $default-color 50%, transparent)
 ) {
   background-color: $default-color;
   box-shadow:
@@ -402,7 +411,7 @@ $button-dark-minimal-active-text-colors: (
 
   &:disabled,
   &.#{$ns}-disabled {
-    background-color: color-mix(in srgb, $default-color 50%, transparent);
+    background-color: $disabled-color;
     border-color: transparent;
     box-shadow: none;
     color: color-mix(in srgb, $text-color 60%, transparent);
