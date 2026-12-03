@@ -1,6 +1,6 @@
 {
     "name": "@blueprintjs/select",
-    "version": "6.4.4",
+    "version": "6.4.5",
     "description": "Components related to selecting items from a list",
     "main": "lib/cjs/index.js",
     "module": "lib/esm/index.js",
@@ -57,6 +57,8 @@
         "@blueprintjs/node-build-scripts": "workspace:^",
         "@blueprintjs/stylelint-plugin": "workspace:^",
         "@blueprintjs/test-commons": "workspace:^",
+        "@testing-library/react": "catalog:",
+        "@testing-library/user-event": "catalog:",
         "@vitejs/plugin-react": "catalog:",
         "enzyme": "catalog:",
         "normalize.css": "^8.0.1",
