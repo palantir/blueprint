@@ -242,12 +242,12 @@ jobs:
                 --data-urlencode "head=palantir:$CIRCLE_BRANCH" \
                 --data "state=open" --data "per_page=100" \
                 https://api.github.com/repos/palantir/blueprint/pulls)
-              requested=$(jq --arg sha "$CIRCLE_SHA1" '
+              requested=$(printf '%s' "$prs" | jq --arg sha "$CIRCLE_SHA1" '
                 any(.[];
                   .head.repo.full_name == "palantir/blueprint" and .head.sha == $sha
                   and any(.labels[]; .name == "visual-test")
                 )
-              ' <<< "$prs")
+              ')
               if [ "$requested" != "true" ]; then
                 echo "Skipping Chromatic (no open visual-test PR for this commit)."
                 echo "If the label is added later, rerun the workflow from start or push another commit."
