@@ -20,7 +20,7 @@
 
   .#{$ns}-running-text {
     hr {
-      border-color: $pt-divider-black;
+      border-color: var(--bp-surface-divider-color);
     }
   }
 
@@ -101,7 +101,7 @@
 
   .#{$ns}-running-text {
     hr {
-      border-color: $pt-dark-divider-white;
+      border-color: var(--bp-surface-divider-color);
     }
   }
 
