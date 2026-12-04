@@ -10,9 +10,6 @@ $tag-input-padding: var(--bp-surface-spacing) !default;
 $tag-input-icon-padding: ($pt-input-height - $pt-icon-size-standard) * 0.5 !default;
 $tag-input-icon-padding-large: ($pt-input-height-large - $pt-icon-size-large) * 0.5 !default;
 
-// Token exception: the focus token needs full opacity for 3:1 contrast in both themes.
-$tag-input-focus-shadow-color: var(--bp-emphasis-focus-color);
-
 .#{$ns}-tag-input {
   @include pt-flex-container(row, $fill: ".#{$ns}-tag-input-values");
   align-items: flex-start;
@@ -122,8 +119,7 @@ $tag-input-focus-shadow-color: var(--bp-emphasis-focus-color);
 
   &.#{$ns}-active {
     background-color: $input-background-color;
-    box-shadow:
-      input-transition-shadow($tag-input-focus-shadow-color, true), $input-box-shadow-focus;
+    box-shadow: input-transition-shadow($input-shadow-color-focus, true), $input-box-shadow-focus;
 
     &.#{$ns}-intent-primary {
       box-shadow:
@@ -169,7 +165,8 @@ $tag-input-focus-shadow-color: var(--bp-emphasis-focus-color);
     &.#{$ns}-active {
       background-color: $dark-input-background-color;
       box-shadow:
-        input-transition-shadow($tag-input-focus-shadow-color, true), $pt-dark-input-box-shadow;
+        dark-input-transition-shadow($dark-input-shadow-color-focus, true),
+        $pt-dark-input-box-shadow;
 
       &.#{$ns}-intent-primary {
         box-shadow:
