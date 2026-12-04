@@ -63,10 +63,15 @@ A typical contributor workflow looks like this:
 ## Visual tests
 
 For a PR from a branch in `palantir/blueprint`, add the `visual-test` label to request Chromatic visual tests.
-Tests run when the label is added, on subsequent pushes while it remains, and when the labeled PR is reopened.
+The existing CircleCI build checks the PR's current labels after building Storybook, just before running Chromatic.
+Adding the label while CI is running takes effect if the check has not happened yet. Subsequent pushes run visual tests
+while the label remains.
+
+If the Chromatic job has already skipped the tests, open a CircleCI check's **Details** link from the PR and choose
+**Rerun workflow from start**, or push another commit. Adding, removing, or re-adding the label does not start a build.
 Open the PR's **UI Tests** check to review visual changes or **Storybook Publish** to browse the stories.
-Remove the label to stop requesting tests on future pushes; remove and re-add it to request another run of the same commit.
+Remove the label to skip visual tests on future builds.
 Fork PRs are excluded because Chromatic credentials are not shared with forks.
 
-Repository administrators must configure the `CIRCLECI_TOKEN` Actions secret with a CircleCI personal API token
-that can trigger pipelines for `palantir/blueprint`. The workflow uses the existing `run-chromatic` pipeline parameter.
+This uses the existing CircleCI Chromatic credentials and requires no additional tokens. Automatic tests on `develop`
+and the manual `run-chromatic` pipeline parameter continue to work without the label.
