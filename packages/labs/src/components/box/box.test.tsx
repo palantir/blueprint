@@ -62,6 +62,16 @@ describe("<Box>", () => {
         expect(box).toHaveClass(`${NS}-margin-2`);
     });
 
+    test("should ignore unset optional layout props", () => {
+        render(
+            <Box display={undefined} gap={undefined}>
+                Test
+            </Box>,
+        );
+
+        expect(screen.getByText("Test").className).toBe(Classes.BOX);
+    });
+
     test("should support flexGrow, flexShrink, and flexBasis props", () => {
         render(
             <Box flexGrow={1} flexShrink={0} flexBasis={0}>
