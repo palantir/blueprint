@@ -90,10 +90,6 @@ $pt-dark-intent-text-colors: (
   outline: $pt-focus-indicator-color solid ($pt-spacing * 0.5);
   outline-offset: $offset;
   -moz-outline-radius: $pt-spacing * 1.5;
-
-  .#{$ns}-dark & {
-    outline-color: $pt-dark-focus-indicator-color;
-  }
 }
 
 @function border-shadow($alpha, $color: $black, $size: 1px) {
