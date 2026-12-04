@@ -13,7 +13,10 @@ export function useBlueprintThemeTokens(): BlueprintThemeTokens | undefined {
     return useContext(BlueprintThemeContext).tokens;
 }
 
-/** Returns the validated theme selected for this Blueprint version, preserving the input object's identity and extra fields. */
+/**
+ * Returns the validated theme selected for this Blueprint version, preserving the input object's identity and extra
+ * fields. Under nested providers, returns the theme merged with the parent providers' themes.
+ */
 export function useBlueprintThemeValue(): ThemeAPI | undefined {
     return useContext(BlueprintThemeContext).theme;
 }

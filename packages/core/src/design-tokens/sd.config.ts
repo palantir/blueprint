@@ -116,6 +116,8 @@ type TransformDefinition<TValue> = {
 type FormatOptions = {
     readonly outputReferences: boolean;
     readonly selector: string;
+    readonly aliasSelector: string | undefined;
+    readonly inheritedAliasNames: readonly string[];
     readonly onlySourceTokens: boolean;
 };
 
@@ -128,6 +130,8 @@ type ThemeConfig = {
     readonly include?: readonly string[];
     readonly sources: readonly [string, ...string[]];
     readonly selector: string;
+    /** Theme roots that redeclare alias tokens so they resolve against overrides applied on the root. */
+    readonly aliasSelector: string;
     readonly destination: string;
 };
 
@@ -141,6 +145,16 @@ type BuildPlan = {
 
 /** CSS `@supports` query for relative color syntax, used for progressive enhancement. */
 const SUPPORTS_RELATIVE_COLOR = "@supports (color: oklch(from var(--any-color) l c h))";
+
+/** Whether token references are emitted as `var()` references instead of resolved values. */
+const OUTPUT_REFERENCES = true;
+
+/**
+ * Matches a reference to a non-palette token. Palette references resolve identically everywhere, so only
+ * declarations matching this need redeclaring on theme roots; redeclaring the rest would reset overrides
+ * inherited from an ancestor theme root.
+ */
+const NON_PALETTE_REFERENCE = /var\(--bp-(?!palette-)/;
 
 /** Base token sources in dependency order, from raw values to higher-level semantic tokens. */
 const BASE_TOKEN_SOURCES = [
@@ -157,6 +171,7 @@ const THEMES: readonly ThemeConfig[] = [
         name: "light",
         sources: BASE_TOKEN_SOURCES,
         selector: ":root",
+        aliasSelector: ".bp6-theme-root",
         destination: "tokens.css",
     },
     {
@@ -167,6 +182,7 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
         ],
         selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
+        aliasSelector: '[data-bp-color-scheme=\"dark\"] .bp6-theme-root,\n.bp6-dark .bp6-theme-root',
         destination: "tokens-dark.css",
     },
 ];
@@ -841,11 +857,15 @@ const parseFormatOptions = (options: unknown): FormatOptions => {
     const obj = parseObject(options);
     const outputReferences = obj?.outputReferences;
     const selector = obj?.selector;
+    const aliasSelector = obj?.aliasSelector;
+    const inheritedAliasNames = parseStringTuple(obj?.inheritedAliasNames);
     const onlySourceTokens = obj?.onlySourceTokens;
 
     return {
         outputReferences: typeof outputReferences === "boolean" ? outputReferences : false,
         selector: typeof selector === "string" ? selector : ":root",
+        aliasSelector: typeof aliasSelector === "string" ? aliasSelector : undefined,
+        inheritedAliasNames: inheritedAliasNames ?? [],
         onlySourceTokens: typeof onlySourceTokens === "boolean" ? onlySourceTokens : false,
     };
 };
@@ -887,17 +907,18 @@ const formatEnhancedDeclaration = (classification: TokenClassification, token: T
     return `  --${classification.name}: ${finalValue};`;
 };
 
-/**
- * Generates the full CSS output with progressive enhancement.
- * Emits a base block with hex fallbacks for all tokens, followed by an `@supports`
- * block that overrides derived tokens with modern color syntax for capable browsers.
- */
-const formatProgressiveEnhancementCss = (
+/** A token paired with its progressive enhancement classification. */
+type ClassifiedToken = {
+    readonly classification: TokenClassification;
+    readonly token: TransformedToken;
+};
+
+/** Classifies the tokens to output, resolving references and fallbacks against all tokens. */
+const classifyOutputTokens = (
     tokens: readonly TransformedToken[],
-    selector: string,
     onlySourceTokens: boolean,
     outputReferences: boolean,
-): string => {
+): readonly ClassifiedToken[] => {
     // Build the full token map and fallback map from ALL tokens (including non-source)
     // so that reference resolution and derived-color fallback computation works correctly.
     const tokenMap = buildTokenMap(tokens);
@@ -905,32 +926,73 @@ const formatProgressiveEnhancementCss = (
 
     // Filter to only source tokens for output when requested.
     const outputTokens = onlySourceTokens ? tokens.filter(t => t.isSource) : tokens;
-    const classifications = outputTokens.map(token => classifyToken(token, fallbackMap, outputReferences));
+    return outputTokens.map(token => ({ classification: classifyToken(token, fallbackMap, outputReferences), token }));
+};
 
-    const header = `/**\n * Do not edit directly, this file was auto-generated.\n */\n\n${selector} {`;
-    const baseDeclarations = classifications.map((classification, index) =>
-        formatBaseDeclaration(classification, outputTokens[index]),
+/** Whether a declaration's fallback or modern value references a non-palette token. */
+const referencesNonPaletteToken = ({ classification }: ClassifiedToken): boolean =>
+    [classification.fallbackValue, classification.modernValue].some(
+        value => value !== undefined && NON_PALETTE_REFERENCE.test(value),
     );
 
-    const enhancedTokens = classifications
-        .map((classification, index) => ({ classification, token: outputTokens[index] }))
-        .filter(({ classification }) => classification.modernValue !== undefined);
+/**
+ * Selects the declarations a theme root redeclares: those that reference a non-palette token, plus
+ * those that override a declaration the base theme's roots redeclare, so the base value does not win.
+ */
+const selectAliasTokens = (
+    classifiedTokens: readonly ClassifiedToken[],
+    inheritedAliasNames: readonly string[],
+): readonly ClassifiedToken[] =>
+    classifiedTokens.filter(
+        classified =>
+            referencesNonPaletteToken(classified) || inheritedAliasNames.includes(classified.classification.name),
+    );
 
-    const baseBlock = [header, ...baseDeclarations, "}"].join("\n");
+/**
+ * Formats a base block with fallbacks for the given tokens under `selector`, followed by an `@supports`
+ * block that overrides derived tokens with modern color syntax for capable browsers.
+ */
+const formatProgressiveEnhancementBlocks = (selector: string, classifiedTokens: readonly ClassifiedToken[]): string => {
+    const baseDeclarations = classifiedTokens.map(({ classification, token }) =>
+        formatBaseDeclaration(classification, token),
+    );
+    const baseBlock = [`${selector} {`, ...baseDeclarations, "}"].join("\n");
 
+    const enhancedTokens = classifiedTokens.filter(({ classification }) => classification.modernValue !== undefined);
     if (enhancedTokens.length === 0) {
-        return baseBlock + "\n";
+        return baseBlock;
     }
 
-    const supportsHeader = `\n${SUPPORTS_RELATIVE_COLOR} {\n  ${selector} {`;
     const enhancedDeclarations = enhancedTokens.map(
         ({ classification, token }) => "  " + formatEnhancedDeclaration(classification, token),
     );
-    const supportsFooter = "  }\n}";
+    const supportsBlock = [`${SUPPORTS_RELATIVE_COLOR} {\n  ${selector} {`, ...enhancedDeclarations, "  }\n}"].join(
+        "\n",
+    );
 
-    const supportsBlock = [supportsHeader, ...enhancedDeclarations, supportsFooter].join("\n");
+    return baseBlock + "\n\n" + supportsBlock;
+};
 
-    return baseBlock + "\n" + supportsBlock + "\n";
+/**
+ * Generates the full CSS output with progressive enhancement: the theme's blocks under `selector`, then, under
+ * `aliasSelector`, blocks that redeclare alias tokens on theme roots. Redeclared aliases resolve against overrides
+ * applied inline on a theme root instead of the values where the theme selector matched.
+ */
+const formatProgressiveEnhancementCss = (
+    tokens: readonly TransformedToken[],
+    { selector, aliasSelector, inheritedAliasNames, onlySourceTokens, outputReferences }: FormatOptions,
+): string => {
+    const classifiedTokens = classifyOutputTokens(tokens, onlySourceTokens, outputReferences);
+    const aliasTokens = aliasSelector === undefined ? [] : selectAliasTokens(classifiedTokens, inheritedAliasNames);
+
+    const header = "/**\n * Do not edit directly, this file was auto-generated.\n */\n\n";
+    const blocks = [
+        formatProgressiveEnhancementBlocks(selector, classifiedTokens),
+        ...(aliasSelector === undefined || aliasTokens.length === 0
+            ? []
+            : [formatProgressiveEnhancementBlocks(aliasSelector, aliasTokens)]),
+    ];
+    return header + blocks.join("\n\n") + "\n";
 };
 
 // -- Initialization -----------------------------------------------------------
@@ -967,16 +1029,18 @@ const initializeStyleDictionary = (sd: typeof StyleDictionary): void => {
     sd.registerFormat({
         name: "bp/css/variables",
         format: ({ dictionary, options }) => {
-            const { selector, onlySourceTokens, outputReferences } = parseFormatOptions(options);
-            return formatProgressiveEnhancementCss(dictionary.allTokens, selector, onlySourceTokens, outputReferences);
+            return formatProgressiveEnhancementCss(dictionary.allTokens, parseFormatOptions(options));
         },
     });
 };
 
 // -- Theme Configuration ------------------------------------------------------
 
-/** Converts a {@link ThemeConfig} into a full Style Dictionary {@link Config} object. */
-const makeThemeConfig = (theme: ThemeConfig): Config => ({
+/**
+ * Converts a {@link ThemeConfig} into a full Style Dictionary {@link Config} object.
+ * `inheritedAliasNames` lists the alias tokens the base theme's roots redeclare.
+ */
+const makeThemeConfig = (theme: ThemeConfig, inheritedAliasNames: readonly string[]): Config => ({
     include: theme.include ? [...theme.include] : undefined,
     source: [...theme.sources],
     preprocessors: ["tokens-studio"],
@@ -989,8 +1053,10 @@ const makeThemeConfig = (theme: ThemeConfig): Config => ({
                     destination: theme.destination,
                     format: "bp/css/variables",
                     options: {
-                        outputReferences: true,
+                        outputReferences: OUTPUT_REFERENCES,
                         selector: theme.selector,
+                        aliasSelector: theme.aliasSelector,
+                        inheritedAliasNames,
                         onlySourceTokens: theme.include !== undefined,
                     },
                 },
@@ -1001,11 +1067,27 @@ const makeThemeConfig = (theme: ThemeConfig): Config => ({
 
 // -- Build Execution ----------------------------------------------------------
 
+/**
+ * Returns the names of the alias tokens the base theme's roots redeclare. A theme that overrides one of them must
+ * redeclare it too, so its value wins over the base theme root's declaration.
+ */
+const collectBaseAliasNames = async (themes: readonly ThemeConfig[]): Promise<readonly string[]> => {
+    const baseTheme = themes.find(theme => theme.include === undefined);
+    if (baseTheme === undefined) {
+        return [];
+    }
+    const sd = new StyleDictionary(makeThemeConfig(baseTheme, []));
+    const { allTokens } = await sd.getPlatformTokens("css");
+    return selectAliasTokens(classifyOutputTokens(allTokens, false, OUTPUT_REFERENCES), []).map(
+        ({ classification }) => classification.name,
+    );
+};
+
 /** Creates a {@link BuildPlan} for each theme configuration. */
-const planBuilds = (themes: readonly ThemeConfig[]): readonly BuildPlan[] =>
+const planBuilds = (themes: readonly ThemeConfig[], baseAliasNames: readonly string[]): readonly BuildPlan[] =>
     themes.map(theme => ({
         themeName: theme.name,
-        config: makeThemeConfig(theme),
+        config: makeThemeConfig(theme, theme.include === undefined ? [] : baseAliasNames),
     }));
 
 /** Executes a single build plan by instantiating Style Dictionary and building all platforms. */
@@ -1025,7 +1107,7 @@ const executeBuildPlan = async (plan: BuildPlan): Promise<void> => {
  */
 export const buildAllThemes = async (): Promise<void> => {
     initializeStyleDictionary(StyleDictionary);
-    const plans = planBuilds(THEMES);
+    const plans = planBuilds(THEMES, await collectBaseAliasNames(THEMES));
 
     for (const plan of plans) {
         console.info(`Planned build for theme: ${plan.themeName}`);

@@ -48,22 +48,43 @@ Use `theme` when authoring overrides against the `ThemeAPI` type exported by you
 accepted fields and its required literal `version` value. The schema version changes
 only for breaking Theme API changes, independently of the Blueprint package version.
 
-`BlueprintProvider` supplies these tokens to portals automatically. It does not add a DOM wrapper or
-style ordinary children; use `useBlueprintThemeTokens()` to apply tokens and `Classes.THEME_ROOT` on your existing content root.
+`BlueprintProvider` supplies these tokens to portals automatically. Pass `asThemeRoot` to also apply them to your
+content root: Blueprint merges `Classes.THEME_ROOT`, `Classes.DARK` in dark mode, and the tokens into the
+`className` and `style` of its single child element, without adding a DOM wrapper. The child must be a single
+element that renders a DOM element accepting `className` and `style`; other children render unchanged, with a
+development warning. Portals opened inside a dark theme root receive `Classes.DARK` as well.
 The styles require Blueprint's token-based component styles.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
-Portal roots apply this class automatically, so dialog content resolves the same scoped font override.
+Theme roots also redeclare tokens derived from overridable tokens, such as surface backgrounds derived from intent
+colors, so they reflect the overrides. Portal roots apply this class automatically, so dialog content resolves the
+same scoped overrides.
 
 ```tsx
-import { BlueprintProvider, Classes, type ThemeAPI, useBlueprintThemeTokens } from "@blueprintjs/core";
+import { BlueprintProvider, type ThemeAPI } from "@blueprintjs/core";
 
 const theme = {
     version: 1,
     borderRadius: "8px",
     fontFamily: "Arial, sans-serif",
 } satisfies ThemeAPI;
+
+function App() {
+    return (
+        <BlueprintProvider theme={theme} isDarkMode={isDarkMode} asThemeRoot={true}>
+            <main>Application content</main>
+        </BlueprintProvider>
+    );
+}
+```
+
+Without `asThemeRoot`, `BlueprintProvider` does not style ordinary children. Apply the tokens from
+`useBlueprintThemeTokens()` and `Classes.THEME_ROOT` (plus `Classes.DARK` in dark mode) on your existing content root
+instead:
+
+```tsx
+import { BlueprintProvider, Classes, useBlueprintThemeTokens } from "@blueprintjs/core";
 
 function Content() {
     const tokens = useBlueprintThemeTokens();
@@ -83,10 +104,24 @@ function App() {
 }
 ```
 
+A nested `BlueprintProvider` or `ThemeProvider` inherits its parent's theme and mode. Its `theme` fields replace
+the parent's field by field, including individual colors; a `{ light, dark }` color replaces the parent's color
+whole. Omitting `isDarkMode` keeps the parent's mode, and inherited colors resolve in the nested provider's mode.
+
+```tsx
+<BlueprintProvider themesByVersion={hostThemes} isDarkMode={isDarkMode} asThemeRoot={true}>
+    <main>
+        <BlueprintProvider theme={{ version: 1, borderRadius: "0px" }} asThemeRoot={true}>
+            <section>Square corners, inherited colors and mode</section>
+        </BlueprintProvider>
+    </main>
+</BlueprintProvider>
+```
+
 Use `themesByVersion` when the receiving Blueprint instance’s supported Theme API version is unknown, for example,
 when a host forwards theme overrides to an independently deployed widget. Provide the available representations
 keyed by schema version; the receiving provider selects the version it supports. Other versions are ignored.
-Missing or invalid matching entries clear the overrides.
+Missing or invalid matching entries provide no overrides; a nested provider keeps its parent's theme.
 
 ```tsx
 <BlueprintProvider themesByVersion={themesByVersion}>
@@ -95,8 +130,8 @@ Missing or invalid matching entries clear the overrides.
 ```
 
 When both inputs are present, Blueprint uses `theme` if it is defined, even if it is invalid. An invalid
-`theme` clears overrides; the matching `themesByVersion` entry is used only when `theme` is undefined.
-Omitting both clears overrides. Both inputs convert
+`theme` provides no overrides; the matching `themesByVersion` entry is used only when `theme` is undefined.
+Omitting both provides no overrides. In either case, a nested provider keeps its parent's theme. Both inputs convert
 `borderRadius`, `fontFamily`, and `colors` to Blueprint CSS tokens and use the same runtime validation.
 
 `colors` sets intent colors for `primary`, `success`, `warning`, `danger`, and `default`: `background` and `text`
@@ -120,9 +155,8 @@ const theme = {
 </BlueprintProvider>;
 ```
 
-`ThemeProvider` can also be used independently. Place `PortalProvider` below it to propagate
-the tokens to portals. A nested theme provider replaces the theme for its consumers; clearing context
-does not reset CSS variables inherited from a themed DOM ancestor.
+`ThemeProvider` can also be used independently and accepts the same `asThemeRoot` prop. Place `PortalProvider` below
+it to propagate the tokens to portals.
 
 ## Usage with other providers
 

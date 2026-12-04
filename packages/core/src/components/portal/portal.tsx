@@ -89,6 +89,18 @@ export function Portal(
         };
     }, [context.portalTheme, portalElement]);
 
+    useIsomorphicLayoutEffect(() => {
+        if (
+            portalElement == null ||
+            !context.portalHasDarkThemeRoot ||
+            portalElement.classList.contains(Classes.DARK)
+        ) {
+            return;
+        }
+        portalElement.classList.add(Classes.DARK);
+        return () => portalElement.classList.remove(Classes.DARK);
+    }, [context.portalHasDarkThemeRoot, portalElement]);
+
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");
         newPortalElement.classList.add(Classes.PORTAL, Classes.THEME_ROOT);
