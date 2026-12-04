@@ -15,7 +15,7 @@
   }
 
   .#{$ns}-text-disabled {
-    color: $pt-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled);
   }
 
   .#{$ns}-running-text {
@@ -96,7 +96,7 @@
   }
 
   .#{$ns}-text-disabled {
-    color: $pt-dark-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled);
   }
 
   .#{$ns}-running-text {
