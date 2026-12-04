@@ -45,7 +45,7 @@ $pt-dark-intent-text-colors: (
 }
 
 @mixin base-typography() {
-  font-size: $pt-font-size;
+  font-size: var(--bp-typography-size-body-medium);
   font-weight: 400;
   letter-spacing: 0;
   line-height: $pt-line-height;
@@ -53,7 +53,7 @@ $pt-dark-intent-text-colors: (
 }
 
 @mixin running-typography() {
-  font-size: $pt-font-size;
+  font-size: var(--bp-typography-size-body-medium);
   line-height: 1.5;
 }
 
