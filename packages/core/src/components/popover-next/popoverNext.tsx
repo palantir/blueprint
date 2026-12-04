@@ -43,6 +43,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         matchTargetWidth = false,
         middleware: middlewareOverrides,
         onClose,
+        onClosed,
         onInteraction,
         openOnTargetFocus = true,
         popoverRef,
@@ -354,7 +355,6 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         [setOpenState, targetRef],
     );
 
-    const { onClosed } = props;
     const handleClosed = useCallback(
         (node: HTMLElement) => {
             // Clear the flag once the popover is fully gone, so a later open that never takes
