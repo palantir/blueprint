@@ -25,6 +25,7 @@ import { dayPickerClassNameOverrides } from "../../common/classes";
 import { DateRangeSelectionStrategy } from "../../common/dateRangeSelectionStrategy";
 import { combineModifiers, HOVERED_RANGE_MODIFIER } from "../../common/dayPickerModifiers";
 import { MonthAndYear } from "../../common/monthAndYear";
+import { getDefaultMaxTime, getDefaultMinTime } from "../../common/timeUnit";
 import { DatePickerProvider } from "../date-picker/datePickerContext";
 import { LOCALE, MAX_DATE, MIN_DATE } from "../dateConstants";
 import { DateFnsLocalizedComponent } from "../dateFnsLocalizedComponent";
@@ -164,7 +165,11 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             (!DateUtils.areRangesEqual(prevProps.value!, this.props.value!) ||
                 prevProps.contiguousCalendarMonths !== this.props.contiguousCalendarMonths)
         ) {
-            this.setState({ value: this.props.value ?? NULL_RANGE });
+            // keep a one-day selection when the parent passes back the range it was completed to
+            const value = this.props.value ?? NULL_RANGE;
+            if (!isSameDateTimeRange(value, this.getCompletedRange(this.state.value))) {
+                this.setState({ value });
+            }
         }
 
         if (this.props.selectedShortcutIndex !== prevProps.selectedShortcutIndex) {
@@ -220,12 +225,18 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         ];
     }
 
-    private maybeRenderTimePickers(isShowingOneMonth: boolean) {
+    private isShowingTimePickers() {
         // timePrecision may be set as a root prop or as a property inside timePickerProps, so we need to check both
         const { timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
-        if (timePrecision == null && timePickerProps === DateRangePicker.defaultProps.timePickerProps) {
+        return timePrecision != null || timePickerProps !== DateRangePicker.defaultProps.timePickerProps;
+    }
+
+    private maybeRenderTimePickers(isShowingOneMonth: boolean) {
+        if (!this.isShowingTimePickers()) {
             return null;
         }
+
+        const { timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
 
         const isLongTimePicker =
             timePickerProps?.useAmPm ||
@@ -263,12 +274,17 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             newTime,
         );
         const newDateRange: DateRange = [value[0], value[1]];
-        newDateRange[dateIndex] = newValue;
+        // with one day selected, keep only that day selected so the next click can extend it
+        const isOneDaySelected = this.props.allowSingleDayRange && (value[0] == null) !== (value[1] == null);
+        if (!isOneDaySelected || value[dateIndex] != null) {
+            newDateRange[dateIndex] = newValue;
+        }
         const newTimeRange: DateRange = [time[0], time[1]];
         newTimeRange[dateIndex] = newTime;
 
-        this.props.onChange?.(newDateRange);
-        this.setState({ time: newTimeRange, value: newDateRange });
+        const completedRange = this.getCompletedRange(newDateRange, newTimeRange);
+        this.props.onChange?.(completedRange);
+        this.setState({ time: completedRange === newDateRange ? newTimeRange : completedRange, value: newDateRange });
     };
 
     // When a user sets the time value before choosing a date, we need to pick a date for them
@@ -422,13 +438,40 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
     private updateSelectedRange = (selectedRange: DateRange, selectedTimeRange: DateRange = this.state.time) => {
         selectedRange[0] = DateUtils.getDateTime(selectedRange[0], selectedTimeRange[0]);
         selectedRange[1] = DateUtils.getDateTime(selectedRange[1], selectedTimeRange[1]);
+        const completedRange = this.getCompletedRange(selectedRange, selectedTimeRange);
 
-        if (this.props.value == null) {
-            // uncontrolled range selection
-            this.setState({ time: selectedTimeRange, value: selectedRange });
+        if (this.props.value == null || completedRange !== selectedRange) {
+            // uncontrolled range selection, or a one-day selection that onChange receives as a completed range
+            this.setState({
+                time: completedRange === selectedRange ? selectedTimeRange : completedRange,
+                value: selectedRange,
+            });
         }
-        this.props.onChange?.(selectedRange);
+        this.props.onChange?.(completedRange);
     };
+
+    // with one day selected, the range on that day between the displayed start and end times, if they're in order
+    private getCompletedRange(range: DateRange, timeRange = this.state.time): DateRange {
+        const date = (range[0] == null) !== (range[1] == null) ? (range[0] ?? range[1]) : null;
+        if (!this.props.allowSingleDayRange || !this.isShowingTimePickers() || date == null) {
+            return range;
+        }
+
+        const {
+            defaultValue,
+            minTime = getDefaultMinTime(),
+            maxTime = getDefaultMaxTime(),
+        } = this.props.timePickerProps ?? {};
+        const startTime = DateUtils.getTimeInRange(timeRange[0] ?? defaultValue ?? minTime, minTime, maxTime);
+        const endTime = DateUtils.getTimeInRange(timeRange[1] ?? defaultValue ?? minTime, minTime, maxTime);
+        return DateUtils.isTimeSameOrAfter(startTime, endTime)
+            ? range
+            : [DateUtils.getDateTime(date, startTime), DateUtils.getDateTime(date, endTime)];
+    }
+}
+
+function isSameDateTimeRange([start1, end1]: DateRange, [start2, end2]: DateRange) {
+    return start1?.getTime() === start2?.getTime() && end1?.getTime() === end2?.getTime();
 }
 
 function getIsSingleMonthOnly(props: DateRangePickerProps): boolean {
