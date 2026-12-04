@@ -30,7 +30,7 @@ p {
 }
 
 small {
-  font-size: $pt-font-size-small;
+  font-size: var(--bp-typography-size-body-small);
 }
 
 strong {
