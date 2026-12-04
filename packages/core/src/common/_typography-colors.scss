@@ -1,6 +1,7 @@
 // Copyright 2022 Palantir Technologies, Inc. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+@use "sass:map";
 @import "variables";
 @import "variables-extended";
 @import "mixins";
@@ -79,9 +80,9 @@
   }
 
   #{$icon-classes} {
-    @each $intent, $color in $pt-intent-text-colors {
+    @each $intent in map.keys($pt-intent-colors) {
       &.#{$ns}-intent-#{$intent} {
-        color: $color;
+        color: var(--bp-typography-color-#{$intent}-rest);
       }
     }
   }
@@ -152,9 +153,9 @@
   }
 
   #{$icon-classes} {
-    @each $intent, $color in $pt-dark-intent-text-colors {
+    @each $intent in map.keys($pt-intent-colors) {
       &.#{$ns}-intent-#{$intent} {
-        color: $color;
+        color: var(--bp-typography-color-#{$intent}-rest);
       }
     }
   }
