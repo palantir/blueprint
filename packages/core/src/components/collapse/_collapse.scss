@@ -3,15 +3,16 @@
 
 @import "../../common/variables";
 
+$collapse-transition: calc(var(--bp-emphasis-transition-duration) * 2)
+  var(--bp-emphasis-ease-default) !default;
+
 .#{$ns}-collapse {
   height: 0;
   overflow-y: hidden;
-  transition: height calc(var(--bp-emphasis-transition-duration) * 2)
-    var(--bp-emphasis-ease-default);
+  transition: height $collapse-transition;
 
   .#{$ns}-collapse-body {
-    transition: transform calc(var(--bp-emphasis-transition-duration) * 2)
-      var(--bp-emphasis-ease-default);
+    transition: transform $collapse-transition;
 
     &[aria-hidden="true"] {
       display: none;
