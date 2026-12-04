@@ -75,7 +75,7 @@
   .#{$ns}-key,
   .#{$ns}-running-text kbd {
     background: var(--bp-palette-white);
-    box-shadow: $pt-elevation-shadow-1;
+    box-shadow: var(--bp-surface-shadow-1);
     color: var(--bp-typography-color-muted);
   }
 
@@ -148,7 +148,7 @@
   .#{$ns}-key,
   .#{$ns}-running-text kbd {
     background: var(--bp-palette-dark-gray-3);
-    box-shadow: $pt-dark-elevation-shadow-1;
+    box-shadow: var(--bp-surface-shadow-1);
     color: var(--bp-typography-color-muted);
   }
 
