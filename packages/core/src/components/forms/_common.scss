@@ -35,7 +35,6 @@ $dark-input-background-color-disabled: color-mix(
   var(--bp-palette-dark-gray-5) 50%,
   transparent
 ) !default;
-$dark-input-shadow-color-focus: $input-shadow-color-focus;
 
 $control-indicator-size: $pt-icon-size-standard !default;
 $control-indicator-size-large: $pt-icon-size-large !default;
@@ -75,27 +74,44 @@ $control-group-stack: (
   $focus: false,
   $outer-shadow-focus-width: 1px
 ) {
-  @if $focus {
-    $focus-color: $color;
+  // Remove source alpha before the transition mix reapplies the focus opacity.
+  $opaque-color: $color;
 
-    @if meta.type-of($color) == "color" {
-      // Sass colors need their alpha replaced; CSS expressions already carry their own alpha.
-      $focus-color: color-mix(in srgb, color.change($color, $alpha: 1) 75.2%, transparent);
-    }
-
-    @return inset 0 0 0 1px $focus-color, 0 0 0 $outer-shadow-focus-width $focus-color;
+  @if meta.type-of($color) == "color" {
+    $opaque-color: color.change($color, $alpha: 1);
   } @else {
-    @return 0 0 0 0 color-mix(in srgb, $color 0%, transparent),
-      0 0 0 0 color-mix(in srgb, $color 0%, transparent);
+    $opaque-color: rgb(from #{$color} r g b / 1);
+  }
+
+  @if $focus {
+    @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
+      0 0 0 $outer-shadow-focus-width color-mix(in srgb, $opaque-color 75.2%, transparent);
+  } @else {
+    @return 0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent),
+      0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent);
   }
 }
 
 @function dark-input-transition-shadow(
-  $color: $dark-input-shadow-color-focus,
+  $color: $input-shadow-color-focus,
   $focus: false,
   $outer-shadow-focus-width: 1px
 ) {
-  @return input-transition-shadow($color, $focus, $outer-shadow-focus-width);
+  $opaque-color: $color;
+
+  @if meta.type-of($color) == "color" {
+    $opaque-color: color.change($color, $alpha: 1);
+  } @else {
+    $opaque-color: rgb(from #{$color} r g b / 1);
+  }
+
+  @if $focus {
+    @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
+      0 0 0 $outer-shadow-focus-width color-mix(in srgb, $opaque-color 75.2%, transparent);
+  } @else {
+    @return 0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent),
+      0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent);
+  }
 }
 
 @mixin pt-input() {
