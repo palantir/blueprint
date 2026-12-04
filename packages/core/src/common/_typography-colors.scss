@@ -49,7 +49,7 @@
     a > & {
       // <code> in links. markdown: [`code`](http://url)
       // $pt-link-color does not have good contrast with non-link <code>'s in light theme, so we use a brighter hue
-      color: $pt-intent-primary;
+      color: var(--bp-intent-primary-rest);
     }
   }
 
