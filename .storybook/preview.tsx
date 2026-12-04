@@ -5,7 +5,7 @@
 import { withThemeByClassName } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/react-vite";
 
-import { BlueprintProvider, Classes, Colors, FocusStyleManager } from "@blueprintjs/core";
+import { Classes, FocusStyleManager } from "@blueprintjs/core";
 
 import { Icons } from "../packages/icons/src/iconLoader";
 
@@ -57,18 +57,6 @@ const preview: Preview = {
                 light: "",
             },
         }),
-        (Story, context) => {
-            const isDark = context.globals?.theme === "dark";
-            if (typeof document !== "undefined" && document.body) {
-                // Setting dark background based on class
-                document.body.style.backgroundColor = isDark ? Colors.BLACK : Colors.WHITE;
-            }
-            return (
-                <BlueprintProvider>
-                    <Story />
-                </BlueprintProvider>
-            );
-        },
     ],
 
     initialGlobals: {

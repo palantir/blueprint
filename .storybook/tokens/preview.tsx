@@ -5,9 +5,13 @@
 import type { Decorator } from "@storybook/react-vite";
 import { addons, useCallback, useEffect, useMemo, useRef } from "storybook/preview-api";
 
+import { BlueprintProvider, Classes, Colors, useBlueprintThemeTokens } from "@blueprintjs/core";
+
 import {
+    DIRECT_CSS_TOKEN_NAMES,
     getActiveTheme,
     normalizeTokenOverrides,
+    toBlueprintTheme,
     TOKEN_CONFIG,
     TOKEN_NAMES,
     TOKEN_VALUES_REQUESTED,
@@ -18,7 +22,6 @@ import {
     type TokenValuesUpdate,
 } from "./tokens";
 
-type InlineTokenValues = Record<TokenName, { priority: string; value: string }>;
 // Wait two frames for Storybook's theme decorator to update the body class before reading computed token values.
 // Track both callbacks so a superseded update or unmount can cancel whichever frame is pending.
 interface PublishFrameIds {
@@ -33,7 +36,8 @@ export const withTokens: Decorator = function WithTokens(Story, { globals, id })
         [globals.tokenOverrides],
     );
     const tokenOverrides = themeTokenOverrides[activeTheme];
-    const initialTokenValues = useRef<InlineTokenValues | undefined>(undefined);
+    const theme = useMemo(() => toBlueprintTheme(tokenOverrides), [tokenOverrides]);
+    const themeRootRef = useRef<HTMLDivElement | null>(null);
     const publishFrameIds = useRef<PublishFrameIds>({});
     const channel = addons.getChannel();
     const scheduleTokenValuesUpdate = useCallback(() => {
@@ -42,40 +46,51 @@ export const withTokens: Decorator = function WithTokens(Story, { globals, id })
             publishFrameIds.current.first = undefined;
             publishFrameIds.current.second = window.requestAnimationFrame(() => {
                 publishFrameIds.current.second = undefined;
+                if (themeRootRef.current === null) {
+                    return;
+                }
                 channel.emit(TOKEN_VALUES_UPDATED, {
                     storyId: id,
                     theme: activeTheme,
-                    values: readResolvedTokenValues(),
+                    values: readResolvedTokenValues(themeRootRef.current),
                 } satisfies TokenValuesUpdate);
             });
         });
     }, [activeTheme, channel, id]);
 
-    useEffect(
-        function captureInitialTokenValues() {
-            const style = document.body.style;
-            const values = Object.fromEntries(
-                TOKEN_NAMES.map(name => [
-                    name,
-                    {
-                        priority: style.getPropertyPriority(name),
-                        value: style.getPropertyValue(name),
-                    },
-                ]),
-            ) as InlineTokenValues;
-            initialTokenValues.current = values;
+    useEffect(() => {
+        const previousBackground = document.body.style.backgroundColor;
+        document.body.style.backgroundColor = activeTheme === "dark" ? Colors.BLACK : Colors.WHITE;
+        return () => {
+            document.body.style.backgroundColor = previousBackground;
+        };
+    }, [activeTheme]);
 
-            return () => {
-                for (const name of TOKEN_NAMES) {
-                    const { value, priority } = values[name];
-                    // An empty value removes the inline property.
+    useEffect(() => {
+        const style = document.body.style;
+        const previous = DIRECT_CSS_TOKEN_NAMES.map(name => ({
+            name,
+            priority: style.getPropertyPriority(name),
+            value: style.getPropertyValue(name),
+        }));
+
+        for (const name of DIRECT_CSS_TOKEN_NAMES) {
+            const override = tokenOverrides[name];
+            if (override !== undefined) {
+                style.setProperty(name, override);
+            }
+        }
+
+        return () => {
+            for (const { name, priority, value } of previous) {
+                if (value === "") {
+                    style.removeProperty(name);
+                } else {
                     style.setProperty(name, value, priority);
                 }
-                initialTokenValues.current = undefined;
-            };
-        },
-        [id],
-    );
+            }
+        };
+    }, [tokenOverrides]);
 
     useEffect(
         function publishTokenValuesOnRequest() {
@@ -94,31 +109,31 @@ export const withTokens: Decorator = function WithTokens(Story, { globals, id })
         [activeTheme, channel, id, scheduleTokenValuesUpdate],
     );
 
-    useEffect(
-        function applyTokenOverrides() {
-            const style = document.body.style;
-            const overrides = tokenOverrides ?? {};
+    useEffect(() => {
+        scheduleTokenValuesUpdate();
+    }, [scheduleTokenValuesUpdate, tokenOverrides]);
 
-            for (const name of TOKEN_NAMES) {
-                const override = overrides[name];
-                if (override != null && override !== "") {
-                    style.setProperty(name, override);
-                } else {
-                    const initialValue = initialTokenValues.current?.[name];
-                    style.setProperty(name, initialValue?.value ?? "", initialValue?.priority);
-                }
-            }
-
-            scheduleTokenValuesUpdate();
-        },
-        [id, scheduleTokenValuesUpdate, tokenOverrides],
+    return (
+        <BlueprintProvider isDarkMode={activeTheme === "dark"} theme={theme}>
+            <StorybookThemeRoot rootRef={themeRootRef}>
+                <Story />
+            </StorybookThemeRoot>
+        </BlueprintProvider>
     );
-
-    return <Story />;
 };
 
-function readResolvedTokenValues(): TokenValues {
-    const bodyStyle = window.getComputedStyle(document.body);
+function StorybookThemeRoot({ children, rootRef }: { children: React.ReactNode; rootRef: React.Ref<HTMLDivElement> }) {
+    const tokens = useBlueprintThemeTokens();
+    // The wrapper must not change Storybook's centered or fullscreen layout.
+    return (
+        <div className={Classes.THEME_ROOT} ref={rootRef} style={{ display: "contents", ...tokens }}>
+            {children}
+        </div>
+    );
+}
+
+function readResolvedTokenValues(root: HTMLDivElement): TokenValues {
+    const rootStyle = window.getComputedStyle(root);
     const colorProbe = document.createElement("span");
     colorProbe.setAttribute("aria-hidden", "true");
     Object.assign(colorProbe.style, {
@@ -126,7 +141,7 @@ function readResolvedTokenValues(): TokenValues {
         position: "fixed",
         visibility: "hidden",
     });
-    document.body.appendChild(colorProbe);
+    root.appendChild(colorProbe);
 
     const canvas = document.createElement("canvas");
     canvas.height = 1;
@@ -140,7 +155,7 @@ function readResolvedTokenValues(): TokenValues {
                 const value =
                     editor.type === "color"
                         ? readColorTokenValue(name, colorProbe, context)
-                        : bodyStyle.getPropertyValue(name).trim();
+                        : rootStyle.getPropertyValue(name).trim();
                 return [name, value || editor.defaultCssValue || ""];
             }),
         ) as TokenValues;

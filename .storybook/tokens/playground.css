@@ -17,6 +17,30 @@
     margin-bottom: calc(var(--bp-surface-spacing) * 6);
 }
 
+.playground-cascade {
+    column-span: all;
+}
+
+.playground-cascade-samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--bp-surface-spacing) * 8);
+}
+
+.playground-cascade-samples > div {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--bp-surface-spacing) * 2);
+}
+
+.playground-cascade-intent {
+    color: var(--bp-intent-primary-rest);
+}
+
+.playground-cascade-typography {
+    color: var(--bp-typography-color-primary-rest);
+}
+
 .playground-buttons {
     column-span: all;
 }
