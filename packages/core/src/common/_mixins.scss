@@ -61,16 +61,8 @@ $pt-dark-intent-text-colors: (
   color: var(--bp-typography-color-default-rest);
   font-weight: 600;
 
-  .#{$ns}-dark & {
-    color: var(--bp-typography-color-default-rest);
-  }
-
   &.#{$ns}-text-muted {
     color: var(--bp-typography-color-muted);
-
-    .#{$ns}-dark & {
-      color: var(--bp-typography-color-muted);
-    }
   }
 }
 
