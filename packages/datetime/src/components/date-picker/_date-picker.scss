@@ -58,7 +58,7 @@
   }
 
   .rdp-weeknumber {
-    color: $pt-text-color-muted;
+    color: var(--bp-typography-color-muted, #{$pt-text-color-muted});
   }
 
   .rdp-day {
@@ -66,7 +66,7 @@
 
     // spelling out full name so these are equal specificity to pseudo-classes (.DayPicker-Day:hover)
     &.rdp-day_outside {
-      color: $pt-text-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$pt-text-color-disabled});
     }
 
     &.rdp-day_today {
@@ -79,7 +79,7 @@
       &:hover,
       &:focus {
         background: $datepicker-day-background-color-hover;
-        color: $pt-text-color;
+        color: var(--bp-typography-color-default-rest, #{$pt-text-color});
       }
 
       &:active {
@@ -89,7 +89,7 @@
 
     &.rdp-day_disabled {
       background: none;
-      color: $pt-text-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$pt-text-color-disabled});
       cursor: not-allowed;
     }
 
@@ -155,12 +155,12 @@
   background: $dark-datepicker-background-color;
 
   .rdp-week-number {
-    color: $pt-dark-text-color-muted;
+    color: var(--bp-typography-color-muted, #{$pt-dark-text-color-muted});
   }
 
   .rdp-day {
     &.rdp-day_outside {
-      color: $pt-dark-text-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$pt-dark-text-color-disabled});
     }
 
     // need some extra specificity here to override rdp default styles
@@ -168,7 +168,7 @@
       &:hover,
       &:focus {
         background: $dark-datepicker-day-background-color-hover;
-        color: var(--bp-palette-white, #{$white});
+        color: var(--bp-typography-color-default-hover, #{$white});
       }
 
       &:active {
@@ -190,7 +190,7 @@
 
     &.rdp-day_disabled {
       background: none;
-      color: $pt-dark-text-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$pt-dark-text-color-disabled});
     }
   }
 

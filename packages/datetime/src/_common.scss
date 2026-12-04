@@ -13,11 +13,27 @@ $datepicker-header-height: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 10) 
 $datepicker-header-margin: calc(($datepicker-header-height - $pt-input-height) * 0.5) !default;
 
 $datepicker-background-color: var(--bp-palette-white, #{$white}) !default;
-$datepicker-day-background-color-hover: rgba($gray3, 0.15) !default;
-$datepicker-day-background-color-active: rgba($gray3, 0.3) !default;
+$datepicker-day-background-color-hover: color-mix(
+  in srgb,
+  var(--bp-palette-gray-3, #{$gray3}) 15%,
+  transparent
+) !default;
+$datepicker-day-background-color-active: color-mix(
+  in srgb,
+  var(--bp-palette-gray-3, #{$gray3}) 30%,
+  transparent
+) !default;
 $dark-datepicker-background-color: var(--bp-palette-dark-gray-3, #{$dark-gray3}) !default;
-$dark-datepicker-day-background-color-hover: rgba($gray3, 0.15) !default;
-$dark-datepicker-day-background-color-active: rgba($gray3, 0.3) !default;
+$dark-datepicker-day-background-color-hover: color-mix(
+  in srgb,
+  var(--bp-palette-gray-3, #{$gray3}) 15%,
+  transparent
+) !default;
+$dark-datepicker-day-background-color-active: color-mix(
+  in srgb,
+  var(--bp-palette-gray-3, #{$gray3}) 30%,
+  transparent
+) !default;
 
 $daterangepicker-range-background-color: color-mix(
   in srgb,

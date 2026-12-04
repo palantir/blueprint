@@ -149,7 +149,7 @@
 .#{$ns}-dark .#{$ns}-daterangepicker {
   &.#{$ns}-datepicker .rdp-day {
     &_hovered {
-      color: var(--bp-typography-color-default-rest, #{$light-gray5});
+      color: var(--bp-typography-color-primary-rest, #{$blue5});
 
       /* prettier-ignore */
       &:not(.rdp-day_selected, .rdp-day_range_start, .rdp-day_range_middle, .rdp-day_range_end) {
@@ -159,10 +159,11 @@
 
     &_range_middle {
       background-color: $dark-daterangepicker-range-background-color-selected;
-      color: var(--bp-typography-color-default-rest, #{$light-gray5});
+      color: var(--bp-typography-color-primary-rest, #{$blue5});
 
       &:hover {
         background-color: $dark-daterangepicker-range-background-color-selected-hover;
+        color: var(--bp-typography-color-primary-hover, #{$blue5});
       }
     }
   }
