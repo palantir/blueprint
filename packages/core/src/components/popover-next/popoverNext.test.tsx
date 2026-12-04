@@ -451,6 +451,111 @@ describe("<PopoverNext>", () => {
                 expect(targetButton).not.toBe(document.activeElement);
             });
         });
+
+        it("does not trap focus inside a hover popover", async () => {
+            const { container } = render(
+                <>
+                    <PopoverNext content="content" interactionKind="hover" usePortal={false}>
+                        <Button text="target" />
+                    </PopoverNext>
+                    <Button text="after" />
+                </>,
+            );
+
+            screen.getByRole("button", { name: "target" }).focus();
+
+            const overlay = container.querySelector(`.${Classes.OVERLAY}`);
+            await waitFor(() => expect(overlay).toHaveClass(Classes.OVERLAY_OPEN));
+
+            // A hover popover must not pull keyboard focus in, so it renders no focusable
+            // placeholders around its content for focus to land on.
+            expect(container.querySelector(`.${Classes.OVERLAY_START_FOCUS_TRAP}`)).not.toBeInTheDocument();
+            expect(container.querySelector(`.${Classes.OVERLAY_END_FOCUS_TRAP}`)).not.toBeInTheDocument();
+        });
+
+        it("returns focus to the target when a hover popover that held focus closes", async () => {
+            const user = userEvent.setup();
+            render(
+                <PopoverNext autoFocus={true} content="content" interactionKind="hover" shouldReturnFocusOnClose={true}>
+                    <Button text="target" />
+                </PopoverNext>,
+            );
+            const targetButton = screen.getByRole("button", { name: "target" });
+
+            targetButton.focus();
+
+            // autoFocus moves focus into the popover, so closing it has somewhere to hand back to.
+            await waitFor(() => expect(document.activeElement).toHaveClass(Classes.OVERLAY_CONTENT));
+
+            await user.keyboard("{Escape}");
+
+            await waitFor(() => expect(targetButton).toBe(document.activeElement));
+        });
+
+        it("does not reopen when a hover popover hands focus back to the target", async () => {
+            const user = userEvent.setup();
+            render(
+                <PopoverNext
+                    autoFocus={true}
+                    content="content"
+                    hoverOpenDelay={0}
+                    interactionKind="hover"
+                    shouldReturnFocusOnClose={true}
+                >
+                    <Button text="target" />
+                </PopoverNext>,
+            );
+            const targetButton = screen.getByRole("button", { name: "target" });
+
+            targetButton.focus();
+            await waitFor(() => expect(document.activeElement).toHaveClass(Classes.OVERLAY_CONTENT));
+
+            await user.keyboard("{Escape}");
+
+            // Focusing the target is itself the gesture that opens a hover popover, so the focus
+            // handed back on close must not count as the user arriving -- otherwise the popover
+            // reopens immediately and can never be dismissed from the keyboard.
+            await waitFor(() => expect(targetButton).toBe(document.activeElement));
+            await new Promise(resolve => setTimeout(resolve, 50));
+            expect(screen.queryByText("content")).not.toBeInTheDocument();
+        });
+
+        it("still opens on keyboard focus after a pointer-driven open and close", async () => {
+            const user = userEvent.setup();
+            render(
+                <PopoverNext content="content" interactionKind="hover" usePortal={false}>
+                    <Button text="target" />
+                </PopoverNext>,
+            );
+            const targetButton = screen.getByRole("button", { name: "target" });
+
+            // Open and close by pointer only; focus never goes into the popover.
+            await user.hover(targetButton);
+            await waitFor(() => expect(screen.getByText("content")).toBeInTheDocument());
+            await user.unhover(targetButton);
+            await waitFor(() => expect(screen.queryByText("content")).not.toBeInTheDocument());
+
+            // Arriving at the target by keyboard is a genuine user action and must still open it.
+            targetButton.focus();
+
+            await waitFor(() => expect(screen.getByText("content")).toBeInTheDocument());
+        });
+
+        it("moves focus onto the popover content, not an empty placeholder, with autoFocus={true}", async () => {
+            const user = userEvent.setup();
+            render(
+                <PopoverNext autoFocus={true} content="content" usePortal={false}>
+                    <Button text="target" />
+                </PopoverNext>,
+            );
+
+            await user.click(screen.getByRole("button", { name: "target" }));
+
+            // Landing on an empty placeholder beside the content reads as "focus left the
+            // popover" to the close-on-blur check, which closes the popover again right away.
+            await waitFor(() => expect(document.activeElement).toHaveClass(Classes.OVERLAY_CONTENT));
+            expect(screen.getByText("content")).toBeInTheDocument();
+        });
     });
 
     describe("openOnTargetFocus", () => {
@@ -507,7 +612,7 @@ describe("<PopoverNext>", () => {
 
             it("opens popover on target focus when interactionKind is HOVER", async () => {
                 render(
-                    <PopoverNext content="content" interactionKind="hover" enforceFocus={false}>
+                    <PopoverNext content="content" interactionKind="hover">
                         <Button text="target" />
                     </PopoverNext>,
                 );
@@ -523,7 +628,7 @@ describe("<PopoverNext>", () => {
 
             it("opens popover on target focus when interactionKind is HOVER_TARGET_ONLY", async () => {
                 render(
-                    <PopoverNext content="content" interactionKind="hover-target" enforceFocus={false}>
+                    <PopoverNext content="content" interactionKind="hover-target">
                         <Button text="target" />
                     </PopoverNext>,
                 );

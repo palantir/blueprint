@@ -43,6 +43,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         matchTargetWidth = false,
         middleware: middlewareOverrides,
         onClose,
+        onClosed,
         onInteraction,
         openOnTargetFocus = true,
         popoverRef,
@@ -97,6 +98,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
 
     const [hasDarkParent, setHasDarkParent] = useState(false);
     const [isClosingViaEscapeKeypress, setIsClosingViaEscapeKeypress] = useState(false);
+    const [wasFocusInsidePopover, setWasFocusInsidePopover] = useState(false);
 
     const arrowRef = useRef(null);
     const cancelOpenTimeout = useRef<(() => void) | undefined>(undefined);
@@ -273,6 +275,11 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
     const handleTargetFocus = useCallback(
         (event: React.FocusEvent<HTMLElement>) => {
             if (openOnTargetFocus && isHoverInteractionKind) {
+                if (event.relatedTarget != null && (popoverElement?.contains(event.relatedTarget) ?? false)) {
+                    // ignore this focus event -- focus came from inside the popover, otherwise the
+                    // popover immediately reopens and leave it impossible to dismiss.
+                    return;
+                }
                 if (event.relatedTarget == null && !lostFocusOnSamePage.current) {
                     // ignore this focus event -- the target was already focused but the page itself
                     // lost focus (e.g. due to switching tabs).
@@ -281,7 +288,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                 handleMouseEnter(event as unknown as React.MouseEvent<HTMLElement>);
             }
         },
-        [handleMouseEnter, isHoverInteractionKind, openOnTargetFocus],
+        [handleMouseEnter, isHoverInteractionKind, openOnTargetFocus, popoverElement],
     );
 
     const handleTargetBlur = useCallback(
@@ -348,6 +355,16 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         [setOpenState, targetRef],
     );
 
+    const handleClosed = useCallback(
+        (node: HTMLElement) => {
+            // Clear the flag once the popover is fully gone, so a later open that never takes
+            // focus cannot inherit it.
+            setWasFocusInsidePopover(false);
+            onClosed?.(node);
+        },
+        [onClosed],
+    );
+
     const updateDarkParent = useCallback(() => {
         if (usePortal && floatingData.isOpen) {
             setHasDarkParent(targetRef.current?.closest(`.${Classes.DARK}`) != null);
@@ -395,6 +412,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                     animation={animation}
                     arrowRef={arrowRef}
                     floatingData={floatingData}
+                    handleContentFocusChange={setWasFocusInsidePopover}
                     handleMouseEnter={handleMouseEnter}
                     handleMouseLeave={handleMouseLeave}
                     handleOverlayClose={handleOverlayClose}
@@ -404,7 +422,9 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                     isHoverInteractionKind={isHoverInteractionKind}
                     popoverRef={popoverRef}
                     shouldReturnFocusOnClose={shouldReturnFocusOnClose}
+                    wasFocusInsidePopover={wasFocusInsidePopover}
                     {...props}
+                    onClosed={handleClosed}
                 />
             )}
         </>

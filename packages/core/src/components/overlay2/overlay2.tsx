@@ -55,6 +55,14 @@ import type { OverlayInstance } from "./overlayInstance";
 
 export interface Overlay2Props extends OverlayProps, React.RefAttributes<OverlayInstance> {
     /**
+     * Whether `autoFocus` should move focus onto the overlay's content. When disabled, focus lands
+     * just before the content instead, on an element that holds nothing the user can see or read.
+     *
+     * @default false
+     */
+    autoFocusContent?: boolean;
+
+    /**
      * If you provide a single child element to Overlay2 and attach your own `ref` to the node, you must pass the
      * same value here (otherwise, Overlay2 won't be able to render CSSTransition correctly).
      *
@@ -81,6 +89,7 @@ export interface Overlay2Props extends OverlayProps, React.RefAttributes<Overlay
 export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwardedRef) => {
     const {
         autoFocus = true,
+        autoFocusContent = false,
         backdropClassName,
         backdropProps = {},
         canEscapeKeyClose = true,
@@ -132,26 +141,37 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
      */
     const localChildRef = useRef<HTMLElement>(null);
 
-    const bringFocusInsideOverlay = useCallback((containerOverride?: HTMLDivElement) => {
-        // always delay focus manipulation to just before repaint to prevent scroll jumping
-        return requestAnimationFrame(() => {
-            // container element may be undefined between component mounting and Portal rendering
-            // activeElement may be undefined in some rare cases in IE
-            const container = containerOverride ?? getRef(containerElement);
-            const activeElement = getActiveElement(container);
+    const bringFocusInsideOverlay = useCallback(
+        (containerOverride?: HTMLDivElement) => {
+            // always delay focus manipulation to just before repaint to prevent scroll jumping
+            return requestAnimationFrame(() => {
+                // container element may be undefined between component mounting and Portal rendering
+                // activeElement may be undefined in some rare cases in IE
+                const container = containerOverride ?? getRef(containerElement);
+                const activeElement = getActiveElement(container);
 
-            if (container == null || activeElement == null) {
-                return;
-            }
+                if (container == null || activeElement == null) {
+                    return;
+                }
 
-            // Overlay2 is guaranteed to be mounted here
-            const isFocusOutsideModal = !container.contains(activeElement);
-            if (isFocusOutsideModal) {
-                getRef(startFocusTrapElement)?.focus({ preventScroll: true });
-                setIsAutoFocusing(false);
-            }
-        });
-    }, []);
+                // Overlay2 is guaranteed to be mounted here
+                const isFocusOutsideModal = !container.contains(activeElement);
+                if (isFocusOutsideModal) {
+                    // With autoFocusContent, focus the overlay's own content element rather than
+                    // the empty div we render just before it. That div sits outside the popover, so
+                    // consumers such as PopoverNext read focus landing there as the user having
+                    // moved away, and close the overlay in response to a focus move we made
+                    // ourselves. It also costs keyboard users an extra tab to reach the content.
+                    const overlayContent = autoFocusContent
+                        ? container.querySelector<HTMLElement>(`.${Classes.OVERLAY_CONTENT}`)
+                        : null;
+                    (overlayContent ?? getRef(startFocusTrapElement))?.focus({ preventScroll: true });
+                    setIsAutoFocusing(false);
+                }
+            });
+        },
+        [autoFocusContent],
+    );
 
     /**
      * Callback for when the container element is mounted in the DOM.
