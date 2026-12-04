@@ -1,0 +1,60 @@
+name: Chromatic
+
+# Read PR metadata using the base branch's workflow; never check out PR code here.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  trigger:
+    name: Request Chromatic visual tests
+    if: >-
+      github.repository == 'palantir/blueprint' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'visual-test') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'visual-test')
+    concurrency:
+      group: chromatic-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Chromatic pipeline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CIRCLECI_TOKEN: ${{ secrets.CIRCLECI_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          # The label or head may have changed while this event was queued.
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          branch=$(jq -r --arg repo "$GITHUB_REPOSITORY" --arg sha "$PR_HEAD_SHA" '
+            select(.state == "open" and .head.repo.full_name == $repo and .head.sha == $sha)
+            | select(any(.labels[]; .name == "visual-test"))
+            | .head.ref
+          ' <<< "$pr")
+          if [ -z "$branch" ]; then
+            echo "PR is no longer eligible for this Chromatic request."
+            exit 0
+          fi
+
+          if [ -z "$CIRCLECI_TOKEN" ]; then
+            echo "::error::Configure the CIRCLECI_TOKEN Actions secret with access to palantir/blueprint on CircleCI."
+            exit 1
+          fi
+
+          request=$(jq -n --arg branch "$branch" '{branch: $branch, parameters: {"run-chromatic": true}}')
+          response=$(curl --fail --silent --show-error \
+            --request POST \
+            --header "Circle-Token: $CIRCLECI_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$request" \
+            https://circleci.com/api/v2/project/gh/palantir/blueprint/pipeline)
+          number=$(jq -er '.number | select(type == "number")' <<< "$response")
+          echo "Requested CircleCI pipeline $number."
+          echo "[Open the Chromatic pipeline](https://app.circleci.com/pipelines/github/palantir/blueprint/$number). Review the resulting **UI Tests** and **Storybook Publish** checks on the PR." >> "$GITHUB_STEP_SUMMARY"

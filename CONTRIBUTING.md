@@ -59,3 +59,14 @@ A typical contributor workflow looks like this:
     - Please respond to comments in a timely fashion (even if to tell us you need more time).
     - _Do not_ amend commits and `push --force` as they break the PR history. Please add more commits; we squash each PR to a single commit on merge.
 8. Hooray, you contributed! :tophat:
+
+## Visual tests
+
+For a PR from a branch in `palantir/blueprint`, add the `visual-test` label to request Chromatic visual tests.
+Tests run when the label is added, on subsequent pushes while it remains, and when the labeled PR is reopened.
+Open the PR's **UI Tests** check to review visual changes or **Storybook Publish** to browse the stories.
+Remove the label to stop requesting tests on future pushes; remove and re-add it to request another run of the same commit.
+Fork PRs are excluded because Chromatic credentials are not shared with forks.
+
+Repository administrators must configure the `CIRCLECI_TOKEN` Actions secret with a CircleCI personal API token
+that can trigger pipelines for `palantir/blueprint`. The workflow uses the existing `run-chromatic` pipeline parameter.
