@@ -25,10 +25,10 @@
   }
 
   a {
-    color: $pt-link-color;
+    color: var(--bp-typography-color-primary-rest);
 
     &:hover {
-      color: $pt-link-color;
+      color: var(--bp-typography-color-primary-hover);
     }
 
     #{$icon-classes} {
@@ -106,10 +106,10 @@
   }
 
   a {
-    color: $pt-dark-link-color;
+    color: var(--bp-typography-color-primary-rest);
 
     &:hover {
-      color: $pt-dark-link-color;
+      color: var(--bp-typography-color-primary-hover);
     }
 
     #{$icon-classes} {
