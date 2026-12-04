@@ -11,7 +11,7 @@
   // the root, outside of any selector, but _reset.scss sets the body text color for us.
 
   .#{$ns}-text-muted {
-    color: $pt-text-color-muted;
+    color: var(--bp-typography-color-muted);
   }
 
   .#{$ns}-text-disabled {
@@ -76,7 +76,7 @@
   .#{$ns}-running-text kbd {
     background: var(--bp-palette-white);
     box-shadow: $pt-elevation-shadow-1;
-    color: $pt-text-color-muted;
+    color: var(--bp-typography-color-muted);
   }
 
   #{$icon-classes} {
@@ -92,7 +92,7 @@
   color: var(--bp-typography-color-default-rest);
 
   .#{$ns}-text-muted {
-    color: $pt-dark-text-color-muted;
+    color: var(--bp-typography-color-muted);
   }
 
   .#{$ns}-text-disabled {
@@ -149,7 +149,7 @@
   .#{$ns}-running-text kbd {
     background: var(--bp-palette-dark-gray-3);
     box-shadow: $pt-dark-elevation-shadow-1;
-    color: $pt-dark-text-color-muted;
+    color: var(--bp-typography-color-muted);
   }
 
   #{$icon-classes} {
