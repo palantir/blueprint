@@ -222,6 +222,7 @@ describe("ThemeProvider", () => {
                     primary: {
                         background: { hover: { dark: "navy", light: "blue" } },
                         foreground: { dark: "white", light: "white" },
+                        text: { rest: { dark: "pink", light: "teal" } },
                     },
                     text: { muted: { dark: "silver", light: "black" } },
                     warning: { background: { rest: { dark: "gold", light: "orange" } }, futureField: "ignored" },
@@ -239,8 +240,13 @@ describe("ThemeProvider", () => {
         expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
         expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
         expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("black");
+        expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("teal");
         expect(root.style.getPropertyValue("--bp-intent-warning-rest")).toBe("orange");
         expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("orange");
+        expect(root.style.getPropertyValue("--bp6-theme-dark-intent-primary-hover")).toBe("navy");
+        expect(root.style.getPropertyValue("--bp6-theme-dark-typography-color-primary-rest")).toBe("pink");
+        expect(root.style.getPropertyValue("--bp6-theme-dark-typography-color-muted")).toBe("silver");
+        expect(root.style.getPropertyValue("--bp6-theme-dark-button-warning-rest")).toBe("gold");
 
         rerender(
             <ThemeProvider isDarkMode={true} themesByVersion={themes}>
@@ -252,7 +258,11 @@ describe("ThemeProvider", () => {
         expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
         expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
         expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("silver");
+        expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("pink");
         expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("gold");
+        expect(root.style.getPropertyValue("--bp6-theme-dark-intent-primary-hover")).toBe("navy");
+        expect(root.style.getPropertyValue("--bp6-theme-dark-typography-color-primary-rest")).toBe("pink");
+        expect(root.style.getPropertyValue("--bp6-theme-dark-typography-color-muted")).toBe("silver");
     });
 });
 

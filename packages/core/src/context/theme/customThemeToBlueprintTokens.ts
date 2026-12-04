@@ -5,15 +5,13 @@
 import type { ThemeAPI, ThemeColor, ThemeMode } from "../../theme/themeApi";
 
 import type { BlueprintThemeTokens, ThemeToken } from "./themeContext";
-import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
-
-/** The warning button reads its own token, which `:root` derives once from the warning intent token. */
-const WARNING_BUTTON_REST_TOKEN = "--bp6-button-warning-rest";
+import { THEME_TOKEN_MAP, type TokenMap, WARNING_BUTTON_REST_TOKEN } from "./themeTokenMap";
 
 export function customThemeToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): BlueprintThemeTokens {
     const { version: _version, ...themeFields } = theme;
     const tokens = collectTokens(THEME_TOKEN_MAP, themeFields, mode);
 
+    // The warning button reads a private token derived once at :root from the warning intent.
     const warningRestColor = tokens["--bp-intent-warning-rest"];
     if (warningRestColor !== undefined) {
         tokens[WARNING_BUTTON_REST_TOKEN] = warningRestColor;
