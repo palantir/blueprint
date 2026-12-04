@@ -37,7 +37,7 @@
     }
 
     &:not(:last-child) {
-      border-bottom: $card-list-border-width solid var(--bp-divider-color-muted);
+      border-bottom: $card-list-border-width solid var(--bp-surface-divider-color-muted);
     }
   }
 
