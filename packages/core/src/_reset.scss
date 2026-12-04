@@ -39,5 +39,5 @@ strong {
 
 // consistent cross-browser text selection
 ::selection {
-  background: $pt-text-selection-color;
+  background: var(--bp-typography-color-selection);
 }
