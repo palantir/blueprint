@@ -46,7 +46,7 @@ $pt-dark-intent-text-colors: (
 
 @mixin base-typography() {
   font-size: var(--bp-typography-size-body-medium);
-  font-weight: 400;
+  font-weight: var(--bp-typography-weight-default);
   letter-spacing: 0;
   line-height: var(--bp-typography-line-height-default);
   text-transform: none;
