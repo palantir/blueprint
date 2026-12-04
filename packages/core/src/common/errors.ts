@@ -129,6 +129,9 @@ export const OVERLAY_WITH_MULTIPLE_CHILDREN_REQUIRES_CHILD_REFS =
 export const OVERLAY_CHILD_REQUIRES_KEY =
     ns + ` <Overlay2> requires each child element to have a unique key prop when childRefs is used`;
 
+export const THEME_PROVIDER_AS_THEME_ROOT_REQUIRES_ELEMENT =
+    ns + ` <ThemeProvider> asThemeRoot requires a single React element child; children are rendered unchanged.`;
+
 export function logDeprecatedSizeWarning(component: string, props: Partial<Record<"large" | "small", boolean>>) {
     const { large, small } = props;
     if (large && small) {

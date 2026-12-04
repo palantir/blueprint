@@ -3,10 +3,12 @@
  */
 
 import { render, renderHook, screen } from "@testing-library/react";
+import { createRef } from "react";
 
 import { describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
 
 import { Classes } from "../../common";
+import { THEME_PROVIDER_AS_THEME_ROOT_REQUIRES_ELEMENT } from "../../common/errors";
 import { Portal } from "../../components/portal/portal";
 import type { ThemeAPI } from "../../theme";
 import { BlueprintProvider } from "../blueprintProvider";
@@ -253,6 +255,167 @@ describe("ThemeProvider", () => {
         expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
         expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("silver");
         expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("gold");
+    });
+});
+
+describe("ThemeProvider asThemeRoot", () => {
+    it("applies the theme root to the child element without adding a DOM element", () => {
+        const ref = createRef<HTMLElement>();
+        const { container } = render(
+            <ThemeProvider asThemeRoot={true} theme={{ borderRadius: "8px", version: 1 }}>
+                <main
+                    className="app"
+                    data-testid="root"
+                    ref={ref}
+                    style={{ "--bp-surface-border-radius": "1px", color: "red" } as React.CSSProperties}
+                />
+            </ThemeProvider>,
+        );
+        const root = screen.getByTestId("root");
+        expect(container.firstElementChild).toBe(root);
+        expect(ref.current).toBe(root);
+        expect(root).toHaveClass(Classes.THEME_ROOT, "app");
+        expect(root).not.toHaveClass(Classes.DARK);
+        expect(root.style.color).toBe("red");
+        expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
+    });
+
+    it("adds the dark class in dark mode through BlueprintProvider", () => {
+        const { container } = render(
+            <BlueprintProvider asThemeRoot={true} isDarkMode={true} theme={{ borderRadius: "8px", version: 1 }}>
+                <main data-testid="root" />
+            </BlueprintProvider>,
+        );
+        const root = screen.getByTestId("root");
+        expect(container.firstElementChild).toBe(root);
+        expect(root).toHaveClass(Classes.THEME_ROOT, Classes.DARK);
+        expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
+    });
+
+    it.each<[string, React.ReactNode]>([
+        ["text", "Plain text"],
+        ["multiple elements", [<span key="first">Plain text</span>, <span key="second">More text</span>]],
+    ])("renders %s children unchanged and warns", (_name, children) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        const { container } = render(
+            <ThemeProvider asThemeRoot={true} theme={{ borderRadius: "8px", version: 1 }}>
+                {children}
+            </ThemeProvider>,
+        );
+        expect(screen.getByText("Plain text")).toBeInTheDocument();
+        expect(container.querySelector(`.${Classes.THEME_ROOT}`)).toBeNull();
+        expect(warn).toHaveBeenCalledWith(THEME_PROVIDER_AS_THEME_ROOT_REQUIRES_ELEMENT);
+        warn.mockRestore();
+    });
+
+    it("adds the dark class and merged tokens to portals inside a dark theme root", () => {
+        render(
+            <BlueprintProvider theme={{ fontFamily: "Arial", version: 1 }}>
+                <BlueprintProvider asThemeRoot={true} isDarkMode={true} theme={{ borderRadius: "8px", version: 1 }}>
+                    <main>
+                        <Portal>
+                            <span>Portal content</span>
+                        </Portal>
+                    </main>
+                </BlueprintProvider>
+            </BlueprintProvider>,
+        );
+        const portalRoot = screen.getByText("Portal content").parentElement!;
+        expect(portalRoot).toHaveClass(Classes.PORTAL, Classes.THEME_ROOT, Classes.DARK);
+        expect(portalRoot.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
+        expect(portalRoot.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
+    });
+
+    it("adds the dark class to portals under a nested provider without asThemeRoot inside a dark theme root", () => {
+        render(
+            <BlueprintProvider asThemeRoot={true} isDarkMode={true}>
+                <main>
+                    <BlueprintProvider theme={{ borderRadius: "8px", version: 1 }}>
+                        <Portal>
+                            <span>Portal content</span>
+                        </Portal>
+                    </BlueprintProvider>
+                </main>
+            </BlueprintProvider>,
+        );
+        const portalRoot = screen.getByText("Portal content").parentElement!;
+        expect(portalRoot).toHaveClass(Classes.THEME_ROOT, Classes.DARK);
+    });
+
+    it("does not add the dark class to portals without asThemeRoot", () => {
+        render(
+            <BlueprintProvider isDarkMode={true} theme={{ borderRadius: "8px", version: 1 }}>
+                <Portal>
+                    <span>Portal content</span>
+                </Portal>
+            </BlueprintProvider>,
+        );
+        const portalRoot = screen.getByText("Portal content").parentElement!;
+        expect(portalRoot).toHaveClass(Classes.THEME_ROOT);
+        expect(portalRoot).not.toHaveClass(Classes.DARK);
+    });
+});
+
+describe("nested ThemeProvider", () => {
+    const outerTheme = {
+        borderRadius: "4px",
+        colors: { primary: { background: { rest: { dark: "navy", light: "blue" } } } },
+        fontFamily: "Arial",
+        version: 1,
+    } satisfies ThemeAPI;
+
+    it("inherits the fields the inner theme omits and overrides the fields it sets", () => {
+        render(
+            <ThemeProvider theme={outerTheme}>
+                <ThemeProvider theme={{ borderRadius: "8px", version: 1 }}>
+                    <TokensConsumer />
+                </ThemeProvider>
+            </ThemeProvider>,
+        );
+        const root = screen.getByTestId("root");
+        expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
+        expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
+        expect(root.style.getPropertyValue("--bp-intent-primary-rest")).toBe("blue");
+    });
+
+    it("inherits dark mode when the inner provider omits isDarkMode", () => {
+        render(
+            <ThemeProvider isDarkMode={true} theme={outerTheme}>
+                <ThemeProvider asThemeRoot={true} theme={{ borderRadius: "8px", version: 1 }}>
+                    <main data-testid="root" />
+                </ThemeProvider>
+            </ThemeProvider>,
+        );
+        const root = screen.getByTestId("root");
+        expect(root).toHaveClass(Classes.DARK);
+        expect(root.style.getPropertyValue("--bp-intent-primary-rest")).toBe("navy");
+    });
+
+    it("resolves inherited colors in the inner provider's mode", () => {
+        render(
+            <ThemeProvider isDarkMode={false} theme={outerTheme}>
+                <ThemeProvider isDarkMode={true}>
+                    <TokensConsumer />
+                </ThemeProvider>
+            </ThemeProvider>,
+        );
+        expect(screen.getByTestId("root").style.getPropertyValue("--bp-intent-primary-rest")).toBe("navy");
+    });
+
+    it("keeps the parent theme when the inner theme is invalid", () => {
+        const { result } = renderHook(() => ({ theme: useBlueprintThemeValue(), tokens: useBlueprintThemeTokens() }), {
+            wrapper: ({ children }) => (
+                <ThemeProvider theme={outerTheme}>
+                    <ThemeProvider theme={{ borderRadius: "SQUARE", version: 1 }}>{children}</ThemeProvider>
+                </ThemeProvider>
+            ),
+        });
+        expect(result.current.theme).toBe(outerTheme);
+        expect(result.current.tokens).toEqual({
+            "--bp-intent-primary-rest": "blue",
+            "--bp-surface-border-radius": "4px",
+            "--bp-typography-family-default": "Arial",
+        });
     });
 });
 

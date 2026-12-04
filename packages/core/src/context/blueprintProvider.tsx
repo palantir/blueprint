@@ -17,7 +17,7 @@
 import { HotkeysProvider, type HotkeysProviderProps } from "./hotkeys/hotkeysProvider";
 import { OverlaysProvider, type OverlaysProviderProps } from "./overlays/overlaysProvider";
 import { type PortalContextOptions, PortalProvider } from "./portal/portalProvider";
-import { ThemeProvider, type ThemeProviderProps } from "./theme/themeProvider";
+import { ThemeContextProvider, type ThemeProviderProps, ThemeRoot } from "./theme/themeProvider";
 
 // for some props interfaces, it helps to prefix their property names with the name of the provider
 // to avoid any ambiguity in the API
@@ -45,8 +45,9 @@ export const BlueprintProvider = ({
     portalContainer,
     ...themeProps
 }: BlueprintProviderProps) => {
+    // The theme root wraps the consumer's child, inside the providers that read the theme context.
     return (
-        <ThemeProvider {...themeProps}>
+        <ThemeContextProvider {...themeProps}>
             <PortalProvider portalClassName={portalClassName} portalContainer={portalContainer}>
                 <OverlaysProvider>
                     <HotkeysProvider
@@ -54,10 +55,10 @@ export const BlueprintProvider = ({
                         dialogProps={hotkeysProviderDialogProps}
                         renderDialog={hotkeysProviderRenderDialog}
                     >
-                        {children}
+                        {themeProps.asThemeRoot ? <ThemeRoot>{children}</ThemeRoot> : children}
                     </HotkeysProvider>
                 </OverlaysProvider>
             </PortalProvider>
-        </ThemeProvider>
+        </ThemeContextProvider>
     );
 };
