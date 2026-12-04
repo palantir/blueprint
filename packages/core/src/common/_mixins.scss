@@ -58,18 +58,18 @@ $pt-dark-intent-text-colors: (
 }
 
 @mixin heading-typography() {
-  color: $pt-heading-color;
+  color: var(--bp-typography-color-default-rest);
   font-weight: 600;
 
   .#{$ns}-dark & {
-    color: $pt-dark-heading-color;
+    color: var(--bp-typography-color-default-rest);
   }
 
   &.#{$ns}-text-muted {
-    color: $pt-text-color-muted;
+    color: var(--bp-typography-color-muted);
 
     .#{$ns}-dark & {
-      color: $pt-dark-text-color-muted;
+      color: var(--bp-typography-color-muted);
     }
   }
 }
