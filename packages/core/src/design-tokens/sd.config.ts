@@ -17,6 +17,8 @@ import { formatHex, formatHex8, oklch, parse } from "culori";
 import StyleDictionary from "style-dictionary";
 import type { Config, TransformedToken } from "style-dictionary/types";
 
+import { getDarkThemeAlias, THEME_COLOR_TOKEN_NAMES } from "../context/theme/themeTokenMap";
+
 // -- Types --------------------------------------------------------------------
 
 /**
@@ -117,6 +119,7 @@ type FormatOptions = {
     readonly outputReferences: boolean;
     readonly selector: string;
     readonly onlySourceTokens: boolean;
+    readonly useDarkThemeAliases: boolean;
 };
 
 /**
@@ -842,11 +845,13 @@ const parseFormatOptions = (options: unknown): FormatOptions => {
     const outputReferences = obj?.outputReferences;
     const selector = obj?.selector;
     const onlySourceTokens = obj?.onlySourceTokens;
+    const useDarkThemeAliases = obj?.useDarkThemeAliases;
 
     return {
         outputReferences: typeof outputReferences === "boolean" ? outputReferences : false,
         selector: typeof selector === "string" ? selector : ":root",
         onlySourceTokens: typeof onlySourceTokens === "boolean" ? onlySourceTokens : false,
+        useDarkThemeAliases: typeof useDarkThemeAliases === "boolean" ? useDarkThemeAliases : false,
     };
 };
 
@@ -873,17 +878,35 @@ const applyRoleToValue = (value: string, token: TransformedToken): string => {
 };
 
 /** Formats a CSS custom property declaration for the base (fallback) block. */
-const formatBaseDeclaration = (classification: TokenClassification, token: TransformedToken): string => {
-    const finalValue = applyRoleToValue(classification.fallbackValue, token);
+const formatBaseDeclaration = (
+    classification: TokenClassification,
+    token: TransformedToken,
+    useDarkThemeAliases: boolean,
+): string => {
+    const value = applyRoleToValue(classification.fallbackValue, token);
+    const tokenName = `--${classification.name}`;
+    const finalValue =
+        useDarkThemeAliases && THEME_COLOR_TOKEN_NAMES.has(tokenName)
+            ? `var(${getDarkThemeAlias(tokenName)}, ${value})`
+            : value;
     const comment = classification.description !== undefined ? ` /** ${classification.description} */` : "";
     return `  --${classification.name}: ${finalValue};${comment}`;
 };
 
 /** Formats a CSS custom property declaration for the `@supports` enhanced block. */
-const formatEnhancedDeclaration = (classification: TokenClassification, token: TransformedToken): string => {
+const formatEnhancedDeclaration = (
+    classification: TokenClassification,
+    token: TransformedToken,
+    useDarkThemeAliases: boolean,
+): string => {
     const modernValue = classification.modernValue;
     if (modernValue === undefined) return "";
-    const finalValue = applyRoleToValue(modernValue, token);
+    const value = applyRoleToValue(modernValue, token);
+    const tokenName = `--${classification.name}`;
+    const finalValue =
+        useDarkThemeAliases && THEME_COLOR_TOKEN_NAMES.has(tokenName)
+            ? `var(${getDarkThemeAlias(tokenName)}, ${value})`
+            : value;
     return `  --${classification.name}: ${finalValue};`;
 };
 
@@ -897,6 +920,7 @@ const formatProgressiveEnhancementCss = (
     selector: string,
     onlySourceTokens: boolean,
     outputReferences: boolean,
+    useDarkThemeAliases: boolean,
 ): string => {
     // Build the full token map and fallback map from ALL tokens (including non-source)
     // so that reference resolution and derived-color fallback computation works correctly.
@@ -909,14 +933,29 @@ const formatProgressiveEnhancementCss = (
 
     const header = `/**\n * Do not edit directly, this file was auto-generated.\n */\n\n${selector} {`;
     const baseDeclarations = classifications.map((classification, index) =>
-        formatBaseDeclaration(classification, outputTokens[index]),
+        formatBaseDeclaration(classification, outputTokens[index], useDarkThemeAliases),
     );
+    const emittedNames = new Set(classifications.map(classification => `--${classification.name}`));
+    // Nested dark roots inherit ancestor overrides; :where excludes :root without raising specificity.
+    const inheritedThemeDeclarations = useDarkThemeAliases
+        ? [...THEME_COLOR_TOKEN_NAMES]
+              .filter(name => !emittedNames.has(name))
+              .sort()
+              .map(name => `  ${name}: var(${getDarkThemeAlias(name)}, inherit);`)
+        : [];
+    const inheritedThemeBlock =
+        inheritedThemeDeclarations.length === 0
+            ? ""
+            : `\n\n${selector
+                  .split(",")
+                  .map(part => `${part.trim()}:where(:not(:root))`)
+                  .join(",\n")} {\n${inheritedThemeDeclarations.join("\n")}\n}`;
 
     const enhancedTokens = classifications
         .map((classification, index) => ({ classification, token: outputTokens[index] }))
         .filter(({ classification }) => classification.modernValue !== undefined);
 
-    const baseBlock = [header, ...baseDeclarations, "}"].join("\n");
+    const baseBlock = [header, ...baseDeclarations, "}"].join("\n") + inheritedThemeBlock;
 
     if (enhancedTokens.length === 0) {
         return baseBlock + "\n";
@@ -924,7 +963,7 @@ const formatProgressiveEnhancementCss = (
 
     const supportsHeader = `\n${SUPPORTS_RELATIVE_COLOR} {\n  ${selector} {`;
     const enhancedDeclarations = enhancedTokens.map(
-        ({ classification, token }) => "  " + formatEnhancedDeclaration(classification, token),
+        ({ classification, token }) => "  " + formatEnhancedDeclaration(classification, token, useDarkThemeAliases),
     );
     const supportsFooter = "  }\n}";
 
@@ -967,8 +1006,14 @@ const initializeStyleDictionary = (sd: typeof StyleDictionary): void => {
     sd.registerFormat({
         name: "bp/css/variables",
         format: ({ dictionary, options }) => {
-            const { selector, onlySourceTokens, outputReferences } = parseFormatOptions(options);
-            return formatProgressiveEnhancementCss(dictionary.allTokens, selector, onlySourceTokens, outputReferences);
+            const { selector, onlySourceTokens, outputReferences, useDarkThemeAliases } = parseFormatOptions(options);
+            return formatProgressiveEnhancementCss(
+                dictionary.allTokens,
+                selector,
+                onlySourceTokens,
+                outputReferences,
+                useDarkThemeAliases,
+            );
         },
     });
 };
@@ -992,6 +1037,7 @@ const makeThemeConfig = (theme: ThemeConfig): Config => ({
                         outputReferences: true,
                         selector: theme.selector,
                         onlySourceTokens: theme.include !== undefined,
+                        useDarkThemeAliases: theme.name === "dark",
                     },
                 },
             ],

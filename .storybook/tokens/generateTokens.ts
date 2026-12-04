@@ -21,7 +21,6 @@ export interface GeneratedTokens {
     light: Partial<Record<TokenName, string>>;
 }
 
-/** Composes palette generation and role assignment, including BP6's warning Button rest override. */
 export function generateTokens(inputs: GeneratorInputs): GeneratedTokens | undefined {
     const result: GeneratedTokens = { dark: {}, light: {} };
     for (const family of TOKEN_FAMILIES) {
@@ -67,7 +66,7 @@ function getFamilyAssignments(family: TokenFamily, palette: Palette): TokenAssig
                   { dark: palette[2], light: palette[8], name: `--bp-typography-color-${family}-active` },
                   { dark: palette[4], light: palette[4], name: `--bp-typography-color-${family}-disabled` },
               ];
-    const assignments: TokenAssignment[] = [
+    return [
         { dark: foreground, light: foreground, name: `--bp-intent-${family}-foreground` },
         { dark: base, light: base, name: `--bp-intent-${family}-rest` },
         { dark: palette[7], light: palette[7], name: `--bp-intent-${family}-hover` },
@@ -75,9 +74,4 @@ function getFamilyAssignments(family: TokenFamily, palette: Palette): TokenAssig
         { dark: palette[4], light: palette[4], name: `--bp-intent-${family}-disabled` },
         ...textAssignments,
     ];
-    if (family === "warning") {
-        // Keep the warning Button on the generated filled shade instead of BP6's lighter recipe.
-        assignments.push({ dark: base, light: base, name: "--bp6-button-warning-rest" });
-    }
-    return assignments;
 }

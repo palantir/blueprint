@@ -4,6 +4,16 @@
 
 import type { ColorProps } from "@storybook/addon-docs/blocks";
 
+import type {
+    ThemeAPI,
+    ThemeColor,
+    ThemeColors,
+    ThemeIntent,
+    ThemeIntentColors,
+    ThemeIntentState,
+    ThemeStateColors,
+} from "@blueprintjs/core";
+
 import intentTokenSource from "../../packages/core/src/design-tokens/tokens/base/intent.tokens.json";
 import paletteTokenSource from "../../packages/core/src/design-tokens/tokens/base/palette.tokens.json";
 import typographyTokenSource from "../../packages/core/src/design-tokens/tokens/base/typography.tokens.json";
@@ -130,9 +140,6 @@ export const TOKEN_CONFIG = {
     "--bp-typography-color-danger-hover": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].hover),
     "--bp-typography-color-danger-active": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].active),
     "--bp-typography-color-danger-disabled": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].disabled),
-    // Defined in core's button/_common.scss; register it so generated warning colors
-    // can override BP6's lighter warning-button recipe.
-    "--bp6-button-warning-rest": colorTokenEditor(PALETTE_TOKENS.orange["5"].$value),
 } as const satisfies Record<`--${string}`, TokenEditor>;
 /* eslint-enable sort-keys */
 
@@ -140,6 +147,9 @@ export type TokenName = keyof typeof TOKEN_CONFIG;
 export type TokenValues = Record<TokenName, string>;
 export type ThemeName = "dark" | "light";
 export type ThemeTokenOverrides = Record<ThemeName, Partial<TokenValues>>;
+
+const THEME_INTENTS = ["default", "primary", "success", "warning", "danger"] as const satisfies readonly ThemeIntent[];
+const THEME_INTENT_STATES = ["rest", "hover", "active", "disabled"] as const satisfies readonly ThemeIntentState[];
 
 export interface TokenValuesRequest {
     storyId: string;
@@ -152,6 +162,10 @@ export interface TokenValuesUpdate extends TokenValuesRequest {
 
 // All keys come from the module-owned configuration above.
 export const TOKEN_NAMES = Object.keys(TOKEN_CONFIG) as TokenName[];
+// ThemeAPI does not expose palette or spacing, so these controls still set CSS variables on body.
+export const DIRECT_CSS_TOKEN_NAMES = TOKEN_NAMES.filter(
+    name => name === "--bp-surface-spacing" || name.startsWith("--bp-palette-"),
+);
 export const TOKEN_GROUPS = TOKEN_GROUP_CONFIG.map(({ tokenPrefix, ...group }) => ({
     ...group,
     tokenNames: TOKEN_NAMES.filter(name => name.startsWith(tokenPrefix)),
@@ -176,6 +190,61 @@ export function normalizeTokenOverrides(value: unknown): ThemeTokenOverrides {
         dark: { ...legacyOverrides },
         light: { ...legacyOverrides },
     };
+}
+
+export function toBlueprintTheme(overrides: Partial<TokenValues>): ThemeAPI | undefined {
+    const theme: ThemeAPI = { version: 1 };
+    const borderRadius = overrides["--bp-surface-border-radius"];
+    if (borderRadius !== undefined) {
+        theme.borderRadius = borderRadius;
+    }
+
+    const colors: ThemeColors = {};
+    for (const intent of THEME_INTENTS) {
+        const intentColors: ThemeIntentColors = {};
+        const background: ThemeStateColors = {};
+        const text: ThemeStateColors = {};
+
+        for (const state of THEME_INTENT_STATES) {
+            const backgroundValue = overrides[`--bp-intent-${intent}-${state}`];
+            const textValue = overrides[`--bp-typography-color-${intent}-${state}`];
+            if (backgroundValue !== undefined) {
+                background[state] = toThemeColor(backgroundValue);
+            }
+            if (textValue !== undefined) {
+                text[state] = toThemeColor(textValue);
+            }
+        }
+
+        if (Object.keys(background).length > 0) {
+            intentColors.background = background;
+        }
+        if (Object.keys(text).length > 0) {
+            intentColors.text = text;
+        }
+        const foreground = overrides[`--bp-intent-${intent}-foreground`];
+        if (foreground !== undefined) {
+            intentColors.foreground = toThemeColor(foreground);
+        }
+        if (Object.keys(intentColors).length > 0) {
+            colors[intent] = intentColors;
+        }
+    }
+
+    const muted = overrides["--bp-typography-color-muted"];
+    if (muted !== undefined) {
+        colors.text = { muted: toThemeColor(muted) };
+    }
+    if (Object.keys(colors).length > 0) {
+        theme.colors = colors;
+    }
+
+    return theme.borderRadius === undefined && theme.colors === undefined ? undefined : theme;
+}
+
+function toThemeColor(value: string): ThemeColor {
+    // Storybook selects the active mode's overrides before converting them to a provider theme.
+    return { dark: value, light: value };
 }
 
 interface BaseTokenEditor<T, TControlType extends "color" | "range", TControl> {

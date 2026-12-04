@@ -11,6 +11,7 @@ import {
     ButtonVariant,
     Card,
     Checkbox,
+    Classes,
     Code,
     FormGroup,
     H2,
@@ -39,7 +40,7 @@ const INTENT_EXAMPLES = [
 
 const BUTTON_VARIANTS = [ButtonVariant.SOLID, ButtonVariant.OUTLINED, ButtonVariant.MINIMAL] as const;
 
-const Playground = () => {
+const Playground = ({ nestedDarkRoot = false }: { nestedDarkRoot?: boolean }) => {
     const [name, setName] = useState("");
     const [delivery, setDelivery] = useState("daily");
     const [cardSelected, setCardSelected] = useState(true);
@@ -69,8 +70,28 @@ const Playground = () => {
     );
 
     return (
-        <div className="theme-playground">
+        <div className={nestedDarkRoot ? `theme-playground ${Classes.DARK}` : "theme-playground"}>
             <div className="playground-gallery">
+                {nestedDarkRoot && (
+                    <Card className="playground-card playground-cascade" compact={true}>
+                        <H3>Nested dark root</H3>
+                        <p>
+                            The provider sets both primary colors to pink. This dark root sits inside its theme scope,
+                            as it does in Workshop; Blueprint’s dark declaration resets the typography color to its
+                            default.
+                        </p>
+                        <div className="playground-cascade-samples">
+                            <div>
+                                <Code>--bp-intent-primary-rest</Code>
+                                <strong className="playground-cascade-intent">Primary intent color</strong>
+                            </div>
+                            <div>
+                                <Code>--bp-typography-color-primary-rest</Code>
+                                <strong className="playground-cascade-typography">Primary typography color</strong>
+                            </div>
+                        </div>
+                    </Card>
+                )}
                 <Card className="playground-card playground-buttons" compact={true}>
                     <div className="playground-matrix-scroll">
                         {/* eslint-disable-next-line @blueprintjs/html-components -- Layout matrix without HTMLTable styling. */}
@@ -303,3 +324,17 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const NestedDarkRoot: Story = {
+    globals: {
+        theme: "dark",
+        tokenOverrides: {
+            dark: {
+                "--bp-intent-primary-rest": "#ff66cc",
+                "--bp-typography-color-primary-rest": "#ff66cc",
+            },
+            light: {},
+        },
+    },
+    render: () => <Playground nestedDarkRoot={true} />,
+};

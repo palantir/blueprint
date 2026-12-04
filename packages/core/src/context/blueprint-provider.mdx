@@ -51,6 +51,8 @@ only for breaking Theme API changes, independently of the Blueprint package vers
 `BlueprintProvider` supplies these tokens to portals automatically. It does not add a DOM wrapper or
 style ordinary children; use `useBlueprintThemeTokens()` to apply tokens and `Classes.THEME_ROOT` on your existing content root.
 The styles require Blueprint's token-based component styles.
+Nested `Classes.DARK` or `data-bp-color-scheme="dark"` scopes use the theme's dark colors automatically; do not
+reapply the token style object at each dark root. Pass `isDarkMode` for the outer root's mode.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.

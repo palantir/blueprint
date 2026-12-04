@@ -41,6 +41,21 @@ export const THEME_TOKEN_MAP = {
     fontFamily: "--bp-typography-family-default",
 } as const satisfies ThemeTokenMap<Omit<ThemeAPI, "version">>;
 
+export const WARNING_BUTTON_REST_TOKEN = "--bp6-button-warning-rest";
+
+export const THEME_COLOR_TOKEN_NAMES: ReadonlySet<string> = new Set([
+    ...getTokenNames(THEME_TOKEN_MAP.colors),
+    WARNING_BUTTON_REST_TOKEN,
+]);
+
+export function getDarkThemeAlias(token: string): `--bp6-theme-dark-${string}` {
+    return `--bp6-theme-dark-${token.replace(/^--bp6?-/, "")}`;
+}
+
+function getTokenNames(map: TokenMap): string[] {
+    return Object.values(map).flatMap(value => (typeof value === "string" ? [value] : getTokenNames(value)));
+}
+
 function fromKeys<Key extends string, T>(keys: readonly Key[], createValue: (key: Key) => T): Record<Key, T> {
     // Every key receives a value, so the record is complete.
     return Object.fromEntries(keys.map(key => [key, createValue(key)])) as Record<Key, T>;

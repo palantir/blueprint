@@ -7,8 +7,8 @@ import { useMemo } from "react";
 import type { ThemeAPI } from "../../theme/themeApi";
 
 import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
-import { BlueprintThemeContext } from "./themeContext";
-import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
+import { BlueprintThemeContext, type BlueprintThemeTokens, type ThemeToken } from "./themeContext";
+import { getDarkThemeAlias, THEME_COLOR_TOKEN_NAMES, THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
 export type ThemeRepresentations = Readonly<Record<string, unknown>>;
 
@@ -24,7 +24,7 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Selects the `dark` value of each light and dark color pair instead of the `light` value. */
+    /** Selects color values for the outer theme root; nested dark roots use dark values automatically. */
     isDarkMode?: boolean;
 }
 
@@ -34,6 +34,7 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
  * Supplies converted Blueprint tokens without adding DOM elements. Consumers apply them to their existing roots.
+ * Nested dark scopes receive the theme's dark colors without reapplying the tokens.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
@@ -53,14 +54,25 @@ export function ThemeProvider({
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         return {
             theme: validTheme,
-            tokens:
-                validTheme == null
-                    ? undefined
-                    : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
+            tokens: validTheme == null ? undefined : getThemeTokens(validTheme, isDarkMode),
         };
     }, [theme, themesByVersion, isDarkMode]);
 
     return <BlueprintThemeContext.Provider value={contextValue}>{children}</BlueprintThemeContext.Provider>;
+}
+
+function getThemeTokens(theme: ThemeAPI, isDarkMode: boolean): BlueprintThemeTokens {
+    const darkTokens = customThemeToBlueprintTokens(theme, "dark");
+    const tokens: Record<ThemeToken, string> = {
+        ...(isDarkMode ? darkTokens : customThemeToBlueprintTokens(theme, "light")),
+    };
+    // Dark roots redeclare some tokens and can choose a different mode from the outer root.
+    for (const [token, value] of Object.entries(darkTokens)) {
+        if (THEME_COLOR_TOKEN_NAMES.has(token)) {
+            tokens[getDarkThemeAlias(token)] = value;
+        }
+    }
+    return tokens;
 }
 
 function isThemeValid(value: unknown): value is ThemeAPI {
