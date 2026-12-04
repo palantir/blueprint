@@ -8,8 +8,8 @@ $resize-handle-position-correction: calc(
   var(--bp-surface-spacing, #{$pt-spacing}) * -0.75
 ) !default;
 $resize-handle-padding: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 0.5) !default;
-$resize-handle-color: $pt-intent-primary !default;
-$resize-handle-dragging-color: $pt-intent-primary !default;
+$resize-handle-color: var(--bp-intent-primary-rest) !default;
+$resize-handle-dragging-color: var(--bp-intent-primary-rest) !default;
 
 // we want to square off the margin around the handle
 // so we need a special value based on the handle icon shape
@@ -83,7 +83,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
   }
 
   &:active {
-    color: $pt-intent-primary;
+    color: var(--bp-typography-color-primary-rest);
   }
 
   .#{$ns}-dark & {
@@ -94,7 +94,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
     }
 
     &:active {
-      color: $pt-intent-primary;
+      color: var(--bp-typography-color-primary-rest);
     }
   }
 }

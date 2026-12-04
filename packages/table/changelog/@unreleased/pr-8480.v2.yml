@@ -1,0 +1,5 @@
+type: improvement
+improvement:
+  description: Table selection, resize handles, and header controls now reflect primary intent CSS color overrides.
+  links:
+  - https://github.com/palantir/blueprint/pull/8480
