@@ -354,6 +354,17 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         [setOpenState, targetRef],
     );
 
+    const { onClosed } = props;
+    const handleClosed = useCallback(
+        (node: HTMLElement) => {
+            // Clear the flag once the popover is fully gone, so a later open that never takes
+            // focus cannot inherit it.
+            setWasFocusInsidePopover(false);
+            onClosed?.(node);
+        },
+        [onClosed],
+    );
+
     const updateDarkParent = useCallback(() => {
         if (usePortal && floatingData.isOpen) {
             setHasDarkParent(targetRef.current?.closest(`.${Classes.DARK}`) != null);
@@ -413,6 +424,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                     shouldReturnFocusOnClose={shouldReturnFocusOnClose}
                     wasFocusInsidePopover={wasFocusInsidePopover}
                     {...props}
+                    onClosed={handleClosed}
                 />
             )}
         </>

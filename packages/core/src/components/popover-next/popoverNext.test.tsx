@@ -452,6 +452,27 @@ describe("<PopoverNext>", () => {
             });
         });
 
+        it("does not trap focus inside a hover popover", async () => {
+            const { container } = render(
+                <>
+                    <PopoverNext content="content" interactionKind="hover" usePortal={false}>
+                        <Button text="target" />
+                    </PopoverNext>
+                    <Button text="after" />
+                </>,
+            );
+
+            screen.getByRole("button", { name: "target" }).focus();
+
+            const overlay = container.querySelector(`.${Classes.OVERLAY}`);
+            await waitFor(() => expect(overlay).toHaveClass(Classes.OVERLAY_OPEN));
+
+            // A hover popover must not pull keyboard focus in, so it renders no focusable
+            // placeholders around its content for focus to land on.
+            expect(container.querySelector(`.${Classes.OVERLAY_START_FOCUS_TRAP}`)).not.toBeInTheDocument();
+            expect(container.querySelector(`.${Classes.OVERLAY_END_FOCUS_TRAP}`)).not.toBeInTheDocument();
+        });
+
         it("returns focus to the target when a hover popover that held focus closes", async () => {
             const user = userEvent.setup();
             render(
@@ -591,7 +612,7 @@ describe("<PopoverNext>", () => {
 
             it("opens popover on target focus when interactionKind is HOVER", async () => {
                 render(
-                    <PopoverNext content="content" interactionKind="hover" enforceFocus={false}>
+                    <PopoverNext content="content" interactionKind="hover">
                         <Button text="target" />
                     </PopoverNext>,
                 );
@@ -607,7 +628,7 @@ describe("<PopoverNext>", () => {
 
             it("opens popover on target focus when interactionKind is HOVER_TARGET_ONLY", async () => {
                 render(
-                    <PopoverNext content="content" interactionKind="hover-target" enforceFocus={false}>
+                    <PopoverNext content="content" interactionKind="hover-target">
                         <Button text="target" />
                     </PopoverNext>,
                 );

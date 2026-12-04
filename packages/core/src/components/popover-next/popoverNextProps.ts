@@ -165,7 +165,12 @@ export interface PopoverNextProps<T extends DefaultPopoverTargetHTMLProps = Defa
      */
     disabled?: boolean;
 
-    /** Whether the popover should enforce focus within itself. */
+    /**
+     * Whether the popover should enforce focus within itself, keeping keyboard focus from
+     * leaving it while it is open.
+     *
+     * @default true for click interactions, false for hover interactions
+     */
     enforceFocus?: boolean;
 
     /**
@@ -366,8 +371,8 @@ export interface PopoverNextProps<T extends DefaultPopoverTargetHTMLProps = Defa
      * Whether the application should return focus to the last active element in the
      * document after this popover closes.
      *
-     * This is automatically overridden to `false` for hover interaction popovers,
-     * since focus should remain on the trigger element per WCAG tooltip guidelines.
+     * For hover interaction popovers, focus is returned only if focus had gone inside the popover
+     * while it was open.
      *
      * If you are attaching a popover _and_ a tooltip to the same target, you must take
      * care to either disable this prop for the popover _or_ disable the tooltip's

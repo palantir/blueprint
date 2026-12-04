@@ -24,7 +24,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
         canEscapeKeyClose,
         captureDismiss = false,
         content,
-        enforceFocus = true,
+        enforceFocus,
         floatingData,
         handleContentFocusChange,
         handleMouseEnter,
@@ -114,6 +114,12 @@ export function PopoverPopup(props: PopoverPopupProps) {
 
     const defaultAutoFocus = isHoverInteractionKind ? false : undefined;
 
+    // A hover popover should not take keyboard focus: the user pointed at or tabbed to the
+    // trigger, they did not ask to go inside. Keeping focus enforcement on means tabbing past
+    // the trigger pulls focus off the element the user was heading for, which closes the
+    // popover and leaves focus on nothing. Consumers can still pass enforceFocus explicitly.
+    const defaultEnforceFocus = isHoverInteractionKind ? false : undefined;
+
     // Override shouldReturnFocusOnClose based on interaction type:
     // - Hover interactions: only once the popover has actually taken focus. One opened by the
     //   pointer never held focus, so there is nothing to hand back, and restoring would send the
@@ -121,7 +127,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
     // - ESC keypress: always true (keyboard users need focus returned)
     // - Otherwise: use prop value (defaults to true)
     const shouldReturnFocusOnClose = isHoverInteractionKind
-        ? props.shouldReturnFocusOnClose === true && wasFocusInsidePopover
+        ? props.shouldReturnFocusOnClose && wasFocusInsidePopover
         : isClosingViaEscapeKeypress || props.shouldReturnFocusOnClose;
 
     const ref = useMergeRefs([floatingData.refs.setFloating, transitionContainerElement]);
@@ -130,12 +136,13 @@ export function PopoverPopup(props: PopoverPopupProps) {
         <Overlay2
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus={autoFocus ?? defaultAutoFocus}
+            autoFocusContent={true}
             backdropClassName={Classes.POPOVER_BACKDROP}
             backdropProps={backdropProps}
             canEscapeKeyClose={canEscapeKeyClose}
             canOutsideClickClose={interactionKind === PopoverInteractionKind.CLICK}
             childRef={transitionContainerElement}
-            enforceFocus={enforceFocus}
+            enforceFocus={enforceFocus ?? defaultEnforceFocus}
             hasBackdrop={hasBackdrop}
             isOpen={floatingData.isOpen}
             lazy={lazy}
