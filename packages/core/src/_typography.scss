@@ -157,7 +157,7 @@ Styleguide running-text
 
   hr {
     border: none;
-    border-bottom: 1px solid $pt-divider-black;
+    border-bottom: 1px solid var(--bp-surface-divider-color);
     margin: calc(var(--bp-surface-spacing) * 5) 0;
   }
 
