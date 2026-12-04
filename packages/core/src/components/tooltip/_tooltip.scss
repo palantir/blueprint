@@ -1,6 +1,7 @@
 // Copyright 2021 Palantir Technologies, Inc. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+@use "sass:map";
 @import "../../common/variables";
 @import "../../common/typography-colors";
 @import "../popover/common";
@@ -11,9 +12,6 @@ $tooltip-arrow-box-shadow: 1px 1px 6px
 $dark-tooltip-arrow-box-shadow: 1px 1px 6px
   color-mix(in srgb, var(--bp-palette-black) #{$pt-dark-drop-shadow-opacity * 100%}, transparent) !default;
 
-$tooltip-padding-compact-vertical: var(--bp-surface-spacing) !default;
-$tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !default;
-
 .#{$ns}-tooltip {
   @include popover-sizing(
     $arrow-square-size: $pt-spacing * 5.5,
@@ -21,8 +19,8 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
     $arrow-target-offset: -$pt-spacing
   );
   @include popover-appearance(
-    $tooltip-background-color,
-    $tooltip-text-color,
+    var(--bp-surface-background-color-inverse),
+    var(--bp-typography-color-inverse),
     $pt-tooltip-box-shadow,
     $tooltip-arrow-box-shadow,
     $pt-border-shadow-opacity
@@ -33,7 +31,7 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
     (
       transform: scale(0.8) scale(1),
     ),
-    $duration: $pt-transition-duration,
+    $duration: var(--bp-emphasis-transition-duration),
     $after: "> &"
   );
   // override typography & icon colors because we use a dark background
@@ -73,10 +71,11 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
   }
 
   &.#{$ns}-dark,
-  .#{$ns}-dark & {
+  .#{$ns}-dark &,
+  [data-bp-color-scheme="dark"] & {
     @include popover-appearance(
-      $dark-tooltip-background-color,
-      $dark-tooltip-text-color,
+      var(--bp-surface-background-color-inverse),
+      var(--bp-typography-color-inverse),
       $pt-dark-tooltip-box-shadow,
       $dark-tooltip-arrow-box-shadow,
       $pt-dark-border-shadow-opacity
@@ -85,15 +84,15 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
     @include pt-typography-colors;
   }
 
-  @each $intent, $color in $pt-intent-colors {
+  @each $intent in map.keys($pt-intent-colors) {
     &.#{$ns}-intent-#{$intent} {
       .#{$ns}-popover-content {
-        background: $color;
+        background: var(--bp-intent-#{$intent}-rest);
         color: var(--bp-palette-white);
       }
 
       .#{$ns}-popover-arrow-fill {
-        fill: $color;
+        fill: var(--bp-intent-#{$intent}-rest);
 
         @media (forced-colors: active) and (prefers-color-scheme: dark) {
           // In Windows high contrast mode, just force the color to be the same as the border.
