@@ -205,7 +205,7 @@ export default {
                 test: /\.(eot|ttf|woff|woff2|svg|png|gif|jpe?g)$/,
                 type: "asset/resource",
                 generator: {
-                    filename: "assets/[name][ext][query][hash]",
+                    filename: "assets/[name].[hash][ext][query]",
                 },
             },
         ],
