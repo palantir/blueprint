@@ -364,3 +364,6 @@ export interface BoxProps extends React.ComponentPropsWithoutRef<"div"> {
     /** CSS `overflow-y` */
     overflowY?: Overflow;
 }
+
+/** Box layout props, without HTML attributes or component composition props. */
+export type BoxStyleProps = Omit<BoxProps, keyof React.ComponentPropsWithoutRef<"div"> | "asChild">;

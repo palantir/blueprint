@@ -26,6 +26,23 @@ This is useful for applying layout to existing components without adding an extr
 
 @reactCodeExample BoxAsChildExample
 
+## Utility class names
+
+Use `getBoxClassName` to apply Box layout utilities to an existing component or a
+nested element exposed through props such as `targetClassName` or `popoverClassName`.
+It accepts typed `BoxStyleProps` and includes the base Box class required by the
+utility styles, without adding a wrapper or changing the component's ref.
+
+```tsx copy
+import { Card } from "@blueprintjs/core";
+import { getBoxClassName } from "@blueprintjs/labs";
+
+<Card className={getBoxClassName({ display: "flex", gap: 2, alignItems: "center" })}>Content</Card>;
+```
+
+Load `@blueprintjs/labs/lib/css/blueprint-labs.css` alongside the core stylesheet,
+as when using Box. The helper uses the same class namespace and token values as Box.
+
 ## Layout props
 
 Box supports a wide range of layout props that map to CSS properties:
