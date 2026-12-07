@@ -6,7 +6,12 @@ import { useMemo, useSyncExternalStore } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { customThemeToBlueprintLightDarkTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import {
+    customThemeToBlueprintLightDarkTokens,
+    hasThemeColorOverrides,
+    isRecord,
+    isThemeColor,
+} from "./customThemeToBlueprintTokens";
 import { BlueprintThemeContext, type BlueprintThemeContextValue } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
@@ -62,23 +67,21 @@ export function ThemeProvider({
     const contextValue = useMemo<BlueprintThemeContextValue>(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
+        const mode = isDarkMode ? "dark" : "light";
+        const hasSchemeAwareColors = supportsLightDark && validTheme != null && hasThemeColorOverrides(validTheme);
         return {
-            mode: isDarkMode ? "dark" : "light",
+            mode: hasSchemeAwareColors ? mode : undefined,
             theme: validTheme,
             tokens:
                 validTheme == null
                     ? undefined
-                    : customThemeToBlueprintLightDarkTokens(
-                          validTheme,
-                          isDarkMode ? "dark" : "light",
-                          supportsLightDark,
-                      ),
+                    : customThemeToBlueprintLightDarkTokens(validTheme, mode, supportsLightDark),
         };
     }, [theme, themesByVersion, isDarkMode, supportsLightDark]);
 
     return (
         <BlueprintThemeContext.Provider value={contextValue}>
-            <div data-bp-color-scheme={isDarkMode ? "dark" : "light"} style={{ display: "contents" }}>
+            <div data-bp-color-scheme={contextValue.mode} style={{ display: "contents" }}>
                 {children}
             </div>
         </BlueprintThemeContext.Provider>

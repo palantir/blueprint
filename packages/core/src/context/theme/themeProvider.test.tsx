@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("exposes v1 tokens inside a color scheme wrapper without inspecting future versions", () => {
+    it("exposes v1 tokens without forcing a color scheme when only dimensions and fonts are themed", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
             get "2"() {
@@ -158,7 +158,7 @@ describe("ThemeProvider", () => {
         );
         const root = screen.getByTestId("root");
         expect(container.firstElementChild).toBe(root.parentElement);
-        expect(root.parentElement).toHaveAttribute("data-bp-color-scheme", "light");
+        expect(root.parentElement).not.toHaveAttribute("data-bp-color-scheme");
         expect(root.parentElement).toHaveStyle({ display: "contents" });
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
@@ -216,21 +216,40 @@ describe("ThemeProvider", () => {
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("");
     });
 
-    it("applies the provider color scheme to portal roots", () => {
+    it("applies the provider color scheme to portal roots with custom colors", () => {
+        vi.stubGlobal("CSS", { supports: () => true });
         const view = (isDarkMode: boolean) => (
-            <BlueprintProvider isDarkMode={isDarkMode} theme={{ version: 1 }}>
+            <BlueprintProvider
+                isDarkMode={isDarkMode}
+                theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
+            >
                 <Portal>
                     <span>Portal color scheme</span>
                 </Portal>
             </BlueprintProvider>
         );
-        const { rerender } = render(view(true));
-        const root = screen.getByText("Portal color scheme").parentElement!;
-        expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
+        try {
+            const { rerender } = render(view(true));
+            const root = screen.getByText("Portal color scheme").parentElement!;
+            expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
 
-        rerender(view(false));
-        expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
-        expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+            rerender(view(false));
+            expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
+            expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it("leaves the portal color scheme to existing dark classes without custom colors", () => {
+        render(
+            <BlueprintProvider>
+                <Portal>
+                    <span>Default portal</span>
+                </Portal>
+            </BlueprintProvider>,
+        );
+        expect(screen.getByText("Default portal").parentElement).not.toHaveAttribute("data-bp-color-scheme");
     });
 
     it("maps nested colors to tokens and updates them when the mode changes", () => {
@@ -267,7 +286,7 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         expect(screen.getByTestId("root")).toBe(root);
-        expect(root.parentElement).toHaveAttribute("data-bp-color-scheme", "dark");
+        expect(root.parentElement).not.toHaveAttribute("data-bp-color-scheme");
         expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("navy");
         expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
         expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
@@ -288,6 +307,7 @@ describe("ThemeProvider", () => {
             expect(screen.getByTestId("root").style.getPropertyValue("--bp-typography-color-primary-rest")).toBe(
                 "light-dark(blue, navy)",
             );
+            expect(screen.getByTestId("root").parentElement).toHaveAttribute("data-bp-color-scheme", "light");
         } finally {
             vi.unstubAllGlobals();
         }

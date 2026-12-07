@@ -36,6 +36,10 @@ export function customThemeToBlueprintLightDarkTokens(
     return tokens;
 }
 
+export function hasThemeColorOverrides(theme: ThemeAPI): boolean {
+    return Object.keys(collectTokens(THEME_TOKEN_MAP.colors, theme.colors, "light")).length > 0;
+}
+
 /** Each value type a theme field can hold, such as a `ThemeColor`, derived from `ThemeAPI`. */
 type ThemeValue<T = Omit<ThemeAPI, "version">> = {
     [Field in keyof T]-?: NonNullable<T[Field]> extends string | ThemeColor

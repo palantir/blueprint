@@ -6,7 +6,11 @@ import { describe, expect, it } from "@blueprintjs/test-commons/vitest";
 
 import type { ThemeAPI } from "../../theme";
 
-import { customThemeToBlueprintLightDarkTokens, customThemeToBlueprintTokens } from "./customThemeToBlueprintTokens";
+import {
+    customThemeToBlueprintLightDarkTokens,
+    customThemeToBlueprintTokens,
+    hasThemeColorOverrides,
+} from "./customThemeToBlueprintTokens";
 
 describe("customThemeToBlueprintTokens", () => {
     const theme: ThemeAPI = {
@@ -87,5 +91,16 @@ describe("customThemeToBlueprintTokens", () => {
             "--bp-typography-color-primary-rest": "navy",
             "--bp6-button-warning-rest": "gold",
         });
+    });
+
+    it("detects mapped color overrides", () => {
+        expect(hasThemeColorOverrides({ borderRadius: "8px", version: 1 })).toBe(false);
+        expect(hasThemeColorOverrides({ colors: { primary: {} }, version: 1 })).toBe(false);
+        expect(
+            hasThemeColorOverrides({
+                colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
+                version: 1,
+            }),
+        ).toBe(true);
     });
 });
