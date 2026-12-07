@@ -24,11 +24,11 @@ $tree-intent-icon-colors: (
 
 .#{$ns}-tree {
   #{$icon-classes} {
-    color: $pt-icon-color;
+    color: var(--bp-typography-color-muted);
 
-    @each $intent, $colors in $pt-intent-colors {
+    @each $intent in map.keys($pt-intent-colors) {
       &.#{$ns}-intent-#{$intent} {
-        @include intent-color($intent);
+        color: var(--bp-intent-#{$intent}-rest);
       }
     }
   }
@@ -77,14 +77,15 @@ $tree-intent-icon-colors: (
 }
 
 .#{$ns}-tree-node-caret {
-  @include pt-icon-colors;
+  color: var(--bp-typography-color-muted);
   cursor: pointer;
   padding: $tree-icon-spacing;
   transform: rotate(0deg);
-  transition: transform ($pt-transition-duration * 2) $pt-transition-ease;
+  transition: transform calc(var(--bp-emphasis-transition-duration) * 2)
+    var(--bp-emphasis-ease-default);
 
   &:hover {
-    color: $pt-text-color;
+    color: var(--bp-typography-color-default-rest);
   }
 
   &.#{$ns}-tree-node-caret-open {
@@ -128,19 +129,19 @@ $tree-intent-icon-colors: (
 .#{$ns}-tree-node.#{$ns}-disabled {
   .#{$ns}-tree-node-content {
     background-color: inherit;
-    color: $pt-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled);
     cursor: not-allowed;
   }
 
   .#{$ns}-tree-node-caret,
   .#{$ns}-tree-node-icon {
-    color: $pt-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled);
     cursor: not-allowed;
   }
 }
 
 .#{$ns}-tree-node.#{$ns}-tree-node-selected > .#{$ns}-tree-node-content {
-  background-color: $pt-intent-primary;
+  background-color: var(--bp-intent-primary-rest);
 
   &,
   #{$icon-classes} {
@@ -181,8 +182,6 @@ $tree-intent-icon-colors: (
 
   .#{$ns}-tree {
     #{$icon-classes} {
-      color: $pt-dark-icon-color;
-
       @each $intent, $color in $tree-intent-icon-colors {
         &.#{$ns}-intent-#{$intent} {
           color: $color;
@@ -192,14 +191,8 @@ $tree-intent-icon-colors: (
   }
 
   .#{$ns}-tree-node {
-    &:not(.#{$ns}-disabled) {
-      .#{$ns}-tree-node-caret:hover {
-        color: $pt-dark-text-color;
-      }
-    }
-
     &.#{$ns}-tree-node-selected > .#{$ns}-tree-node-content {
-      background-color: $pt-intent-primary;
+      background-color: var(--bp-intent-primary-rest);
 
       #{$icon-classes} {
         color: var(--bp-palette-white);
