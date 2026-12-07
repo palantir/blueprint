@@ -158,7 +158,7 @@ describe("ThemeProvider", () => {
         );
         const root = screen.getByTestId("root");
         const wrapper = container.firstElementChild as HTMLElement;
-        expect(wrapper).toHaveAttribute("data-bp-color-scheme", "light");
+        expect(wrapper).not.toHaveAttribute("data-bp-color-scheme");
         expect(wrapper).toHaveStyle({ display: "contents" });
         expect(wrapper).toContainElement(root);
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
@@ -295,6 +295,17 @@ describe("ThemeProvider", () => {
         expect(modeRoot).toBe(lightRoot);
         expect(modeRoot.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("navy");
         expect(modeRoot).toHaveAttribute("data-bp-color-scheme", "dark");
+    });
+
+    it("leaves portal color mode to existing dark classes without custom colors", () => {
+        render(
+            <BlueprintProvider isDarkMode={true}>
+                <Portal>
+                    <span>Default portal colors</span>
+                </Portal>
+            </BlueprintProvider>,
+        );
+        expect(screen.getByText("Default portal colors").parentElement).not.toHaveAttribute("data-bp-color-scheme");
     });
 
     it("accepts and clears a directly authored theme through BlueprintProvider", () => {

@@ -61,9 +61,11 @@ export function ThemeProvider({
     const contextValue = useMemo<BlueprintThemeContextValue>(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
+        const convertedDarkTokens = validTheme == null ? undefined : themeColorsToBlueprintTokens(validTheme, "dark");
+        const hasColorOverrides = convertedDarkTokens != null && Object.keys(convertedDarkTokens).length > 0;
         return {
-            darkColorTokens: validTheme == null ? undefined : themeColorsToBlueprintTokens(validTheme, "dark"),
-            mode: isDarkMode ? "dark" : "light",
+            darkColorTokens: convertedDarkTokens,
+            mode: hasColorOverrides ? (isDarkMode ? "dark" : "light") : undefined,
             scopeId,
             theme: validTheme,
             tokens:
@@ -107,11 +109,7 @@ export function ThemeProvider({
 
     return (
         <BlueprintThemeContext.Provider value={contextValue}>
-            <div
-                data-bp-color-scheme={isDarkMode ? "dark" : "light"}
-                data-bp-theme-scope={scopeId}
-                style={{ display: "contents" }}
-            >
+            <div data-bp-color-scheme={contextValue.mode} data-bp-theme-scope={scopeId} style={{ display: "contents" }}>
                 {children}
             </div>
         </BlueprintThemeContext.Provider>

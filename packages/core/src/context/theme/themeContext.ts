@@ -13,7 +13,7 @@ export type BlueprintThemeTokens = Readonly<Record<ThemeToken, string>>;
 export interface BlueprintThemeContextValue {
     tokens: BlueprintThemeTokens | undefined;
     darkColorTokens: BlueprintThemeTokens | undefined;
-    mode: ThemeMode;
+    mode?: ThemeMode;
     scopeId: string | undefined;
     theme: ThemeAPI | undefined;
 }
