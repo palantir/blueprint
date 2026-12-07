@@ -65,16 +65,15 @@ function ThemeScenario({ isDarkMode }: { isDarkMode: boolean }) {
     return (
         <div
             className={isDarkMode ? Classes.THEME_ROOT + " " + Classes.DARK : Classes.THEME_ROOT}
-            data-bp-color-scheme={isDarkMode ? "dark" : "light"}
-            style={{ ...tokens, ...panelStyle }}
+            style={{ ...tokens, ...panelStyle, colorScheme: isDarkMode ? "dark" : "light" }}
         >
             <strong>{isDarkMode ? "Dark provider" : "Light provider"}</strong>
             <ColorSample label="Provider root" />
             <div className={Classes.DARK} style={sampleStyle}>
                 <ColorSample label="Nested Classes.DARK" />
             </div>
-            <div data-bp-color-scheme="dark" style={sampleStyle}>
-                <ColorSample label="Nested data-bp-color-scheme=dark" />
+            <div style={{ ...sampleStyle, colorScheme: "dark" }}>
+                <ColorSample label="Nested color-scheme: dark" />
             </div>
         </div>
     );

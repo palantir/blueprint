@@ -244,7 +244,6 @@ Licensed under the Apache License, Version 2.0.
 /**
  * Do not edit directly, this file was auto-generated.
  */
-[data-bp-color-scheme=dark],
 .bp6-dark {
   --bp-surface-border-color-default: #ffffff33;
   --bp-surface-border-color-strong: #ffffff4d;
@@ -284,7 +283,6 @@ Licensed under the Apache License, Version 2.0.
 }
 
 @supports (color: oklch(from var(--any-color) l c h)) {
-  [data-bp-color-scheme=dark],
   .bp6-dark {
     --bp-surface-border-color-default: color-mix(in srgb, var(--bp-palette-white) 20%, transparent);
     --bp-surface-border-color-strong: color-mix(in srgb, var(--bp-palette-white) 30%, transparent);
@@ -325,7 +323,6 @@ Licensed under the Apache License, Version 2.0.
     --bp-typography-color-danger-active: light-dark(var(--bp-palette-red-1), var(--bp-palette-red-6));
     --bp-typography-color-danger-disabled: light-dark(var(--bp-palette-red-4), var(--bp-palette-red-4));
   }
-  [data-bp-color-scheme=dark]:not(:root),
   .bp6-dark:not(:root) {
     --bp-typography-color-muted: inherit;
     --bp-typography-color-default-rest: inherit;
@@ -3935,12 +3932,7 @@ a > .bp6-dark .bp6-running-text code {
   outline: none !important;
 }
 
-[data-bp-color-scheme=light] {
-  color-scheme: light;
-}
-
-.bp6-dark,
-[data-bp-color-scheme=dark] {
+.bp6-dark {
   color-scheme: dark;
 }
 

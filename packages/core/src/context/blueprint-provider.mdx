@@ -49,9 +49,10 @@ accepted fields and its required literal `version` value. The schema version cha
 only for breaking Theme API changes, independently of the Blueprint package version.
 
 `BlueprintProvider` supplies these tokens to portals automatically and does not add a DOM element around ordinary
-children. Apply `useBlueprintThemeTokens()` and `Classes.THEME_ROOT` to your existing content root. Set
-`data-bp-color-scheme` to `light` or `dark` on that same root in both modes, including light mode under a dark ancestor.
-The styles require Blueprint's token-based component styles.
+children. Apply `useBlueprintThemeTokens()` and `Classes.THEME_ROOT` to your existing content root. Keep its CSS
+`color-scheme` in sync with `isDarkMode`; a light root under a dark ancestor must set `color-scheme: light` explicitly.
+Keep `Classes.DARK` where Blueprint's existing dark component styles are needed. The styles require Blueprint's
+token-based component styles.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
@@ -71,8 +72,7 @@ function Content({ isDarkMode }: { isDarkMode: boolean }) {
     return (
         <main
             className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
-            data-bp-color-scheme={isDarkMode ? "dark" : "light"}
-            style={tokens}
+            style={{ ...tokens, colorScheme: isDarkMode ? "dark" : "light" }}
         >
             Application content
         </main>
@@ -106,9 +106,9 @@ Omitting both clears overrides. Both inputs convert
 
 `colors` sets intent colors for `primary`, `success`, `warning`, `danger`, and `default`: `background` and `text`
 per state (`rest`, `hover`, `active`, `disabled`) and a `foreground` color, plus `text.muted`. Each color is a
-`{ light, dark }` pair; pass `isDarkMode` to select the provider's default color scheme. In browsers that support
-`light-dark()`, nested `Classes.DARK` and `[data-bp-color-scheme="dark"]` roots select the dark value of a pair without
-reapplying the tokens. Other browsers use the provider's selected value and retain the existing nested dark-token
+`{ light, dark }` pair; pass `isDarkMode` to select fallback colors. In browsers that support `light-dark()`, the CSS
+`color-scheme` at the consuming element selects the pair's value without reapplying tokens. `Classes.DARK` sets
+`color-scheme: dark`; other browsers use the provider's selected value and retain the existing nested dark-token
 cascade. A malformed color invalidates the whole theme.
 
 ```tsx

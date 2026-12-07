@@ -170,7 +170,7 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
         ],
-        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
+        selector: ".bp6-dark",
         destination: "tokens-dark.css",
     },
 ];
@@ -1000,7 +1000,6 @@ function formatLightDarkTokensCss(
         "  }",
         "",
         // Dark roots must inherit the paired value instead of replacing a themed ancestor's value.
-        '  [data-bp-color-scheme="dark"]:not(:root),',
         "  .bp6-dark:not(:root) {",
         ...inheritedDeclarations,
         "  }",

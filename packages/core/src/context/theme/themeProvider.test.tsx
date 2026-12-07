@@ -158,7 +158,7 @@ describe("ThemeProvider", () => {
         );
         const root = screen.getByTestId("root");
         expect(container.firstElementChild).toBe(root);
-        expect(root).not.toHaveAttribute("data-bp-color-scheme");
+        expect(root.style.colorScheme).toBe("");
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
     });
@@ -232,11 +232,11 @@ describe("ThemeProvider", () => {
             try {
                 const { rerender } = render(view(true));
                 const root = screen.getByText("Portal color scheme").parentElement!;
-                expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
+                expect(root.style.colorScheme).toBe("dark");
 
                 rerender(view(false));
                 expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
-                expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+                expect(root.style.colorScheme).toBe("light");
             } finally {
                 vi.unstubAllGlobals();
             }
@@ -251,7 +251,7 @@ describe("ThemeProvider", () => {
                 </Portal>
             </BlueprintProvider>,
         );
-        expect(screen.getByText("Default portal").parentElement).not.toHaveAttribute("data-bp-color-scheme");
+        expect(screen.getByText("Default portal").parentElement?.style.colorScheme).toBe("");
     });
 
     it("maps nested colors to tokens and updates them when the mode changes", () => {
@@ -288,7 +288,7 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         expect(screen.getByTestId("root")).toBe(root);
-        expect(root).not.toHaveAttribute("data-bp-color-scheme");
+        expect(root.style.colorScheme).toBe("");
         expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("navy");
         expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
         expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
@@ -309,7 +309,7 @@ describe("ThemeProvider", () => {
             const root = screen.getByTestId("root");
             expect(container.firstElementChild).toBe(root);
             expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("light-dark(blue, navy)");
-            expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+            expect(root.style.colorScheme).toBe("light");
 
             rerender(
                 <ThemeProvider
@@ -320,7 +320,7 @@ describe("ThemeProvider", () => {
                 </ThemeProvider>,
             );
             expect(screen.getByTestId("root")).toBe(root);
-            expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
+            expect(root.style.colorScheme).toBe("dark");
             expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("light-dark(blue, navy)");
         } finally {
             vi.unstubAllGlobals();
@@ -330,5 +330,5 @@ describe("ThemeProvider", () => {
 
 function TokensConsumer({ colorScheme }: { colorScheme?: "dark" | "light" }) {
     const tokens = useBlueprintThemeTokens();
-    return <div data-bp-color-scheme={colorScheme} data-testid="root" style={tokens} />;
+    return <div data-testid="root" style={{ ...tokens, colorScheme }} />;
 }

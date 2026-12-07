@@ -72,11 +72,7 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
-        if (context.portalThemeMode !== undefined) {
-            portalElement.setAttribute("data-bp-color-scheme", context.portalThemeMode);
-        } else {
-            portalElement.removeAttribute("data-bp-color-scheme");
-        }
+        portalElement.style.colorScheme = context.portalThemeMode ?? "";
         const previous = Object.entries(context.portalTheme ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
             const priority = portalElement.style.getPropertyPriority(name);
