@@ -92,28 +92,6 @@ $control-group-stack: (
   }
 }
 
-@function dark-input-transition-shadow(
-  $color: $input-shadow-color-focus,
-  $focus: false,
-  $outer-shadow-focus-width: 1px
-) {
-  $opaque-color: $color;
-
-  @if meta.type-of($color) == "color" {
-    $opaque-color: color.change($color, $alpha: 1);
-  } @else {
-    $opaque-color: rgb(from #{$color} r g b / 1);
-  }
-
-  @if $focus {
-    @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
-      0 0 0 $outer-shadow-focus-width color-mix(in srgb, $opaque-color 75.2%, transparent);
-  } @else {
-    @return 0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent),
-      0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent);
-  }
-}
-
 @mixin pt-input() {
   @include pt-input-placeholder;
   appearance: none;
