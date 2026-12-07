@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("exposes v1 tokens without adding a DOM wrapper or inspecting future versions", () => {
+    it("exposes v1 tokens inside a color scheme wrapper without inspecting future versions", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
             get "2"() {
@@ -157,7 +157,9 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         const root = screen.getByTestId("root");
-        expect(container.firstElementChild).toBe(root);
+        expect(container.firstElementChild).toBe(root.parentElement);
+        expect(root.parentElement).toHaveAttribute("data-bp-color-scheme", "light");
+        expect(root.parentElement).toHaveStyle({ display: "contents" });
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
     });
@@ -214,6 +216,23 @@ describe("ThemeProvider", () => {
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("");
     });
 
+    it("applies the provider color scheme to portal roots", () => {
+        const view = (isDarkMode: boolean) => (
+            <BlueprintProvider isDarkMode={isDarkMode} theme={{ version: 1 }}>
+                <Portal>
+                    <span>Portal color scheme</span>
+                </Portal>
+            </BlueprintProvider>
+        );
+        const { rerender } = render(view(true));
+        const root = screen.getByText("Portal color scheme").parentElement!;
+        expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
+
+        rerender(view(false));
+        expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
+        expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+    });
+
     it("maps nested colors to tokens and updates them when the mode changes", () => {
         const themes = {
             "1": {
@@ -248,11 +267,30 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         expect(screen.getByTestId("root")).toBe(root);
+        expect(root.parentElement).toHaveAttribute("data-bp-color-scheme", "dark");
         expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("navy");
         expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
         expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
         expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("silver");
         expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("gold");
+    });
+
+    it("uses color-scheme-aware values in browsers that support light-dark()", () => {
+        vi.stubGlobal("CSS", { supports: () => true });
+        try {
+            render(
+                <ThemeProvider
+                    theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
+                >
+                    <TokensConsumer />
+                </ThemeProvider>,
+            );
+            expect(screen.getByTestId("root").style.getPropertyValue("--bp-typography-color-primary-rest")).toBe(
+                "light-dark(blue, navy)",
+            );
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });
 

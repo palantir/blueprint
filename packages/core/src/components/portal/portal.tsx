@@ -72,6 +72,11 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
+        if (context.portalThemeMode !== undefined) {
+            portalElement.setAttribute("data-bp-color-scheme", context.portalThemeMode);
+        } else {
+            portalElement.removeAttribute("data-bp-color-scheme");
+        }
         const previous = Object.entries(context.portalTheme ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
             const priority = portalElement.style.getPropertyPriority(name);
@@ -87,7 +92,7 @@ export function Portal(
                 }
             });
         };
-    }, [context.portalTheme, portalElement]);
+    }, [context.portalTheme, context.portalThemeMode, portalElement]);
 
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");

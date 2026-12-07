@@ -14,8 +14,11 @@
 
 import { register } from "@tokens-studio/sd-transforms";
 import { formatHex, formatHex8, oklch, parse } from "culori";
+import { writeFile } from "node:fs/promises";
 import StyleDictionary from "style-dictionary";
 import type { Config, TransformedToken } from "style-dictionary/types";
+
+import { THEME_TOKEN_MAP, type TokenMap } from "../context/theme/themeTokenMap";
 
 // -- Types --------------------------------------------------------------------
 
@@ -140,7 +143,8 @@ type BuildPlan = {
 // -- Constants ----------------------------------------------------------------
 
 /** CSS `@supports` query for relative color syntax, used for progressive enhancement. */
-const SUPPORTS_RELATIVE_COLOR = "@supports (color: oklch(from var(--any-color) l c h))";
+const RELATIVE_COLOR_SUPPORT = "(color: oklch(from var(--any-color) l c h))";
+const SUPPORTS_RELATIVE_COLOR = "@supports " + RELATIVE_COLOR_SUPPORT;
 
 /** Base token sources in dependency order, from raw values to higher-level semantic tokens. */
 const BASE_TOKEN_SOURCES = [
@@ -933,6 +937,88 @@ const formatProgressiveEnhancementCss = (
     return baseBlock + "\n" + supportsBlock + "\n";
 };
 
+const LIGHT_DARK_SUPPORT = "(color: light-dark(black, white))";
+
+function collectMappedColorNames(map: TokenMap, names = new Set<string>()): Set<string> {
+    for (const value of Object.values(map)) {
+        if (typeof value === "string") {
+            names.add(value);
+        } else {
+            collectMappedColorNames(value, names);
+        }
+    }
+    return names;
+}
+
+function formatLightDarkTokensCss(
+    lightTokens: readonly TransformedToken[],
+    darkTokens: readonly TransformedToken[],
+): string {
+    const mappedColorNames = collectMappedColorNames(THEME_TOKEN_MAP.colors);
+    const lightByName = new Map(lightTokens.map(token => [token.name, token]));
+    const lightFallbacks = makeFallbackMap(lightTokens, buildTokenMap(lightTokens));
+    const darkFallbacks = makeFallbackMap(darkTokens, buildTokenMap(darkTokens));
+    const pairs = darkTokens.flatMap(darkToken => {
+        const name = "--" + darkToken.name;
+        const lightToken = lightByName.get(darkToken.name);
+        if (!darkToken.isSource || !mappedColorNames.has(name) || lightToken === undefined) {
+            return [];
+        }
+
+        const light = classifyToken(lightToken, lightFallbacks, true);
+        const dark = classifyToken(darkToken, darkFallbacks, true);
+        const fallback =
+            "light-dark(" +
+            applyRoleToValue(light.fallbackValue, lightToken) +
+            ", " +
+            applyRoleToValue(dark.fallbackValue, darkToken) +
+            ")";
+        const modern =
+            light.modernValue === undefined && dark.modernValue === undefined
+                ? undefined
+                : "light-dark(" +
+                  applyRoleToValue(light.modernValue ?? light.fallbackValue, lightToken) +
+                  ", " +
+                  applyRoleToValue(dark.modernValue ?? dark.fallbackValue, darkToken) +
+                  ")";
+        return [{ name, fallback, modern }];
+    });
+
+    const fallbackDeclarations = pairs.map(pair => "    " + pair.name + ": " + pair.fallback + ";");
+    const inheritedDeclarations = pairs.map(pair => "    " + pair.name + ": inherit;");
+    const modernDeclarations = pairs.flatMap(pair =>
+        pair.modern === undefined ? [] : ["    " + pair.name + ": " + pair.modern + ";"],
+    );
+    const blocks = [
+        "/**",
+        " * Do not edit directly, this file was auto-generated.",
+        " */",
+        "",
+        "@supports " + LIGHT_DARK_SUPPORT + " {",
+        "  :root {",
+        ...fallbackDeclarations,
+        "  }",
+        "",
+        // Dark roots must inherit the paired value instead of replacing a themed ancestor's value.
+        '  [data-bp-color-scheme="dark"]:not(:root),',
+        "  .bp6-dark:not(:root) {",
+        ...inheritedDeclarations,
+        "  }",
+        "}",
+    ];
+    if (modernDeclarations.length > 0) {
+        blocks.push(
+            "",
+            "@supports " + LIGHT_DARK_SUPPORT + " and " + RELATIVE_COLOR_SUPPORT + " {",
+            "  :root {",
+            ...modernDeclarations,
+            "  }",
+            "}",
+        );
+    }
+    return blocks.join("\n") + "\n";
+}
+
 // -- Initialization -----------------------------------------------------------
 
 /**
@@ -1009,10 +1095,11 @@ const planBuilds = (themes: readonly ThemeConfig[]): readonly BuildPlan[] =>
     }));
 
 /** Executes a single build plan by instantiating Style Dictionary and building all platforms. */
-const executeBuildPlan = async (plan: BuildPlan): Promise<void> => {
+const executeBuildPlan = async (plan: BuildPlan): Promise<readonly TransformedToken[]> => {
     const sd = new StyleDictionary(plan.config);
     try {
         await sd.buildAllPlatforms();
+        return (await sd.getPlatformTokens("css")).allTokens;
     } catch (error) {
         console.error(`Error building theme "${plan.themeName}":`, error);
         throw error;
@@ -1026,9 +1113,17 @@ const executeBuildPlan = async (plan: BuildPlan): Promise<void> => {
 export const buildAllThemes = async (): Promise<void> => {
     initializeStyleDictionary(StyleDictionary);
     const plans = planBuilds(THEMES);
+    const builtThemes = new Map<string, readonly TransformedToken[]>();
 
     for (const plan of plans) {
         console.info(`Planned build for theme: ${plan.themeName}`);
-        await executeBuildPlan(plan);
+        builtThemes.set(plan.themeName, await executeBuildPlan(plan));
     }
+
+    const lightTokens = builtThemes.get("light");
+    const darkTokens = builtThemes.get("dark");
+    if (lightTokens === undefined || darkTokens === undefined) {
+        throw new Error("Both light and dark token builds are required for light-dark() output");
+    }
+    await writeFile("src/design-tokens/build/tokens-light-dark.css", formatLightDarkTokensCss(lightTokens, darkTokens));
 };
