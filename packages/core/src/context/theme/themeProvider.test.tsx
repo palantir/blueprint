@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("exposes v1 tokens without adding a DOM wrapper or inspecting future versions", () => {
+    it("exposes v1 tokens within a color-scheme scope without inspecting future versions", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
             get "2"() {
@@ -157,9 +157,28 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         const root = screen.getByTestId("root");
-        expect(container.firstElementChild).toBe(root);
+        const wrapper = container.firstElementChild as HTMLElement;
+        expect(wrapper).toHaveAttribute("data-bp-theme-provider");
+        expect(wrapper).toHaveAttribute("data-bp-color-scheme", "light");
+        expect(wrapper).toHaveStyle({ display: "contents" });
+        expect(wrapper).toContainElement(root);
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
+    });
+
+    it("updates the color-scheme scope without remounting children", () => {
+        const view = (isDarkMode: boolean) => (
+            <ThemeProvider isDarkMode={isDarkMode}>
+                <span data-testid="content">Content</span>
+            </ThemeProvider>
+        );
+        const { container, rerender } = render(view(false));
+        const wrapper = container.firstElementChild as HTMLElement;
+        const content = screen.getByTestId("content");
+        rerender(view(true));
+        expect(container.firstElementChild).toBe(wrapper);
+        expect(wrapper).toHaveAttribute("data-bp-color-scheme", "dark");
+        expect(screen.getByTestId("content")).toBe(content);
     });
 
     it("updates and clears portal overrides without remounting children or styling the container", () => {

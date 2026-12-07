@@ -33,7 +33,7 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
 /**
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
- * Supplies converted Blueprint tokens without adding DOM elements. Consumers apply them to their existing roots.
+ * Supplies converted Blueprint tokens within a color-scheme scope. Consumers apply them to their existing roots.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
@@ -60,7 +60,17 @@ export function ThemeProvider({
         };
     }, [theme, themesByVersion, isDarkMode]);
 
-    return <BlueprintThemeContext.Provider value={contextValue}>{children}</BlueprintThemeContext.Provider>;
+    return (
+        <BlueprintThemeContext.Provider value={contextValue}>
+            <div
+                data-bp-theme-provider=""
+                data-bp-color-scheme={isDarkMode ? "dark" : "light"}
+                style={{ display: "contents" }}
+            >
+                {children}
+            </div>
+        </BlueprintThemeContext.Provider>
+    );
 }
 
 function isThemeValid(value: unknown): value is ThemeAPI {

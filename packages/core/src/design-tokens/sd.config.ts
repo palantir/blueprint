@@ -166,7 +166,8 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
         ],
-        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
+        selector:
+            '[data-bp-color-scheme=\"dark\"]:not([data-bp-theme-provider] *),\n.bp6-dark:not([data-bp-theme-provider] *)',
         destination: "tokens-dark.css",
     },
 ];
