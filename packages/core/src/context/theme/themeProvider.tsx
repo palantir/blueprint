@@ -6,13 +6,8 @@ import { useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import {
-    customThemeToBlueprintTokens,
-    hasThemeColorOverrides,
-    isRecord,
-    isThemeColor,
-} from "./customThemeToBlueprintTokens";
-import { BlueprintThemeContext } from "./themeContext";
+import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import { BlueprintThemeContext, type BlueprintThemeContextValue } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
 export type ThemeRepresentations = Readonly<Record<string, unknown>>;
@@ -53,10 +48,11 @@ export function ThemeProvider({
     themesByVersion,
     isDarkMode = false,
 }: React.PropsWithChildren<ThemeProviderProps>) {
-    const contextValue = useMemo(() => {
+    const contextValue = useMemo<BlueprintThemeContextValue>(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         return {
+            mode: isDarkMode ? "dark" : "light",
             theme: validTheme,
             tokens:
                 validTheme == null
@@ -64,15 +60,10 @@ export function ThemeProvider({
                     : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
         };
     }, [theme, themesByVersion, isDarkMode]);
-    const hasColorOverrides = contextValue.theme != null && hasThemeColorOverrides(contextValue.theme);
 
     return (
         <BlueprintThemeContext.Provider value={contextValue}>
-            <div
-                data-bp-theme-provider={hasColorOverrides ? "" : undefined}
-                data-bp-color-scheme={hasColorOverrides ? (isDarkMode ? "dark" : "light") : undefined}
-                style={{ display: "contents" }}
-            >
+            <div data-bp-color-scheme={contextValue.mode} style={{ display: "contents" }}>
                 {children}
             </div>
         </BlueprintThemeContext.Provider>

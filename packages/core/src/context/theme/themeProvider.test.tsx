@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("exposes v1 tokens without changing the color scheme when no colors are overridden", () => {
+    it("exposes v1 tokens within a light color-scheme wrapper without inspecting future versions", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
             get "2"() {
@@ -158,8 +158,7 @@ describe("ThemeProvider", () => {
         );
         const root = screen.getByTestId("root");
         const wrapper = container.firstElementChild as HTMLElement;
-        expect(wrapper).not.toHaveAttribute("data-bp-theme-provider");
-        expect(wrapper).not.toHaveAttribute("data-bp-color-scheme");
+        expect(wrapper).toHaveAttribute("data-bp-color-scheme", "light");
         expect(wrapper).toHaveStyle({ display: "contents" });
         expect(wrapper).toContainElement(root);
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
@@ -180,7 +179,6 @@ describe("ThemeProvider", () => {
         const content = screen.getByTestId("content");
         rerender(view(true));
         expect(container.firstElementChild).toBe(wrapper);
-        expect(wrapper).toHaveAttribute("data-bp-theme-provider");
         expect(wrapper).toHaveAttribute("data-bp-color-scheme", "dark");
         expect(screen.getByTestId("content")).toBe(content);
 
@@ -190,9 +188,25 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         expect(container.firstElementChild).toBe(wrapper);
-        expect(wrapper).not.toHaveAttribute("data-bp-theme-provider");
-        expect(wrapper).not.toHaveAttribute("data-bp-color-scheme");
+        expect(wrapper).toHaveAttribute("data-bp-color-scheme", "dark");
         expect(screen.getByTestId("content")).toBe(content);
+    });
+
+    it("sets the portal color scheme even without custom colors", () => {
+        const view = (isDarkMode: boolean) => (
+            <BlueprintProvider isDarkMode={isDarkMode}>
+                <Portal>
+                    <span>Portal color scheme</span>
+                </Portal>
+            </BlueprintProvider>
+        );
+        const { rerender } = render(view(false));
+        const root = screen.getByText("Portal color scheme").parentElement!;
+        expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+
+        rerender(view(true));
+        expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
+        expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
     });
 
     it("updates and clears portal overrides without remounting children or styling the container", () => {

@@ -48,15 +48,15 @@ Use `theme` when authoring overrides against the `ThemeAPI` type exported by you
 accepted fields and its required literal `version` value. The schema version changes
 only for breaking Theme API changes, independently of the Blueprint package version.
 
-`BlueprintProvider` supplies these tokens to portals automatically. When the theme has color overrides, its
-`display: contents` wrapper selects the provider's color scheme; use `useBlueprintThemeTokens()` to apply tokens and
+`BlueprintProvider` supplies these tokens to portals automatically. Its `display: contents` wrapper sets
+`data-bp-color-scheme` to `light` or `dark`; use `useBlueprintThemeTokens()` to apply tokens and
 `Classes.THEME_ROOT` on your existing content root.
 The styles require Blueprint's token-based component styles.
 
-Outside a theme provider, `Classes.DARK` and `data-bp-color-scheme="dark"` continue to select Blueprint's
-default dark tokens. Within a provider, nested dark roots inherit the provider's token values. The provider
-selects one mode for its entire subtree, so a dark root inside a light provider does not receive the
-theme's dark color values.
+The generated dark tokens are selected by `data-bp-color-scheme="dark"`. `Classes.DARK` still sets the browser's
+dark color scheme and component-specific styles, but by itself no longer selects Blueprint's default dark tokens.
+A nested `Classes.DARK` root inherits the provider's selected token values; a nested element with
+`data-bp-color-scheme="dark"` redeclares the default dark tokens and can mask an ancestor's overrides.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
