@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("exposes v1 tokens within a color-scheme scope without inspecting future versions", () => {
+    it("exposes v1 tokens without changing the color scheme when no colors are overridden", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
             get "2"() {
@@ -158,8 +158,8 @@ describe("ThemeProvider", () => {
         );
         const root = screen.getByTestId("root");
         const wrapper = container.firstElementChild as HTMLElement;
-        expect(wrapper).toHaveAttribute("data-bp-theme-provider");
-        expect(wrapper).toHaveAttribute("data-bp-color-scheme", "light");
+        expect(wrapper).not.toHaveAttribute("data-bp-theme-provider");
+        expect(wrapper).not.toHaveAttribute("data-bp-color-scheme");
         expect(wrapper).toHaveStyle({ display: "contents" });
         expect(wrapper).toContainElement(root);
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
@@ -168,7 +168,10 @@ describe("ThemeProvider", () => {
 
     it("updates the color-scheme scope without remounting children", () => {
         const view = (isDarkMode: boolean) => (
-            <ThemeProvider isDarkMode={isDarkMode}>
+            <ThemeProvider
+                isDarkMode={isDarkMode}
+                theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
+            >
                 <span data-testid="content">Content</span>
             </ThemeProvider>
         );
@@ -177,7 +180,18 @@ describe("ThemeProvider", () => {
         const content = screen.getByTestId("content");
         rerender(view(true));
         expect(container.firstElementChild).toBe(wrapper);
+        expect(wrapper).toHaveAttribute("data-bp-theme-provider");
         expect(wrapper).toHaveAttribute("data-bp-color-scheme", "dark");
+        expect(screen.getByTestId("content")).toBe(content);
+
+        rerender(
+            <ThemeProvider isDarkMode={true}>
+                <span data-testid="content">Content</span>
+            </ThemeProvider>,
+        );
+        expect(container.firstElementChild).toBe(wrapper);
+        expect(wrapper).not.toHaveAttribute("data-bp-theme-provider");
+        expect(wrapper).not.toHaveAttribute("data-bp-color-scheme");
         expect(screen.getByTestId("content")).toBe(content);
     });
 

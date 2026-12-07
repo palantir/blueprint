@@ -6,7 +6,12 @@ import { useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import {
+    customThemeToBlueprintTokens,
+    hasThemeColorOverrides,
+    isRecord,
+    isThemeColor,
+} from "./customThemeToBlueprintTokens";
 import { BlueprintThemeContext } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
@@ -59,12 +64,13 @@ export function ThemeProvider({
                     : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
         };
     }, [theme, themesByVersion, isDarkMode]);
+    const hasColorOverrides = contextValue.theme != null && hasThemeColorOverrides(contextValue.theme);
 
     return (
         <BlueprintThemeContext.Provider value={contextValue}>
             <div
-                data-bp-theme-provider=""
-                data-bp-color-scheme={isDarkMode ? "dark" : "light"}
+                data-bp-theme-provider={hasColorOverrides ? "" : undefined}
+                data-bp-color-scheme={hasColorOverrides ? (isDarkMode ? "dark" : "light") : undefined}
                 style={{ display: "contents" }}
             >
                 {children}
