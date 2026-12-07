@@ -72,9 +72,6 @@ function ThemeScenario({ isDarkMode }: { isDarkMode: boolean }) {
             <div className={Classes.DARK} style={sampleStyle}>
                 <ColorSample label="Nested Classes.DARK" />
             </div>
-            <div style={{ ...sampleStyle, colorScheme: "dark" }}>
-                <ColorSample label="Nested color-scheme: dark" />
-            </div>
         </div>
     );
 }

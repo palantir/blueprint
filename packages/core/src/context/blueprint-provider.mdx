@@ -50,7 +50,8 @@ only for breaking Theme API changes, independently of the Blueprint package vers
 
 `BlueprintProvider` supplies these tokens to portals automatically and does not add a DOM element around ordinary
 children. Apply `useBlueprintThemeTokens()` and `Classes.THEME_ROOT` to your existing content root. Keep its CSS
-`color-scheme` in sync with `isDarkMode`; a light root under a dark ancestor must set `color-scheme: light` explicitly.
+`color-scheme` in sync with `isDarkMode` for `light-dark()` colors. A light root under a dark ancestor must set
+`color-scheme: light` explicitly.
 Keep `Classes.DARK` where Blueprint's existing dark component styles are needed. The styles require Blueprint's
 token-based component styles.
 
