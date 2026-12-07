@@ -65,6 +65,11 @@ export function Portal(
 
     const portalContainer =
         container ?? context.portalContainer ?? (typeof document !== "undefined" ? document.body : undefined);
+    const isDarkPortal =
+        context.portalThemeMode === "dark" ||
+        className?.split(" ").includes(Classes.DARK) === true ||
+        context.portalClassName?.split(" ").includes(Classes.DARK) === true ||
+        portalContainer?.closest(`.${Classes.DARK}, [data-bp-color-scheme="dark"]`) != null;
 
     const [portalElement, setPortalElement] = useState<HTMLElement>();
 
@@ -72,7 +77,21 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
-        const previous = Object.entries(context.portalTheme ?? {}).map(([name, value]) => {
+        if (context.portalThemeScopeId == null) {
+            portalElement.removeAttribute("data-bp-theme-scope");
+        } else {
+            portalElement.setAttribute("data-bp-theme-scope", context.portalThemeScopeId);
+        }
+        if (isDarkPortal) {
+            portalElement.setAttribute("data-bp-color-scheme", "dark");
+        } else {
+            portalElement.removeAttribute("data-bp-color-scheme");
+        }
+
+        const portalTheme = isDarkPortal
+            ? { ...context.portalTheme, ...context.portalDarkColorTokens }
+            : context.portalTheme;
+        const previous = Object.entries(portalTheme ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
             const priority = portalElement.style.getPropertyPriority(name);
             portalElement.style.setProperty(name, value);
@@ -87,7 +106,7 @@ export function Portal(
                 }
             });
         };
-    }, [context.portalTheme, portalElement]);
+    }, [context.portalDarkColorTokens, context.portalTheme, context.portalThemeScopeId, isDarkPortal, portalElement]);
 
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");
@@ -122,7 +141,7 @@ export function Portal(
         }
     }, [portalElement, onChildrenMount]);
 
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
         if (portalElement != null) {
             maybeAddClass(portalElement.classList, className);
             return () => maybeRemoveClass(portalElement.classList, className);

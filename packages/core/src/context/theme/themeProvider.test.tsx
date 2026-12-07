@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("exposes v1 tokens without adding a DOM wrapper or inspecting future versions", () => {
+    it("exposes v1 tokens within a color-scheme wrapper without inspecting future versions", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
             get "2"() {
@@ -157,9 +157,68 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         const root = screen.getByTestId("root");
-        expect(container.firstElementChild).toBe(root);
+        const wrapper = container.firstElementChild as HTMLElement;
+        expect(wrapper).toHaveAttribute("data-bp-color-scheme", "light");
+        expect(wrapper).toHaveStyle({ display: "contents" });
+        expect(wrapper).toContainElement(root);
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
+    });
+
+    it("scopes dark Theme API colors to dark roots and updates the stylesheet", () => {
+        const view = (darkColor: string) => (
+            <ThemeProvider
+                styleNonce="test-nonce"
+                theme={{
+                    colors: {
+                        primary: { text: { rest: { dark: darkColor, light: "pink" } } },
+                        warning: { background: { rest: { dark: "gold", light: "orange" } } },
+                    },
+                    version: 1,
+                }}
+            >
+                <div className={Classes.DARK} data-testid="class-dark" />
+                <div data-bp-color-scheme="dark" data-testid="attribute-dark" />
+            </ThemeProvider>
+        );
+        const { container, rerender, unmount } = render(view("cyan"));
+        const scopeId = (container.firstElementChild as HTMLElement).getAttribute("data-bp-theme-scope")!;
+        const style = document.head.querySelector<HTMLStyleElement>(`style[data-bp-theme-style="${scopeId}"]`)!;
+        const rule = style.sheet!.cssRules[0] as CSSStyleRule;
+
+        expect(style.nonce).toBe("test-nonce");
+        expect(rule.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("cyan");
+        expect(rule.style.getPropertyValue("--bp-intent-warning-rest")).toBe("gold");
+        expect(rule.style.getPropertyValue("--bp6-button-warning-rest")).toBe("");
+        expect(document.querySelectorAll(rule.selectorText)).toContain(screen.getByTestId("class-dark"));
+        expect(document.querySelectorAll(rule.selectorText)).toContain(screen.getByTestId("attribute-dark"));
+
+        rerender(view("skyblue"));
+        const updatedStyle = document.head.querySelector<HTMLStyleElement>(`style[data-bp-theme-style="${scopeId}"]`)!;
+        expect(
+            (updatedStyle.sheet!.cssRules[0] as CSSStyleRule).style.getPropertyValue(
+                "--bp-typography-color-primary-rest",
+            ),
+        ).toBe("skyblue");
+        unmount();
+        expect(document.head.querySelector(`style[data-bp-theme-style="${scopeId}"]`)).toBeNull();
+    });
+
+    it("does not apply an outer provider's dark rule inside a nested provider", () => {
+        const { container } = render(
+            <ThemeProvider theme={{ colors: { text: { muted: { dark: "outer", light: "outer" } } }, version: 1 }}>
+                <div className={Classes.DARK} data-testid="outer-dark" />
+                <ThemeProvider theme={{ colors: { text: { muted: { dark: "inner", light: "inner" } } }, version: 1 }}>
+                    <div className={Classes.DARK} data-testid="inner-dark" />
+                </ThemeProvider>
+            </ThemeProvider>,
+        );
+        const scopeId = (container.firstElementChild as HTMLElement).getAttribute("data-bp-theme-scope")!;
+        const style = document.head.querySelector<HTMLStyleElement>(`style[data-bp-theme-style="${scopeId}"]`)!;
+        const rule = style.sheet!.cssRules[0] as CSSStyleRule;
+        const matches = document.querySelectorAll(rule.selectorText);
+        expect(matches).toContain(screen.getByTestId("outer-dark"));
+        expect(matches).not.toContain(screen.getByTestId("inner-dark"));
     });
 
     it("updates and clears portal overrides without remounting children or styling the container", () => {
@@ -196,6 +255,46 @@ describe("ThemeProvider", () => {
             expect(root.style.getPropertyValue("--unrelated")).toBe("keep");
         }
         expect(mounted).toHaveBeenCalledOnce();
+    });
+
+    it("uses dark Theme API colors on a dark portal root and tracks mode changes", () => {
+        const theme: ThemeAPI = {
+            colors: {
+                primary: { text: { rest: { dark: "navy", light: "blue" } } },
+                warning: { background: { rest: { dark: "gold", light: "orange" } } },
+            },
+            version: 1,
+        };
+        const view = (isDarkMode: boolean, portalClassName?: string) => (
+            <BlueprintProvider isDarkMode={isDarkMode} theme={theme}>
+                <Portal className={portalClassName}>
+                    <span>Portal theme</span>
+                    <div className={Classes.DARK} data-testid="portal-nested-dark" />
+                </Portal>
+            </BlueprintProvider>
+        );
+        const { container, rerender } = render(view(false));
+        const scopeId = (container.firstElementChild as HTMLElement).getAttribute("data-bp-theme-scope");
+        const root = screen.getByText("Portal theme").parentElement!;
+        const style = document.head.querySelector<HTMLStyleElement>(`style[data-bp-theme-style="${scopeId}"]`)!;
+        const rule = style.sheet!.cssRules[0] as CSSStyleRule;
+        expect(root.getAttribute("data-bp-theme-scope")).toBe(scopeId);
+        expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("blue");
+        expect(document.querySelectorAll(rule.selectorText)).toContain(screen.getByTestId("portal-nested-dark"));
+
+        rerender(view(false, Classes.DARK));
+        const darkRoot = screen.getByText("Portal theme").parentElement!;
+        expect(darkRoot.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("navy");
+        expect(darkRoot.style.getPropertyValue("--bp6-button-warning-rest")).toBe("orange");
+        expect(darkRoot).toHaveAttribute("data-bp-color-scheme", "dark");
+
+        rerender(view(false));
+        const lightRoot = screen.getByText("Portal theme").parentElement!;
+        rerender(view(true));
+        const modeRoot = screen.getByText("Portal theme").parentElement!;
+        expect(modeRoot).toBe(lightRoot);
+        expect(modeRoot.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("navy");
+        expect(modeRoot).toHaveAttribute("data-bp-color-scheme", "dark");
     });
 
     it("accepts and clears a directly authored theme through BlueprintProvider", () => {

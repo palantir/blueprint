@@ -21,6 +21,10 @@ export function customThemeToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): 
     return tokens;
 }
 
+export function themeColorsToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): BlueprintThemeTokens {
+    return collectTokens(THEME_TOKEN_MAP.colors, theme.colors, mode);
+}
+
 /** Each value type a theme field can hold, such as a `ThemeColor`, derived from `ThemeAPI`. */
 type ThemeValue<T = Omit<ThemeAPI, "version">> = {
     [Field in keyof T]-?: NonNullable<T[Field]> extends string | ThemeColor

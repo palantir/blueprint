@@ -2,12 +2,17 @@
  * (c) Copyright 2026 Palantir Technologies Inc. All rights reserved.
  */
 
-import { useMemo } from "react";
+import { useId, useInsertionEffect, useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
-import { BlueprintThemeContext } from "./themeContext";
+import {
+    customThemeToBlueprintTokens,
+    isRecord,
+    isThemeColor,
+    themeColorsToBlueprintTokens,
+} from "./customThemeToBlueprintTokens";
+import { BlueprintThemeContext, type BlueprintThemeContextValue } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
 export type ThemeRepresentations = Readonly<Record<string, unknown>>;
@@ -26,6 +31,8 @@ export interface ThemeProviderProps {
     themesByVersion?: ThemeRepresentations;
     /** Selects the `dark` value of each light and dark color pair instead of the `light` value. */
     isDarkMode?: boolean;
+    /** CSP nonce for the stylesheet which applies dark color overrides within this provider. */
+    styleNonce?: string;
 }
 
 const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
@@ -33,7 +40,8 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
 /**
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
- * Supplies converted Blueprint tokens without adding DOM elements. Consumers apply them to their existing roots.
+ * Supplies converted Blueprint tokens and scopes dark color overrides to its DOM subtree.
+ * Consumers apply the tokens to their existing content roots; portals receive them automatically.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
@@ -47,20 +55,67 @@ export function ThemeProvider({
     theme,
     themesByVersion,
     isDarkMode = false,
+    styleNonce,
 }: React.PropsWithChildren<ThemeProviderProps>) {
-    const contextValue = useMemo(() => {
+    const scopeId = useId();
+    const contextValue = useMemo<BlueprintThemeContextValue>(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         return {
+            darkColorTokens: validTheme == null ? undefined : themeColorsToBlueprintTokens(validTheme, "dark"),
+            mode: isDarkMode ? "dark" : "light",
+            scopeId,
             theme: validTheme,
             tokens:
                 validTheme == null
                     ? undefined
                     : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
         };
-    }, [theme, themesByVersion, isDarkMode]);
+    }, [theme, themesByVersion, isDarkMode, scopeId]);
 
-    return <BlueprintThemeContext.Provider value={contextValue}>{children}</BlueprintThemeContext.Provider>;
+    const { darkColorTokens } = contextValue;
+
+    useInsertionEffect(() => {
+        if (darkColorTokens == null || Object.keys(darkColorTokens).length === 0) {
+            return;
+        }
+
+        const style = document.createElement("style");
+        if (styleNonce != null) {
+            style.nonce = styleNonce;
+        }
+        style.setAttribute("data-bp-theme-style", scopeId);
+        document.head.appendChild(style);
+
+        const scope = `[data-bp-theme-scope="${scopeId}"]`;
+        const darkRoot = ':is(.bp6-dark, [data-bp-color-scheme="dark"])';
+        // A nested provider owns its dark roots, even when its portal is mounted inside this scope.
+        const nestedScope = `${scope} [data-bp-theme-scope]:not(${scope})`;
+        const selector = `${scope}${darkRoot}, ${scope} ${darkRoot}:not(${nestedScope}${darkRoot}, ${nestedScope} ${darkRoot})`;
+        const sheet = style.sheet;
+        if (sheet != null) {
+            const index = sheet.insertRule(`${selector} {}`, 0);
+            const rule = sheet.cssRules[index] as CSSStyleRule;
+            // Theme API colors are arbitrary strings, so keep them out of the selector's CSS text.
+            for (const [name, value] of Object.entries(darkColorTokens)) {
+                rule.style.setProperty(name, value);
+            }
+        }
+
+        return () => style.remove();
+    }, [darkColorTokens, scopeId, styleNonce]);
+
+    return (
+        <BlueprintThemeContext.Provider value={contextValue}>
+            <div
+                data-bp-color-scheme={isDarkMode ? "dark" : "light"}
+                data-bp-theme-scope={scopeId}
+                style={{ display: "contents" }}
+            >
+                {children}
+            </div>
+        </BlueprintThemeContext.Provider>
+    );
 }
 
 function isThemeValid(value: unknown): value is ThemeAPI {

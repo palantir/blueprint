@@ -48,9 +48,18 @@ Use `theme` when authoring overrides against the `ThemeAPI` type exported by you
 accepted fields and its required literal `version` value. The schema version changes
 only for breaking Theme API changes, independently of the Blueprint package version.
 
-`BlueprintProvider` supplies these tokens to portals automatically. It does not add a DOM wrapper or
-style ordinary children; use `useBlueprintThemeTokens()` to apply tokens and `Classes.THEME_ROOT` on your existing content root.
+`BlueprintProvider` adds a `display: contents` wrapper to scope color mode and theme overrides. Use
+`useBlueprintThemeTokens()` to apply tokens and `Classes.THEME_ROOT` on your existing content root.
+Portals receive the tokens automatically.
 The styles require Blueprint's token-based component styles.
+
+Within a provider, Theme API dark colors apply automatically at nested `Classes.DARK` and
+`data-bp-color-scheme="dark"` roots. You do not need to reapply the tokens there. An inline token
+value on a dark root still takes precedence over the provider's scoped rule. Existing `Classes.DARK`
+roots continue to select Blueprint's default dark tokens without a provider.
+
+If your Content Security Policy requires a nonce for injected styles, pass it as `styleNonce`.
+Server-rendered dark overrides become available when the provider hydrates.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
