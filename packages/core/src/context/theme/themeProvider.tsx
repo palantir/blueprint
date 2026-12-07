@@ -29,7 +29,7 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Sets the default color scheme; nested dark roots select dark colors in browsers supporting `light-dark()`. */
+    /** Selects fallback colors and portal mode. Set `data-bp-color-scheme` on the existing content root. */
     isDarkMode?: boolean;
 }
 
@@ -43,8 +43,8 @@ const getServerLightDarkSupport = () => false;
 /**
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
- * Supplies color-scheme-aware Blueprint tokens within a display: contents wrapper.
- * Consumers apply the tokens to their existing roots.
+ * Supplies color-scheme-aware Blueprint tokens without adding a DOM element.
+ * Consumers apply the tokens and color-scheme attribute to their existing roots.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
@@ -68,9 +68,9 @@ export function ThemeProvider({
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         const mode = isDarkMode ? "dark" : "light";
-        const hasSchemeAwareColors = supportsLightDark && validTheme != null && hasThemeColorOverrides(validTheme);
+        const hasCustomColors = validTheme != null && hasThemeColorOverrides(validTheme);
         return {
-            mode: hasSchemeAwareColors ? mode : undefined,
+            mode: hasCustomColors ? mode : undefined,
             theme: validTheme,
             tokens:
                 validTheme == null
@@ -79,13 +79,7 @@ export function ThemeProvider({
         };
     }, [theme, themesByVersion, isDarkMode, supportsLightDark]);
 
-    return (
-        <BlueprintThemeContext.Provider value={contextValue}>
-            <div data-bp-color-scheme={contextValue.mode} style={{ display: "contents" }}>
-                {children}
-            </div>
-        </BlueprintThemeContext.Provider>
-    );
+    return <BlueprintThemeContext.Provider value={contextValue}>{children}</BlueprintThemeContext.Provider>;
 }
 
 function isThemeValid(value: unknown): value is ThemeAPI {

@@ -48,10 +48,9 @@ Use `theme` when authoring overrides against the `ThemeAPI` type exported by you
 accepted fields and its required literal `version` value. The schema version changes
 only for breaking Theme API changes, independently of the Blueprint package version.
 
-`BlueprintProvider` supplies these tokens to portals automatically. For custom colors in browsers supporting
-`light-dark()`, its `display: contents` wrapper sets the default color scheme. It does not style ordinary children;
-use `useBlueprintThemeTokens()` to apply tokens and
-`Classes.THEME_ROOT` on your existing content root.
+`BlueprintProvider` supplies these tokens to portals automatically and does not add a DOM element around ordinary
+children. Apply `useBlueprintThemeTokens()` and `Classes.THEME_ROOT` to your existing content root. Set
+`data-bp-color-scheme` to `light` or `dark` on that same root in both modes, including light mode under a dark ancestor.
 The styles require Blueprint's token-based component styles.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
@@ -67,19 +66,23 @@ const theme = {
     fontFamily: "Arial, sans-serif",
 } satisfies ThemeAPI;
 
-function Content() {
+function Content({ isDarkMode }: { isDarkMode: boolean }) {
     const tokens = useBlueprintThemeTokens();
     return (
-        <main className={Classes.THEME_ROOT} style={tokens}>
+        <main
+            className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
+            data-bp-color-scheme={isDarkMode ? "dark" : "light"}
+            style={tokens}
+        >
             Application content
         </main>
     );
 }
 
-function App() {
+function App({ isDarkMode }: { isDarkMode: boolean }) {
     return (
-        <BlueprintProvider theme={theme}>
-            <Content />
+        <BlueprintProvider isDarkMode={isDarkMode} theme={theme}>
+            <Content isDarkMode={isDarkMode} />
         </BlueprintProvider>
     );
 }
@@ -91,8 +94,8 @@ keyed by schema version; the receiving provider selects the version it supports.
 Missing or invalid matching entries clear the overrides.
 
 ```tsx
-<BlueprintProvider themesByVersion={themesByVersion}>
-    <Content />
+<BlueprintProvider isDarkMode={isDarkMode} themesByVersion={themesByVersion}>
+    <Content isDarkMode={isDarkMode} />
 </BlueprintProvider>
 ```
 
@@ -121,7 +124,7 @@ const theme = {
 } satisfies ThemeAPI;
 
 <BlueprintProvider theme={theme} isDarkMode={isDarkMode}>
-    <Content />
+    <Content isDarkMode={isDarkMode} />
 </BlueprintProvider>;
 ```
 

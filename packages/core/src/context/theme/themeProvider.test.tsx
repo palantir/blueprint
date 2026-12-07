@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("exposes v1 tokens without forcing a color scheme when only dimensions and fonts are themed", () => {
+    it("exposes v1 tokens without adding a DOM wrapper or inspecting future versions", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
             get "2"() {
@@ -157,9 +157,8 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         const root = screen.getByTestId("root");
-        expect(container.firstElementChild).toBe(root.parentElement);
-        expect(root.parentElement).not.toHaveAttribute("data-bp-color-scheme");
-        expect(root.parentElement).toHaveStyle({ display: "contents" });
+        expect(container.firstElementChild).toBe(root);
+        expect(root).not.toHaveAttribute("data-bp-color-scheme");
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
     });
@@ -216,30 +215,33 @@ describe("ThemeProvider", () => {
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("");
     });
 
-    it("applies the provider color scheme to portal roots with custom colors", () => {
-        vi.stubGlobal("CSS", { supports: () => true });
-        const view = (isDarkMode: boolean) => (
-            <BlueprintProvider
-                isDarkMode={isDarkMode}
-                theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
-            >
-                <Portal>
-                    <span>Portal color scheme</span>
-                </Portal>
-            </BlueprintProvider>
-        );
-        try {
-            const { rerender } = render(view(true));
-            const root = screen.getByText("Portal color scheme").parentElement!;
-            expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
+    it.each([false, true])(
+        "applies the provider color scheme to portal roots when light-dark() support is %s",
+        supports => {
+            vi.stubGlobal("CSS", { supports: () => supports });
+            const view = (isDarkMode: boolean) => (
+                <BlueprintProvider
+                    isDarkMode={isDarkMode}
+                    theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
+                >
+                    <Portal>
+                        <span>Portal color scheme</span>
+                    </Portal>
+                </BlueprintProvider>
+            );
+            try {
+                const { rerender } = render(view(true));
+                const root = screen.getByText("Portal color scheme").parentElement!;
+                expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
 
-            rerender(view(false));
-            expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
-            expect(root).toHaveAttribute("data-bp-color-scheme", "light");
-        } finally {
-            vi.unstubAllGlobals();
-        }
-    });
+                rerender(view(false));
+                expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
+                expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        },
+    );
 
     it("leaves the portal color scheme to existing dark classes without custom colors", () => {
         render(
@@ -286,7 +288,7 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         expect(screen.getByTestId("root")).toBe(root);
-        expect(root.parentElement).not.toHaveAttribute("data-bp-color-scheme");
+        expect(root).not.toHaveAttribute("data-bp-color-scheme");
         expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("navy");
         expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
         expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
@@ -297,24 +299,36 @@ describe("ThemeProvider", () => {
     it("uses color-scheme-aware values in browsers that support light-dark()", () => {
         vi.stubGlobal("CSS", { supports: () => true });
         try {
-            render(
+            const { container, rerender } = render(
                 <ThemeProvider
                     theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
                 >
-                    <TokensConsumer />
+                    <TokensConsumer colorScheme="light" />
                 </ThemeProvider>,
             );
-            expect(screen.getByTestId("root").style.getPropertyValue("--bp-typography-color-primary-rest")).toBe(
-                "light-dark(blue, navy)",
+            const root = screen.getByTestId("root");
+            expect(container.firstElementChild).toBe(root);
+            expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("light-dark(blue, navy)");
+            expect(root).toHaveAttribute("data-bp-color-scheme", "light");
+
+            rerender(
+                <ThemeProvider
+                    isDarkMode={true}
+                    theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
+                >
+                    <TokensConsumer colorScheme="dark" />
+                </ThemeProvider>,
             );
-            expect(screen.getByTestId("root").parentElement).toHaveAttribute("data-bp-color-scheme", "light");
+            expect(screen.getByTestId("root")).toBe(root);
+            expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
+            expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("light-dark(blue, navy)");
         } finally {
             vi.unstubAllGlobals();
         }
     });
 });
 
-function TokensConsumer() {
+function TokensConsumer({ colorScheme }: { colorScheme?: "dark" | "light" }) {
     const tokens = useBlueprintThemeTokens();
-    return <div data-testid="root" style={tokens} />;
+    return <div data-bp-color-scheme={colorScheme} data-testid="root" style={tokens} />;
 }

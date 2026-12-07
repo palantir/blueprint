@@ -65,6 +65,7 @@ function ThemeScenario({ isDarkMode }: { isDarkMode: boolean }) {
     return (
         <div
             className={isDarkMode ? Classes.THEME_ROOT + " " + Classes.DARK : Classes.THEME_ROOT}
+            data-bp-color-scheme={isDarkMode ? "dark" : "light"}
             style={{ ...tokens, ...panelStyle }}
         >
             <strong>{isDarkMode ? "Dark provider" : "Light provider"}</strong>
