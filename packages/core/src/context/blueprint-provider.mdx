@@ -77,7 +77,7 @@ function Content({ isDarkMode }: { isDarkMode: boolean }) {
     const tokens = useBlueprintThemeTokens();
     return (
         <main
-            className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
+            className={Classes.THEME_ROOT}
             data-bp-color-scheme={isDarkMode ? "dark" : "light"}
             style={tokens}
         >
