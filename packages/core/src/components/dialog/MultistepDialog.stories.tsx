@@ -178,3 +178,29 @@ export const Playground: Story = {
         );
     },
 };
+
+function renderWithPanel(panel: React.JSX.Element) {
+    return function Render(args: React.ComponentProps<typeof MultistepDialog>) {
+        return (
+            <MultistepDialog {...args}>
+                {[1, 2, 3, 4, 5, 6].map(step => (
+                    <DialogStep key={step} id={String(step)} title={`Step ${step}`} panel={panel} />
+                ))}
+            </MultistepDialog>
+        );
+    };
+}
+
+/** The footer stays at the bottom when step navigation is taller than the content. */
+export const ShortContent: Story = {
+    render: renderWithPanel(<DialogBody>Short content.</DialogBody>),
+};
+
+const longContent = Array.from({ length: 30 }, (_, index) => (
+    <p key={index}>Paragraph {index + 1}. Long step content keeps the footer below the body.</p>
+));
+
+/** Long content scrolls within the body while the footer remains visible. */
+export const LongContent: Story = {
+    render: renderWithPanel(<DialogBody>{longContent}</DialogBody>),
+};
