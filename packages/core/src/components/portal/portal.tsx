@@ -19,7 +19,6 @@ import { createPortal } from "react-dom";
 
 import { Classes, DISPLAYNAME_PREFIX, type Props } from "../../common";
 import { PortalContext } from "../../context/portal/portalProvider";
-import { useBlueprintThemeTokens } from "../../context/theme/useBlueprintTheme";
 import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect";
 
 export interface PortalProps extends Props {
@@ -63,13 +62,6 @@ export function Portal(
     { className, stopPropagationEvents, container, onChildrenMount, children }: PortalProps,
 ) {
     const context = useContext(PortalContext);
-    const portalThemeMode =
-        context.portalThemeMode === undefined
-            ? undefined
-            : hasDarkClass(className) || hasDarkClass(context.portalClassName)
-              ? "dark"
-              : context.portalThemeMode;
-    const portalTheme = useBlueprintThemeTokens(portalThemeMode);
 
     const portalContainer =
         container ?? context.portalContainer ?? (typeof document !== "undefined" ? document.body : undefined);
@@ -80,12 +72,7 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
-        if (portalThemeMode === undefined) {
-            portalElement.removeAttribute("data-bp-color-scheme");
-        } else {
-            portalElement.setAttribute("data-bp-color-scheme", portalThemeMode);
-        }
-        const previous = Object.entries(portalTheme ?? {}).map(([name, value]) => {
+        const previous = Object.entries(context.portalTheme ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
             const priority = portalElement.style.getPropertyPriority(name);
             portalElement.style.setProperty(name, value);
@@ -100,7 +87,7 @@ export function Portal(
                 }
             });
         };
-    }, [portalTheme, portalThemeMode, portalElement]);
+    }, [context.portalTheme, portalElement]);
 
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");
@@ -159,10 +146,6 @@ export function Portal(
     } else {
         return createPortal(children, portalElement);
     }
-}
-
-function hasDarkClass(className: string | undefined): boolean {
-    return className?.split(/\s+/).includes(Classes.DARK) ?? false;
 }
 
 Portal.displayName = `${DISPLAYNAME_PREFIX}.Portal`;

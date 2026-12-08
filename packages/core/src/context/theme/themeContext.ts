@@ -11,8 +11,8 @@ export type ThemeToken = `--bp-${string}` | `--bp6-${string}`;
 export type BlueprintThemeTokens = Readonly<Record<ThemeToken, string>>;
 
 export interface BlueprintThemeContextValue {
-    mode?: ThemeMode;
+    mode: ThemeMode;
     theme: ThemeAPI | undefined;
 }
 
-export const BlueprintThemeContext = createContext<BlueprintThemeContextValue>({ theme: undefined });
+export const BlueprintThemeContext = createContext<BlueprintThemeContextValue>({ mode: "light", theme: undefined });

@@ -17,8 +17,6 @@ import { formatHex, formatHex8, oklch, parse } from "culori";
 import StyleDictionary from "style-dictionary";
 import type { Config, TransformedToken } from "style-dictionary/types";
 
-import { DARK_TOKEN_SELECTOR } from "./darkTokenSelector";
-
 // -- Types --------------------------------------------------------------------
 
 /**
@@ -168,7 +166,7 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
         ],
-        selector: DARK_TOKEN_SELECTOR,
+        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
         destination: "tokens-dark.css",
     },
 ];

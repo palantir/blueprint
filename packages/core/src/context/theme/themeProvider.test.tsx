@@ -140,7 +140,7 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
-    it("selects light and dark overrides for nested sections from one provider", () => {
+    it("returns mode-specific overrides for nested sections from one provider", () => {
         const theme: ThemeAPI = {
             colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
             version: 1,
@@ -148,12 +148,12 @@ describe("ThemeProvider", () => {
         function Section({ mode, children }: React.PropsWithChildren<{ mode: "light" | "dark" }>) {
             const tokens = useBlueprintThemeTokens(mode);
             return (
-                <div data-bp-color-scheme={mode} style={tokens}>
+                <div className={mode === "dark" ? Classes.DARK : undefined} data-testid="section" style={tokens}>
                     {children}
                 </div>
             );
         }
-        const { container } = render(
+        render(
             <ThemeProvider isDarkMode={true} theme={theme}>
                 <Section mode="dark">
                     <Section mode="light">
@@ -162,10 +162,15 @@ describe("ThemeProvider", () => {
                 </Section>
             </ThemeProvider>,
         );
-        const sections = container.querySelectorAll<HTMLElement>("[data-bp-color-scheme]");
-        expect(
-            Array.from(sections, section => section.style.getPropertyValue("--bp-typography-color-primary-rest")),
-        ).toEqual(["navy", "blue", "navy"]);
+        const sections = screen.getAllByTestId("section");
+        expect(sections.map(section => section.style.getPropertyValue("--bp-typography-color-primary-rest"))).toEqual([
+            "navy",
+            "blue",
+            "navy",
+        ]);
+        expect(sections[0]).toHaveClass(Classes.DARK);
+        expect(sections[1]).not.toHaveClass(Classes.DARK);
+        expect(sections[2]).toHaveClass(Classes.DARK);
     });
 
     it("exposes v1 tokens without adding a DOM wrapper or inspecting future versions", () => {
@@ -186,112 +191,8 @@ describe("ThemeProvider", () => {
         );
         const root = screen.getByTestId("root");
         expect(container.firstElementChild).toBe(root);
-        expect(root).not.toHaveAttribute("data-bp-color-scheme");
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
-    });
-
-    it("keeps the existing content root mounted as its color scheme changes", () => {
-        const view = (isDarkMode: boolean) => (
-            <ThemeProvider
-                isDarkMode={isDarkMode}
-                theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
-            >
-                <span data-bp-color-scheme={isDarkMode ? "dark" : "light"} data-testid="content">
-                    Content
-                </span>
-            </ThemeProvider>
-        );
-        const { container, rerender } = render(view(false));
-        const content = screen.getByTestId("content");
-        expect(container.firstElementChild).toBe(content);
-        expect(content).toHaveAttribute("data-bp-color-scheme", "light");
-        rerender(view(true));
-        expect(container.firstElementChild).toBe(content);
-        expect(content).toHaveAttribute("data-bp-color-scheme", "dark");
-        expect(screen.getByTestId("content")).toBe(content);
-
-        rerender(
-            <ThemeProvider isDarkMode={true}>
-                <span data-bp-color-scheme="dark" data-testid="content">
-                    Content
-                </span>
-            </ThemeProvider>,
-        );
-        expect(container.firstElementChild).toBe(content);
-        expect(content).toHaveAttribute("data-bp-color-scheme", "dark");
-        expect(screen.getByTestId("content")).toBe(content);
-    });
-
-    it("keeps a non-color theme from changing a dark body's portal color scheme", () => {
-        document.body.classList.add(Classes.DARK);
-        const view = (isDarkMode: boolean) => (
-            <BlueprintProvider isDarkMode={isDarkMode} theme={{ borderRadius: "8px", version: 1 }}>
-                <Portal>
-                    <span>Portal color scheme</span>
-                </Portal>
-            </BlueprintProvider>
-        );
-        try {
-            const { rerender } = render(view(false));
-            const root = screen.getByText("Portal color scheme").parentElement!;
-            expect(root).not.toHaveAttribute("data-bp-color-scheme");
-            expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
-
-            rerender(view(true));
-            expect(screen.getByText("Portal color scheme").parentElement).toBe(root);
-            expect(root).not.toHaveAttribute("data-bp-color-scheme");
-        } finally {
-            document.body.classList.remove(Classes.DARK);
-        }
-    });
-
-    it("leaves an unthemed class-only portal outside attribute token mode", () => {
-        render(
-            <BlueprintProvider portalClassName={Classes.DARK}>
-                <Portal>
-                    <span>Legacy dark portal</span>
-                </Portal>
-            </BlueprintProvider>,
-        );
-        const root = screen.getByText("Legacy dark portal").parentElement!;
-        expect(root).toHaveClass(Classes.DARK);
-        expect(root).not.toHaveAttribute("data-bp-color-scheme");
-    });
-
-    it("preserves an explicitly dark portal under a light non-color theme", () => {
-        render(
-            <BlueprintProvider
-                isDarkMode={false}
-                portalClassName={Classes.DARK}
-                theme={{ borderRadius: "8px", version: 1 }}
-            >
-                <Portal>
-                    <span>Dark portal with radius</span>
-                </Portal>
-            </BlueprintProvider>,
-        );
-        const root = screen.getByText("Dark portal with radius").parentElement!;
-        expect(root).toHaveClass(Classes.DARK);
-        expect(root).not.toHaveAttribute("data-bp-color-scheme");
-        expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
-    });
-
-    it("selects custom dark colors for an explicitly dark portal under a light theme", () => {
-        const theme: ThemeAPI = {
-            colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
-            version: 1,
-        };
-        render(
-            <BlueprintProvider isDarkMode={false} theme={theme}>
-                <Portal className={Classes.DARK}>
-                    <span>Dark themed portal</span>
-                </Portal>
-            </BlueprintProvider>,
-        );
-        const root = screen.getByText("Dark themed portal").parentElement!;
-        expect(root).toHaveAttribute("data-bp-color-scheme", "dark");
-        expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("navy");
     });
 
     it("updates and clears portal overrides without remounting children or styling the container", () => {
@@ -303,21 +204,10 @@ describe("ThemeProvider", () => {
                 </Portal>
             </BlueprintProvider>
         );
-        const { rerender } = render(
-            view({
-                "1": {
-                    borderRadius: "8px",
-                    colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
-                    fontFamily: "Arial",
-                    version: 1,
-                },
-            }),
-        );
+        const { rerender } = render(view({ "1": { borderRadius: "8px", fontFamily: "Arial", version: 1 } }));
         const input = screen.getByRole("textbox");
         const root = input.parentElement!;
-        expect(root).toHaveAttribute("data-bp-color-scheme", "light");
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
-        expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("blue");
         expect(root).toHaveClass(Classes.THEME_ROOT);
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
         expect(document.body.style.getPropertyValue("--bp-surface-border-radius")).toBe("");
@@ -325,9 +215,7 @@ describe("ThemeProvider", () => {
 
         rerender(view({ "1": { borderRadius: "0px", version: 1 } }));
         expect(screen.getByRole("textbox")).toBe(input);
-        expect(root).not.toHaveAttribute("data-bp-color-scheme");
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("0px");
-        expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("");
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("");
 
         for (const themes of [

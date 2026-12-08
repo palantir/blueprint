@@ -48,21 +48,12 @@ Use `theme` when authoring overrides against the `ThemeAPI` type exported by you
 accepted fields and its required literal `version` value. The schema version changes
 only for breaking Theme API changes, independently of the Blueprint package version.
 
-`ThemeProvider` stores the validated theme without creating CSS tokens. `BlueprintProvider` supplies tokens to portals
-when they render and does not add a DOM element around ordinary children. Apply `useBlueprintThemeTokens(mode)` and
-`Classes.THEME_ROOT` to your existing content root, and set `data-bp-color-scheme` to the same `light` or `dark` mode
-on that root. The provider's `isDarkMode` supplies the default mode for color overrides when the hook is called
-without an argument and selects the mode for portals with color overrides. At each nested mode boundary, call the
-hook with that section's mode and apply its tokens and attribute together. The styles require Blueprint's token-based
-component styles.
-
-`Classes.THEME_ROOT` together with `data-bp-color-scheme` marks a token-theme root. Inside one, only another
-`Classes.THEME_ROOT` with `data-bp-color-scheme="dark"` declares Blueprint's default dark tokens; an inner widget's
-attribute alone does not replace inherited overrides. Outside token-theme roots, existing `Classes.DARK` and
-attribute-only dark scopes still select default dark tokens. Keep the class where its browser color scheme and
-component-specific dark styles are needed; an outer `Classes.DARK` may still apply class-based dark styles inside a
-nested light section. Widgets with their own dark mode inside an opted-in light root must also use `Classes.THEME_ROOT`
-and apply matching dark hook tokens alongside their attribute.
+`ThemeProvider` stores the validated theme without adding a DOM element. `useBlueprintThemeTokens(mode)` translates
+its overrides for the requested `light` or `dark` mode. Apply the returned style to every `Classes.DARK` element that
+should use custom dark colors, even inside an already dark parent. Each dark class redeclares Blueprint's default
+tokens on its own element and can mask an inherited override; the inline style from the hook takes precedence there.
+The provider's `isDarkMode` supplies the default mode for no-argument hook calls and portals. The styles require
+Blueprint's token-based component styles.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
@@ -81,7 +72,7 @@ function Content({ isDarkMode }: { isDarkMode: boolean }) {
     const mode = isDarkMode ? "dark" : "light";
     const tokens = useBlueprintThemeTokens(mode);
     return (
-        <main className={Classes.THEME_ROOT} data-bp-color-scheme={mode} style={tokens}>
+        <main className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT} style={tokens}>
             Application content
         </main>
     );
@@ -102,7 +93,10 @@ The same provider can supply different mode values to nested sections:
 function ThemedSection({ mode, children }: React.PropsWithChildren<{ mode: "light" | "dark" }>) {
     const tokens = useBlueprintThemeTokens(mode);
     return (
-        <section className={Classes.THEME_ROOT} data-bp-color-scheme={mode} style={tokens}>
+        <section
+            className={mode === "dark" ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
+            style={tokens}
+        >
             {children}
         </section>
     );
@@ -118,14 +112,14 @@ function ThemedSection({ mode, children }: React.PropsWithChildren<{ mode: "ligh
 ```
 
 You can instead nest `ThemeProvider`s when each section needs a different theme or provider mode. Each section still
-calls `useBlueprintThemeTokens()` and applies the returned tokens and matching attribute to its own element; a nested
-provider alone does not change CSS inherited from an ancestor. The single-provider example avoids repeating the theme
-object when only the mode changes.
+calls `useBlueprintThemeTokens()` and applies the returned tokens on its own element; a nested provider alone does not
+change CSS inherited from an ancestor. The single-provider example avoids repeating the theme object when only the
+mode changes.
 
 The hook returns Theme API overrides, not a complete set of Blueprint defaults. A light section under a dark
-ancestor can still inherit dark surface tokens. Portals with color overrides use the provider's default mode outside
-a nested section, unless their own `Classes.DARK` class selects dark mode. Non-color themes leave portal color mode
-to existing classes.
+ancestor can still inherit dark surface tokens, and ancestor `Classes.DARK` selectors may still style its descendants.
+Portals use the provider's default mode; a portal opened from a nested section needs its own mode-appropriate token
+style when its mode differs from that default.
 
 Use `themesByVersion` when the receiving Blueprint instance’s supported Theme API version is unknown, for example,
 when a host forwards theme overrides to an independently deployed widget. Provide the available representations

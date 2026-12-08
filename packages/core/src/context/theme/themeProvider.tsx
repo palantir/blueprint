@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { hasThemeColorOverrides, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import { isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
 import { BlueprintThemeContext, type BlueprintThemeContextValue } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
@@ -24,7 +24,7 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Default mode for no-argument `useBlueprintThemeTokens()` calls and portals with color overrides. */
+    /** Default mode for no-argument `useBlueprintThemeTokens()` calls and portals. */
     isDarkMode?: boolean;
 }
 
@@ -34,7 +34,7 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
  * Validates the theme without adding a DOM element or applying CSS tokens. Consumers call
- * `useBlueprintThemeTokens(mode)` and apply its tokens with `data-bp-color-scheme` on their existing roots.
+ * `useBlueprintThemeTokens(mode)` and apply its tokens on their existing mode boundaries.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
@@ -53,9 +53,7 @@ export function ThemeProvider({
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         return {
-            // Non-color themes must not opt portals out of inherited class-based dark defaults.
-            mode:
-                validTheme != null && hasThemeColorOverrides(validTheme) ? (isDarkMode ? "dark" : "light") : undefined,
+            mode: isDarkMode ? "dark" : "light",
             theme: validTheme,
         };
     }, [theme, themesByVersion, isDarkMode]);

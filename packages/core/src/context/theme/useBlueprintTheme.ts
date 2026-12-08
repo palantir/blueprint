@@ -13,7 +13,7 @@ import { BlueprintThemeContext, type BlueprintThemeTokens } from "./themeContext
 export function useBlueprintThemeTokens(mode?: ThemeMode): BlueprintThemeTokens | undefined {
     const { mode: providerMode, theme } = useContext(BlueprintThemeContext);
     return useMemo(
-        () => (theme === undefined ? undefined : customThemeToBlueprintTokens(theme, mode ?? providerMode ?? "light")),
+        () => (theme === undefined ? undefined : customThemeToBlueprintTokens(theme, mode ?? providerMode)),
         [mode, providerMode, theme],
     );
 }
