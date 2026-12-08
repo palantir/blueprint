@@ -221,7 +221,7 @@
 
     &:disabled,
     &.#{$ns}-disabled {
-      background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 40%, transparent);
+      background-color: var(--bp-intent-warning-disabled);
 
       .#{$ns}-dark &,
       [data-bp-color-scheme="dark"] & {
