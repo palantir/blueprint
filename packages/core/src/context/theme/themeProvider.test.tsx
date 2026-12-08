@@ -140,6 +140,34 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
+    it("selects light and dark overrides for nested sections from one provider", () => {
+        const theme: ThemeAPI = {
+            colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
+            version: 1,
+        };
+        function Section({ mode, children }: React.PropsWithChildren<{ mode: "light" | "dark" }>) {
+            const tokens = useBlueprintThemeTokens(mode);
+            return (
+                <div data-bp-color-scheme={mode} style={tokens}>
+                    {children}
+                </div>
+            );
+        }
+        const { container } = render(
+            <ThemeProvider isDarkMode={true} theme={theme}>
+                <Section mode="dark">
+                    <Section mode="light">
+                        <Section mode="dark">Nested dark</Section>
+                    </Section>
+                </Section>
+            </ThemeProvider>,
+        );
+        const sections = container.querySelectorAll<HTMLElement>("[data-bp-color-scheme]");
+        expect(
+            Array.from(sections, section => section.style.getPropertyValue("--bp-typography-color-primary-rest")),
+        ).toEqual(["navy", "blue", "navy"]);
+    });
+
     it("exposes v1 tokens without adding a DOM wrapper or inspecting future versions", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },

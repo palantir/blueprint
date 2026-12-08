@@ -82,34 +82,43 @@ export const DarkLightDarkNesting: Story = {
         const theme = makeTheme(args);
         return (
             <ThemeProvider isDarkMode={true} theme={theme}>
-                <DarkOuterSection theme={theme} />
+                <DarkOuterSection />
             </ThemeProvider>
         );
     },
 };
 
-function DarkOuterSection({ theme }: { theme: ThemeAPI }) {
-    const tokens = useBlueprintThemeTokens();
+function DarkOuterSection() {
+    const tokens = useBlueprintThemeTokens("dark");
     return (
-        <div className={`${Classes.THEME_ROOT} ${Classes.DARK}`} style={{ ...tokens, ...panelStyle, width: 400 }}>
+        <div
+            className={Classes.THEME_ROOT}
+            data-bp-color-scheme="dark"
+            style={{ ...tokens, ...panelStyle, width: 400 }}
+        >
             <strong>Outer dark container</strong>
             <ColorSample label="Outer dark" />
-            <ThemeProvider isDarkMode={false} theme={theme}>
-                <LightSection />
-            </ThemeProvider>
+            <LightSection />
         </div>
     );
 }
 
 function LightSection() {
-    const tokens = useBlueprintThemeTokens();
+    const tokens = useBlueprintThemeTokens("light");
     return (
-        <div className={Classes.THEME_ROOT} style={{ ...tokens, ...nestedLightStyle }}>
+        <div className={Classes.THEME_ROOT} data-bp-color-scheme="light" style={{ ...tokens, ...nestedLightStyle }}>
             <strong>Nested light section</strong>
             <ColorSample label="Light" />
-            <div className={Classes.DARK} style={nestedDarkStyle}>
-                <ColorSample label="Dark inside light" />
-            </div>
+            <DarkInnerSection />
+        </div>
+    );
+}
+
+function DarkInnerSection() {
+    const tokens = useBlueprintThemeTokens("dark");
+    return (
+        <div className={Classes.THEME_ROOT} data-bp-color-scheme="dark" style={{ ...tokens, ...nestedDarkStyle }}>
+            <ColorSample label="Dark inside light" />
         </div>
     );
 }
