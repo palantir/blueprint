@@ -118,8 +118,7 @@ mode changes.
 
 The hook returns Theme API overrides, not a complete set of Blueprint defaults. A light section under a dark
 ancestor can still inherit dark surface tokens, and ancestor `Classes.DARK` selectors may still style its descendants.
-Portals use the provider's default mode; a portal opened from a nested section needs its own mode-appropriate token
-style when its mode differs from that default.
+Portals use the provider's default mode; this hook does not propagate a nested section's mode to its portal root.
 
 Use `themesByVersion` when the receiving Blueprint instance’s supported Theme API version is unknown, for example,
 when a host forwards theme overrides to an independently deployed widget. Provide the available representations
