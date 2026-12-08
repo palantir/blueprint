@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import { isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
 import { BlueprintThemeContext, type BlueprintThemeContextValue } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
@@ -33,9 +33,8 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
 /**
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
- * Supplies converted Blueprint tokens without adding a DOM element. Consumers apply the tokens and
- * `data-bp-color-scheme` attribute to their existing roots, using `useBlueprintThemeTokens(mode)` at nested
- * mode boundaries.
+ * Validates the theme without adding a DOM element or applying CSS tokens. Consumers call
+ * `useBlueprintThemeTokens(mode)` and apply its tokens with `data-bp-color-scheme` on their existing roots.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
@@ -56,10 +55,6 @@ export function ThemeProvider({
         return {
             mode: isDarkMode ? "dark" : "light",
             theme: validTheme,
-            tokens:
-                validTheme == null
-                    ? undefined
-                    : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
         };
     }, [theme, themesByVersion, isDarkMode]);
 

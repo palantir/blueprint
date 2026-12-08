@@ -11,11 +11,10 @@ import { BlueprintThemeContext, type BlueprintThemeTokens } from "./themeContext
 
 /** Returns overrides for the requested mode, or the provider's mode when omitted. */
 export function useBlueprintThemeTokens(mode?: ThemeMode): BlueprintThemeTokens | undefined {
-    const { mode: providerMode, theme, tokens } = useContext(BlueprintThemeContext);
+    const { mode: providerMode, theme } = useContext(BlueprintThemeContext);
     return useMemo(
-        () =>
-            mode === undefined || mode === providerMode ? tokens : theme && customThemeToBlueprintTokens(theme, mode),
-        [mode, providerMode, theme, tokens],
+        () => (theme === undefined ? undefined : customThemeToBlueprintTokens(theme, mode ?? providerMode ?? "light")),
+        [mode, providerMode, theme],
     );
 }
 

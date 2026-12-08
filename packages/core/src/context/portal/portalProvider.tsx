@@ -16,7 +16,7 @@
 
 import { createContext, useContext, useMemo } from "react";
 
-import { BlueprintThemeContext, type BlueprintThemeTokens } from "../theme/themeContext";
+import { BlueprintThemeContext } from "../theme/themeContext";
 
 export interface PortalContextOptions {
     /** Additional CSS classes to add to all `Portal` elements in this React context. */
@@ -26,7 +26,6 @@ export interface PortalContextOptions {
 }
 
 interface PortalContextValue extends PortalContextOptions {
-    portalTheme?: BlueprintThemeTokens;
     portalThemeMode?: "dark" | "light";
 }
 
@@ -46,15 +45,14 @@ export const PortalProvider = ({
     portalClassName,
     portalContainer,
 }: React.PropsWithChildren<PortalContextOptions>) => {
-    const { mode: portalThemeMode, tokens: portalTheme } = useContext(BlueprintThemeContext);
+    const { mode: portalThemeMode } = useContext(BlueprintThemeContext);
     const contextOptions = useMemo<PortalContextValue>(
         () => ({
             portalClassName,
             portalContainer,
-            portalTheme,
             portalThemeMode,
         }),
-        [portalClassName, portalContainer, portalTheme, portalThemeMode],
+        [portalClassName, portalContainer, portalThemeMode],
     );
     return <PortalContext.Provider value={contextOptions}>{children}</PortalContext.Provider>;
 };

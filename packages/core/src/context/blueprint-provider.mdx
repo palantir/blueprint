@@ -48,10 +48,11 @@ Use `theme` when authoring overrides against the `ThemeAPI` type exported by you
 accepted fields and its required literal `version` value. The schema version changes
 only for breaking Theme API changes, independently of the Blueprint package version.
 
-`BlueprintProvider` supplies these tokens to portals automatically and does not add a DOM element around ordinary
-children. Apply `useBlueprintThemeTokens(mode)` and `Classes.THEME_ROOT` to your existing content root. Set
-`data-bp-color-scheme` to the same `light` or `dark` mode on that root. The provider's `isDarkMode` supplies the
-default mode when the hook is called without an argument and selects the mode for portals.
+`ThemeProvider` stores the validated theme without creating CSS tokens. `BlueprintProvider` supplies tokens to portals
+when they render and does not add a DOM element around ordinary children. Apply `useBlueprintThemeTokens(mode)` and
+`Classes.THEME_ROOT` to your existing content root, and set `data-bp-color-scheme` to the same `light` or `dark` mode
+on that root. The provider's `isDarkMode` supplies the default mode when the hook is called without an argument and
+selects the mode for portals.
 At each nested mode boundary, call the hook with that section's mode and apply its tokens and attribute together.
 The styles require Blueprint's token-based component styles.
 
