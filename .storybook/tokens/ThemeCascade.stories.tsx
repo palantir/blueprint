@@ -18,28 +18,18 @@ const panelStyle: React.CSSProperties = {
     flexDirection: "column",
     gap: 12,
     padding: 16,
-    width: 280,
+    width: 320,
 };
-const sampleStyle: React.CSSProperties = {
+const contentStyle: React.CSSProperties = {
     backgroundColor: "var(--bp-surface-background-color-default-rest)",
     border: "1px solid var(--bp-surface-border-color-default)",
+    display: "flex",
+    flexDirection: "column",
+    gap: 12,
     padding: 12,
 };
 const intentColorStyle: React.CSSProperties = { color: "var(--bp-intent-primary-rest)", display: "block" };
 const textColorStyle: React.CSSProperties = { color: "var(--bp-typography-color-primary-rest)", display: "block" };
-const nestedLightStyle: React.CSSProperties = {
-    ...sampleStyle,
-    backgroundColor: "var(--bp-palette-white)",
-    color: "var(--bp-palette-dark-gray-1)",
-    colorScheme: "light",
-    display: "flex",
-    flexDirection: "column",
-    gap: 12,
-};
-const nestedDarkStyle: React.CSSProperties = {
-    ...sampleStyle,
-    color: "var(--bp-palette-light-gray-5)",
-};
 
 function makeTheme({ darkColor, lightColor }: ThemeCascadeArgs): ThemeAPI {
     return {
@@ -57,71 +47,43 @@ const meta = {
     title: "Theming/Theme cascade",
     args: { darkColor: "#ff9f43", lightColor: "#d036a3" },
     argTypes: { darkColor: { control: "color" }, lightColor: { control: "color" } },
-    render: args => {
-        const theme = makeTheme(args);
-        return (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
-                <ThemeProvider theme={theme}>
-                    <ThemeScenario isDarkMode={false} />
-                </ThemeProvider>
-                <ThemeProvider isDarkMode={true} theme={theme}>
-                    <ThemeScenario isDarkMode={true} />
-                </ThemeProvider>
-            </div>
-        );
-    },
 } satisfies Meta<ThemeCascadeArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const NestedDarkRoot: Story = {};
-
-export const DarkLightDarkNesting: Story = {
-    render: args => {
-        const theme = makeTheme(args);
-        return (
-            <ThemeProvider isDarkMode={true} theme={theme}>
-                <DarkOuterSection />
-            </ThemeProvider>
-        );
-    },
+export const DarkModule: Story = {
+    render: args => (
+        <ThemeProvider isDarkMode={true} theme={makeTheme(args)}>
+            <ModuleContent isDarkMode={true} />
+        </ThemeProvider>
+    ),
 };
 
-function DarkOuterSection() {
-    const tokens = useBlueprintThemeTokens();
-    return (
-        <div className={`${Classes.THEME_ROOT} ${Classes.DARK}`} style={{ ...tokens, ...panelStyle, width: 400 }}>
-            <strong>Outer dark container</strong>
-            <ColorSample label="Outer dark" />
-            <LightSection />
-        </div>
-    );
-}
+export const DarkSectionInsideLightModule: Story = {
+    render: args => (
+        <ThemeProvider isDarkMode={false} theme={makeTheme(args)}>
+            <ModuleContent isDarkMode={false} />
+        </ThemeProvider>
+    ),
+};
 
-function LightSection() {
-    return (
-        <div className={Classes.THEME_ROOT} style={nestedLightStyle}>
-            <strong>Nested light section</strong>
-            <ColorSample label="Light" />
-            <div className={Classes.DARK} style={nestedDarkStyle}>
-                <ColorSample label="Dark inside light" />
-            </div>
-        </div>
-    );
-}
-
-function ThemeScenario({ isDarkMode }: { isDarkMode: boolean }) {
+function ModuleContent({ isDarkMode }: { isDarkMode: boolean }) {
     const tokens = useBlueprintThemeTokens();
     return (
         <div
-            className={isDarkMode ? Classes.THEME_ROOT + " " + Classes.DARK : Classes.THEME_ROOT}
+            className={Classes.THEME_ROOT}
             style={{ ...tokens, ...panelStyle, colorScheme: isDarkMode ? "dark" : "light" }}
         >
-            <strong>{isDarkMode ? "Dark provider" : "Light provider"}</strong>
-            <ColorSample label="Provider root" />
-            <div className={Classes.DARK} style={sampleStyle}>
-                <ColorSample label="Nested Classes.DARK" />
+            <strong>{isDarkMode ? "Dark module" : "Light module"}</strong>
+            <ColorSample label="Outer module theme style" />
+            <div className={isDarkMode ? Classes.DARK : undefined} style={contentStyle}>
+                <ColorSample label="Module content" />
+                {!isDarkMode && (
+                    <div className={Classes.DARK} style={contentStyle}>
+                        <ColorSample label="Dark section" />
+                    </div>
+                )}
             </div>
         </div>
     );
