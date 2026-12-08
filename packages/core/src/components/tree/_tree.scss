@@ -26,9 +26,9 @@ $tree-intent-icon-colors: (
   #{$icon-classes} {
     color: var(--bp-typography-color-muted);
 
-    @each $intent in map.keys($pt-intent-colors) {
+    @each $intent, $color in $tree-intent-icon-colors {
       &.#{$ns}-intent-#{$intent} {
-        color: var(--bp-intent-#{$intent}-rest);
+        color: $color;
       }
     }
   }
@@ -177,24 +177,6 @@ $tree-intent-icon-colors: (
   .#{$ns}-tree-node-content {
     &:hover {
       background-color: color-mix(in srgb, var(--bp-palette-gray-1) 30%, transparent);
-    }
-  }
-
-  .#{$ns}-tree {
-    #{$icon-classes} {
-      @each $intent, $color in $tree-intent-icon-colors {
-        &.#{$ns}-intent-#{$intent} {
-          color: $color;
-        }
-      }
-    }
-  }
-
-  .#{$ns}-tree-node {
-    &.#{$ns}-tree-node-selected > .#{$ns}-tree-node-content {
-      #{$icon-classes} {
-        color: var(--bp-intent-primary-foreground);
-      }
     }
   }
 }
