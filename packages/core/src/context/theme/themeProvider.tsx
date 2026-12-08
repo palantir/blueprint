@@ -68,6 +68,7 @@ export function ThemeProvider({
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         const mode = isDarkMode ? "dark" : "light";
+        // Leave class-based portal color schemes in control when the theme has no color overrides.
         const hasCustomColors = validTheme != null && hasThemeColorOverrides(validTheme);
         return {
             mode: hasCustomColors ? mode : undefined,

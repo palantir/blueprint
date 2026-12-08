@@ -176,6 +176,7 @@ describe("ThemeProvider", () => {
         const input = screen.getByRole("textbox");
         const root = input.parentElement!;
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("8px");
+        expect(root.style.colorScheme).toBe("");
         expect(root).toHaveClass(Classes.THEME_ROOT);
         expect(root.style.getPropertyValue("--bp-typography-family-default")).toBe("Arial");
         expect(document.body.style.getPropertyValue("--bp-surface-border-radius")).toBe("");
@@ -243,15 +244,17 @@ describe("ThemeProvider", () => {
         },
     );
 
-    it("leaves the portal color scheme to existing dark classes without custom colors", () => {
+    it("leaves the portal color scheme to its dark class without custom colors", () => {
         render(
-            <BlueprintProvider>
+            <BlueprintProvider portalClassName={Classes.DARK}>
                 <Portal>
                     <span>Default portal</span>
                 </Portal>
             </BlueprintProvider>,
         );
-        expect(screen.getByText("Default portal").parentElement?.style.colorScheme).toBe("");
+        const root = screen.getByText("Default portal").parentElement;
+        expect(root).toHaveClass(Classes.DARK);
+        expect(root?.style.colorScheme).toBe("");
     });
 
     it("maps nested colors to tokens and updates them when the mode changes", () => {
