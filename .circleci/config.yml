@@ -306,11 +306,11 @@ workflows:
           requires: [dist]
       - deploy-npm:
           requires: [dist, lint, test-node-libs, type-check-icons, test-react-18, test-iso-react-18]
+          context: trusted-publishing-guard
           filters:
             branches:
               only:
                 - develop
-                - next
                 - /^release\/.*/
   chromatic-on-demand:
     when: << pipeline.parameters.run-chromatic >>
