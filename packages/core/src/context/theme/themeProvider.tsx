@@ -24,7 +24,7 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Selects the `dark` value of each color pair. Set the matching `data-bp-color-scheme` on your content root. */
+    /** Default mode for no-argument `useBlueprintThemeTokens()` calls and portals. */
     isDarkMode?: boolean;
 }
 
@@ -34,7 +34,8 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
  * Supplies converted Blueprint tokens without adding a DOM element. Consumers apply the tokens and
- * `data-bp-color-scheme` attribute to their existing roots.
+ * `data-bp-color-scheme` attribute to their existing roots, using `useBlueprintThemeTokens(mode)` at nested
+ * mode boundaries.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
