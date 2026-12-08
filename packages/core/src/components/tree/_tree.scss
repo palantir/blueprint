@@ -16,10 +16,10 @@ $tree-icon-spacing-compact: calc(
 ) !default;
 
 $tree-intent-icon-colors: (
-  "primary": var(--bp-palette-blue-5),
-  "success": var(--bp-palette-green-5),
-  "warning": var(--bp-palette-orange-5),
-  "danger": var(--bp-palette-red-5),
+  "primary": var(--bp-typography-color-primary-rest),
+  "success": var(--bp-typography-color-success-rest),
+  "warning": var(--bp-typography-color-warning-rest),
+  "danger": var(--bp-typography-color-danger-rest),
 ) !default;
 
 .#{$ns}-tree {
@@ -145,16 +145,16 @@ $tree-intent-icon-colors: (
 
   &,
   #{$icon-classes} {
-    color: var(--bp-palette-white);
+    color: var(--bp-intent-primary-foreground);
   }
 
   .#{$ns}-tree-node-caret {
     &::before {
-      color: color-mix(in srgb, var(--bp-palette-white) 70%, transparent);
+      color: color-mix(in srgb, var(--bp-intent-primary-foreground) 70%, transparent);
     }
 
     &:hover::before {
-      color: var(--bp-palette-white);
+      color: var(--bp-intent-primary-foreground);
     }
   }
 }
@@ -192,10 +192,8 @@ $tree-intent-icon-colors: (
 
   .#{$ns}-tree-node {
     &.#{$ns}-tree-node-selected > .#{$ns}-tree-node-content {
-      background-color: var(--bp-intent-primary-rest);
-
       #{$icon-classes} {
-        color: var(--bp-palette-white);
+        color: var(--bp-intent-primary-foreground);
       }
     }
   }
