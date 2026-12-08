@@ -82,7 +82,7 @@
 .theme-playground .playground-type-heading {
     color: var(--bp-typography-color-default-rest);
     font-size: var(--bp-typography-size-heading-medium);
-    line-height: var(--bp-surface-line-height-default);
+    line-height: var(--bp-typography-line-height-default);
 }
 
 .playground-type-lead {

@@ -107,6 +107,9 @@
         },
         "line-height": {
             "$type": "number",
+            "default": {
+                "$value": 1.28581
+            },
             "large": {
                 "$value": 1.5
             }

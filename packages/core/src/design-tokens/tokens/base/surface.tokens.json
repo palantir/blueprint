@@ -176,12 +176,6 @@
             "$value": { "value": 4, "unit": "px" },
             "$description": "Base spacing unit — components multiply this"
         },
-        "line-height": {
-            "$type": "number",
-            "default": {
-                "$value": 1.28581
-            }
-        },
         "z-index": {
             "$type": "number",
             "0": { "$value": 0 },
