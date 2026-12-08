@@ -71,7 +71,10 @@ export const DarkSectionInsideLightModule: Story = {
 function ModuleContent({ isDarkMode }: { isDarkMode: boolean }) {
     const tokens = useBlueprintThemeTokens();
     return (
-        <div className={Classes.THEME_ROOT} style={{ ...tokens, ...panelStyle }}>
+        <div
+            className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
+            style={{ ...tokens, ...panelStyle }}
+        >
             <strong>{isDarkMode ? "Dark module" : "Light module"}</strong>
             <ColorSample label="Outer module theme style" />
             <div className={isDarkMode ? Classes.DARK : undefined} style={contentStyle}>
