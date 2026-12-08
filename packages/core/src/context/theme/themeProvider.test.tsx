@@ -257,6 +257,29 @@ describe("ThemeProvider", () => {
         expect(root?.style.colorScheme).toBe("");
     });
 
+    it("uses the dark color scheme for a dark portal under a light themed root", () => {
+        vi.stubGlobal("CSS", { supports: () => true });
+        try {
+            render(
+                <BlueprintProvider
+                    isDarkMode={false}
+                    portalClassName={Classes.DARK}
+                    theme={{ colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } }, version: 1 }}
+                >
+                    <Portal>
+                        <span>Dark portal</span>
+                    </Portal>
+                </BlueprintProvider>,
+            );
+            const root = screen.getByText("Dark portal").parentElement;
+            expect(root).toHaveClass(Classes.DARK);
+            expect(root?.style.colorScheme).toBe("dark");
+            expect(root?.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("light-dark(blue, navy)");
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it("maps nested colors to tokens and updates them when the mode changes", () => {
         const themes = {
             "1": {

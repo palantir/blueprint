@@ -74,7 +74,12 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
-        portalElement.style.colorScheme = themeContext.mode ?? "";
+        portalElement.style.colorScheme =
+            themeContext.mode == null
+                ? ""
+                : portalElement.classList.contains(Classes.DARK)
+                  ? "dark"
+                  : themeContext.mode;
         const previous = Object.entries(themeContext.tokens ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
             const priority = portalElement.style.getPropertyPriority(name);
