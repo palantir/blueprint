@@ -63,7 +63,13 @@ export function Portal(
     { className, stopPropagationEvents, container, onChildrenMount, children }: PortalProps,
 ) {
     const context = useContext(PortalContext);
-    const portalTheme = useBlueprintThemeTokens(context.portalThemeMode);
+    const portalThemeMode =
+        context.portalThemeMode === undefined
+            ? undefined
+            : hasDarkClass(className) || hasDarkClass(context.portalClassName)
+              ? "dark"
+              : context.portalThemeMode;
+    const portalTheme = useBlueprintThemeTokens(portalThemeMode);
 
     const portalContainer =
         container ?? context.portalContainer ?? (typeof document !== "undefined" ? document.body : undefined);
@@ -74,10 +80,10 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
-        if (context.portalThemeMode === undefined) {
+        if (portalThemeMode === undefined) {
             portalElement.removeAttribute("data-bp-color-scheme");
         } else {
-            portalElement.setAttribute("data-bp-color-scheme", context.portalThemeMode);
+            portalElement.setAttribute("data-bp-color-scheme", portalThemeMode);
         }
         const previous = Object.entries(portalTheme ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
@@ -94,7 +100,7 @@ export function Portal(
                 }
             });
         };
-    }, [portalTheme, context.portalThemeMode, portalElement]);
+    }, [portalTheme, portalThemeMode, portalElement]);
 
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");
@@ -153,6 +159,10 @@ export function Portal(
     } else {
         return createPortal(children, portalElement);
     }
+}
+
+function hasDarkClass(className: string | undefined): boolean {
+    return className?.split(/\s+/).includes(Classes.DARK) ?? false;
 }
 
 Portal.displayName = `${DISPLAYNAME_PREFIX}.Portal`;

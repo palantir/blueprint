@@ -17,6 +17,8 @@ import { formatHex, formatHex8, oklch, parse } from "culori";
 import StyleDictionary from "style-dictionary";
 import type { Config, TransformedToken } from "style-dictionary/types";
 
+import { DARK_TOKEN_SELECTOR } from "./darkTokenSelector";
+
 // -- Types --------------------------------------------------------------------
 
 /**
@@ -166,8 +168,7 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
         ],
-        // Class-only consumers still need dark defaults until they opt into attribute-based token theming.
-        selector: '[data-bp-color-scheme="dark"],\n.bp6-dark:not([data-bp-color-scheme], [data-bp-color-scheme] *)',
+        selector: DARK_TOKEN_SELECTOR,
         destination: "tokens-dark.css",
     },
 ];

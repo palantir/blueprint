@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import { hasThemeColorOverrides, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
 import { BlueprintThemeContext, type BlueprintThemeContextValue } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
@@ -24,7 +24,7 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Default mode for no-argument `useBlueprintThemeTokens()` calls and portals. */
+    /** Default mode for no-argument `useBlueprintThemeTokens()` calls and portals with color overrides. */
     isDarkMode?: boolean;
 }
 
@@ -53,7 +53,9 @@ export function ThemeProvider({
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         return {
-            mode: isDarkMode ? "dark" : "light",
+            // Non-color themes must not opt portals out of inherited class-based dark defaults.
+            mode:
+                validTheme != null && hasThemeColorOverrides(validTheme) ? (isDarkMode ? "dark" : "light") : undefined,
             theme: validTheme,
         };
     }, [theme, themesByVersion, isDarkMode]);
