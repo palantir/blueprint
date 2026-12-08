@@ -166,7 +166,8 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
         ],
-        selector: '[data-bp-color-scheme="dark"]',
+        // Class-only consumers still need dark defaults until they opt into attribute-based token theming.
+        selector: '[data-bp-color-scheme="dark"],\n.bp6-dark:not([data-bp-color-scheme], [data-bp-color-scheme] *)',
         destination: "tokens-dark.css",
     },
 ];

@@ -52,13 +52,13 @@ only for breaking Theme API changes, independently of the Blueprint package vers
 when they render and does not add a DOM element around ordinary children. Apply `useBlueprintThemeTokens(mode)` and
 `Classes.THEME_ROOT` to your existing content root, and set `data-bp-color-scheme` to the same `light` or `dark` mode
 on that root. The provider's `isDarkMode` supplies the default mode when the hook is called without an argument and
-selects the mode for portals.
-At each nested mode boundary, call the hook with that section's mode and apply its tokens and attribute together.
-The styles require Blueprint's token-based component styles.
+selects the mode for portals. At each nested mode boundary, call the hook with that section's mode and apply its
+tokens and attribute together. The styles require Blueprint's token-based component styles.
 
-The generated dark tokens are selected by `data-bp-color-scheme="dark"`. `Classes.DARK` still sets the browser's
-dark color scheme and component-specific styles, but by itself no longer selects Blueprint's default dark tokens.
-An outer `Classes.DARK` may still apply class-based dark styles inside a nested light section.
+Within an attribute-themed root, generated dark tokens are selected by `data-bp-color-scheme="dark"`, not by
+`Classes.DARK`. Outside such a root, `Classes.DARK` still selects Blueprint's default dark tokens for existing
+class-only consumers. Keep the class where its browser color scheme and component-specific dark styles are needed;
+an outer `Classes.DARK` may still apply class-based dark styles inside a nested light section.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
@@ -112,6 +112,11 @@ function ThemedSection({ mode, children }: React.PropsWithChildren<{ mode: "ligh
     </ThemedSection>
 </BlueprintProvider>;
 ```
+
+You can instead nest `ThemeProvider`s when each section needs a different theme or provider mode. Each section still
+calls `useBlueprintThemeTokens()` and applies the returned tokens and matching attribute to its own element; a nested
+provider alone does not change CSS inherited from an ancestor. The single-provider example avoids repeating the theme
+object when only the mode changes.
 
 The hook returns Theme API overrides, not a complete set of Blueprint defaults. A light section under a dark
 ancestor can still inherit dark surface tokens, and portals outside a nested section still use the provider's
