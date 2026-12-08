@@ -55,7 +55,7 @@ type Story = StoryObj<typeof meta>;
 export const DarkModule: Story = {
     render: args => (
         <ThemeProvider isDarkMode={true} theme={makeTheme(args)}>
-            <ModuleRoot label="Dark module">
+            <ModuleRoot isDarkMode={true} label="Dark module">
                 <DarkBoundary label="Module content" />
             </ModuleRoot>
         </ThemeProvider>
@@ -80,10 +80,21 @@ export const DarkSectionInsideLightModule: Story = {
     },
 };
 
-function ModuleRoot({ label, children }: { label: string; children: React.ReactNode }) {
+function ModuleRoot({
+    label,
+    isDarkMode = false,
+    children,
+}: {
+    label: string;
+    isDarkMode?: boolean;
+    children: React.ReactNode;
+}) {
     const tokens = useBlueprintThemeTokens();
     return (
-        <div className={Classes.THEME_ROOT} style={{ ...tokens, ...panelStyle }}>
+        <div
+            className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
+            style={{ ...tokens, ...panelStyle }}
+        >
             <strong>{label}</strong>
             <ColorSample label="Outer module theme style" />
             {children}
