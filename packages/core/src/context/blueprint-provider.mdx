@@ -55,6 +55,12 @@ children. Apply `useBlueprintThemeTokens()` and `Classes.THEME_ROOT` to your exi
 Keep `Classes.DARK` where Blueprint's existing dark component styles are needed. The styles require Blueprint's
 token-based component styles.
 
+For nested light and dark sections, apply the theme tokens once at the outer root and set CSS `color-scheme` at each
+section boundary. In browsers with `light-dark()` support, Theme API colors then switch without reapplying the tokens.
+This does not reset other dark tokens or class-gated styles inherited from an outer `Classes.DARK`; the **Dark light
+dark nesting** Storybook story uses explicit light surface colors to isolate the Theme API color cascade. In older
+browsers, the provider's `isDarkMode` value remains the fallback throughout the subtree.
+
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
 Portal roots apply this class automatically, so dialog content resolves the same scoped font override.

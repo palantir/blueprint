@@ -82,29 +82,26 @@ export const DarkLightDarkNesting: Story = {
         const theme = makeTheme(args);
         return (
             <ThemeProvider isDarkMode={true} theme={theme}>
-                <DarkOuterSection theme={theme} />
+                <DarkOuterSection />
             </ThemeProvider>
         );
     },
 };
 
-function DarkOuterSection({ theme }: { theme: ThemeAPI }) {
+function DarkOuterSection() {
     const tokens = useBlueprintThemeTokens();
     return (
         <div className={`${Classes.THEME_ROOT} ${Classes.DARK}`} style={{ ...tokens, ...panelStyle, width: 400 }}>
             <strong>Outer dark container</strong>
             <ColorSample label="Outer dark" />
-            <ThemeProvider isDarkMode={false} theme={theme}>
-                <LightSection />
-            </ThemeProvider>
+            <LightSection />
         </div>
     );
 }
 
 function LightSection() {
-    const tokens = useBlueprintThemeTokens();
     return (
-        <div className={Classes.THEME_ROOT} style={{ ...tokens, ...nestedLightStyle }}>
+        <div className={Classes.THEME_ROOT} style={nestedLightStyle}>
             <strong>Nested light section</strong>
             <ColorSample label="Light" />
             <div className={Classes.DARK} style={nestedDarkStyle}>
