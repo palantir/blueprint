@@ -291,6 +291,11 @@
                 "active": { "$value": "{intent.danger.active}" },
                 "disabled": { "$value": "{intent.danger.disabled}" }
             }
+        },
+        "panel-background-color": {
+            "$type": "color",
+            "$description": "Background for panel surfaces such as Popover and DatePicker",
+            "$value": "{palette.white}"
         }
     }
 }

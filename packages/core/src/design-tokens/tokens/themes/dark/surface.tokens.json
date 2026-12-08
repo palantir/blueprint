@@ -206,6 +206,10 @@
                     }
                 }
             }
+        },
+        "panel-background-color": {
+            "$type": "color",
+            "$value": "{palette.dark-gray.3}"
         }
     }
 }
