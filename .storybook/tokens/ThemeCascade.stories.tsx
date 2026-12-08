@@ -55,33 +55,47 @@ type Story = StoryObj<typeof meta>;
 export const DarkModule: Story = {
     render: args => (
         <ThemeProvider isDarkMode={true} theme={makeTheme(args)}>
-            <ModuleContent isDarkMode={true} />
+            <ModuleRoot label="Dark module">
+                <DarkBoundary label="Module content" />
+            </ModuleRoot>
         </ThemeProvider>
     ),
 };
 
 export const DarkSectionInsideLightModule: Story = {
-    render: args => (
-        <ThemeProvider isDarkMode={false} theme={makeTheme(args)}>
-            <ModuleContent isDarkMode={false} />
-        </ThemeProvider>
-    ),
+    render: args => {
+        const theme = makeTheme(args);
+        return (
+            <ThemeProvider isDarkMode={false} theme={theme}>
+                <ModuleRoot label="Light module">
+                    <div style={contentStyle}>
+                        <ColorSample label="Module content" />
+                        <ThemeProvider isDarkMode={true} theme={theme}>
+                            <DarkBoundary label="Dark section" />
+                        </ThemeProvider>
+                    </div>
+                </ModuleRoot>
+            </ThemeProvider>
+        );
+    },
 };
 
-function ModuleContent({ isDarkMode }: { isDarkMode: boolean }) {
+function ModuleRoot({ label, children }: { label: string; children: React.ReactNode }) {
     const tokens = useBlueprintThemeTokens();
     return (
         <div className={Classes.THEME_ROOT} style={{ ...tokens, ...panelStyle }}>
-            <strong>{isDarkMode ? "Dark module" : "Light module"}</strong>
+            <strong>{label}</strong>
             <ColorSample label="Outer module theme style" />
-            <div className={isDarkMode ? Classes.DARK : undefined} style={contentStyle}>
-                <ColorSample label="Module content" />
-                {!isDarkMode && (
-                    <div className={Classes.DARK} style={contentStyle}>
-                        <ColorSample label="Dark section" />
-                    </div>
-                )}
-            </div>
+            {children}
+        </div>
+    );
+}
+
+function DarkBoundary({ label }: { label: string }) {
+    const tokens = useBlueprintThemeTokens();
+    return (
+        <div className={Classes.DARK} style={{ ...tokens, ...contentStyle }}>
+            <ColorSample label={label} />
         </div>
     );
 }
