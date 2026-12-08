@@ -73,6 +73,7 @@ function ModuleContent({ isDarkMode }: { isDarkMode: boolean }) {
     return (
         <div
             className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
+            data-bp-color-scheme={isDarkMode ? "dark" : "light"}
             style={{ ...tokens, ...panelStyle }}
         >
             <strong>{isDarkMode ? "Dark module" : "Light module"}</strong>
@@ -80,7 +81,7 @@ function ModuleContent({ isDarkMode }: { isDarkMode: boolean }) {
             <div className={isDarkMode ? Classes.DARK : undefined} style={contentStyle}>
                 <ColorSample label="Module content" />
                 {!isDarkMode && (
-                    <div className={Classes.DARK} style={contentStyle}>
+                    <div className={Classes.DARK} data-bp-color-scheme="dark" style={contentStyle}>
                         <ColorSample label="Dark section" />
                     </div>
                 )}
