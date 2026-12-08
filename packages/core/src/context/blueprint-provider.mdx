@@ -54,6 +54,9 @@ style ordinary children; use `useBlueprintThemeTokens()` once on your existing c
 The class and attribute together opt that boundary into the paired color overrides. Inside a themed root, an
 attribute or `Classes.DARK` alone does not switch the inherited custom colors. Outside themed roots, existing
 class-only and attribute-only dark scopes continue to receive Blueprint's default dark tokens.
+When migrating a nested dark scope into a themed root, add `Classes.THEME_ROOT` and `data-bp-color-scheme="dark"`
+to that scope whether it previously used only `Classes.DARK` or only the data attribute; otherwise it keeps the
+parent's custom color mode.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
