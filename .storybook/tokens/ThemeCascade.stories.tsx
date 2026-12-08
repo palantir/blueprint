@@ -27,21 +27,38 @@ const sampleStyle: React.CSSProperties = {
 };
 const intentColorStyle: React.CSSProperties = { color: "var(--bp-intent-primary-rest)", display: "block" };
 const textColorStyle: React.CSSProperties = { color: "var(--bp-typography-color-primary-rest)", display: "block" };
+const nestedLightStyle: React.CSSProperties = {
+    ...sampleStyle,
+    backgroundColor: "var(--bp-palette-white)",
+    color: "var(--bp-palette-dark-gray-1)",
+    colorScheme: "light",
+    display: "flex",
+    flexDirection: "column",
+    gap: 12,
+};
+const nestedDarkStyle: React.CSSProperties = {
+    ...sampleStyle,
+    color: "var(--bp-palette-light-gray-5)",
+};
+
+function makeTheme({ darkColor, lightColor }: ThemeCascadeArgs): ThemeAPI {
+    return {
+        version: 1,
+        colors: {
+            primary: {
+                background: { rest: { dark: darkColor, light: lightColor } },
+                text: { rest: { dark: darkColor, light: lightColor } },
+            },
+        },
+    };
+}
 
 const meta = {
     title: "Theming/Theme cascade",
     args: { darkColor: "#ff9f43", lightColor: "#d036a3" },
     argTypes: { darkColor: { control: "color" }, lightColor: { control: "color" } },
-    render: ({ darkColor, lightColor }) => {
-        const theme: ThemeAPI = {
-            version: 1,
-            colors: {
-                primary: {
-                    background: { rest: { dark: darkColor, light: lightColor } },
-                    text: { rest: { dark: darkColor, light: lightColor } },
-                },
-            },
-        };
+    render: args => {
+        const theme = makeTheme(args);
         return (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
                 <ThemeProvider theme={theme}>
@@ -59,6 +76,43 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const NestedDarkRoot: Story = {};
+
+export const DarkLightDarkNesting: Story = {
+    render: args => {
+        const theme = makeTheme(args);
+        return (
+            <ThemeProvider isDarkMode={true} theme={theme}>
+                <DarkOuterSection theme={theme} />
+            </ThemeProvider>
+        );
+    },
+};
+
+function DarkOuterSection({ theme }: { theme: ThemeAPI }) {
+    const tokens = useBlueprintThemeTokens();
+    return (
+        <div className={`${Classes.THEME_ROOT} ${Classes.DARK}`} style={{ ...tokens, ...panelStyle, width: 400 }}>
+            <strong>Outer dark container</strong>
+            <ColorSample label="Outer dark" />
+            <ThemeProvider isDarkMode={false} theme={theme}>
+                <LightSection />
+            </ThemeProvider>
+        </div>
+    );
+}
+
+function LightSection() {
+    const tokens = useBlueprintThemeTokens();
+    return (
+        <div className={Classes.THEME_ROOT} style={{ ...tokens, ...nestedLightStyle }}>
+            <strong>Nested light section</strong>
+            <ColorSample label="Light" />
+            <div className={Classes.DARK} style={nestedDarkStyle}>
+                <ColorSample label="Dark inside light" />
+            </div>
+        </div>
+    );
+}
 
 function ThemeScenario({ isDarkMode }: { isDarkMode: boolean }) {
     const tokens = useBlueprintThemeTokens();
