@@ -61,7 +61,8 @@ component styles.
 attribute alone does not replace inherited overrides. Outside token-theme roots, existing `Classes.DARK` and
 attribute-only dark scopes still select default dark tokens. Keep the class where its browser color scheme and
 component-specific dark styles are needed; an outer `Classes.DARK` may still apply class-based dark styles inside a
-nested light section.
+nested light section. Widgets with their own dark mode inside an opted-in light root must also use `Classes.THEME_ROOT`
+and apply matching dark hook tokens alongside their attribute.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
