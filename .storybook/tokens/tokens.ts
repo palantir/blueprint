@@ -42,6 +42,12 @@ export const TOKEN_CONFIG = {
         toCssValue: value => `${value}px`,
         type: "range",
     }),
+    "--bp-surface-line-height-default": rangeTokenEditor({
+        control: { max: 2, min: 1, step: 0.05 },
+        toControlValue: value => Number.parseFloat(value),
+        toCssValue: value => `${value}`,
+        type: "range",
+    }),
     "--bp-surface-spacing": rangeTokenEditor({
         control: { max: 12, min: 0, step: 1 },
         toControlValue: value => Number.parseFloat(value),
