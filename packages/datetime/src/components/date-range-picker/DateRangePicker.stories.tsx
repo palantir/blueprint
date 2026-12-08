@@ -36,18 +36,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A selected range: the start and end days use the solid primary fill, and the days between use the primary tint.
- * Hover a day outside the range to see the hover tint and text color.
+ * A basic date range picker with a preselected range.
  */
 export const Default: Story = {};
-
-/**
- * Outlines today's date with the divider color.
- */
-export const HighlightCurrentDay: Story = {
-    args: {
-        defaultValue: undefined,
-        highlightCurrentDay: true,
-        initialMonth: undefined,
-    },
-};

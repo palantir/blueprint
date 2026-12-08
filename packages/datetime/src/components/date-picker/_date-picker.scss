@@ -79,7 +79,7 @@
       &:hover,
       &:focus {
         background: $datepicker-day-background-color-hover;
-        color: var(--bp-typography-color-default-rest, #{$pt-text-color});
+        color: var(--bp-typography-color-default-hover, #{$black});
       }
 
       &:active {
@@ -153,54 +153,6 @@
 
 .#{$ns}-dark .#{$ns}-datepicker {
   background: $dark-datepicker-background-color;
-
-  .rdp-week-number {
-    color: var(--bp-typography-color-muted, #{$pt-dark-text-color-muted});
-  }
-
-  .rdp-day {
-    &.rdp-day_outside {
-      color: var(--bp-typography-color-default-disabled, #{$pt-dark-text-color-disabled});
-    }
-
-    // need some extra specificity here to override rdp default styles
-    &:not([disabled], .rdp-day_selected) {
-      &:hover,
-      &:focus {
-        background: $dark-datepicker-day-background-color-hover;
-        color: var(--bp-typography-color-default-hover, #{$white});
-      }
-
-      &:active {
-        background: $dark-datepicker-day-background-color-active;
-      }
-    }
-
-    &.rdp-day_selected {
-      background-color: var(--bp-intent-primary-rest, #{$blue3});
-
-      &:hover {
-        background-color: var(--bp-intent-primary-hover, #{$blue2});
-      }
-
-      &:active {
-        background-color: var(--bp-intent-primary-active, #{$blue1});
-      }
-    }
-
-    &.rdp-day_disabled {
-      background: none;
-      color: var(--bp-typography-color-default-disabled, #{$pt-dark-text-color-disabled});
-    }
-  }
-
-  &.#{$ns}-datepicker-highlight-current-day .rdp-day.rdp-day_today {
-    border: 1px solid var(--bp-surface-divider-color, #{$pt-dark-divider-white});
-  }
-
-  .#{$ns}-datepicker-footer {
-    border-top-color: $pt-dark-divider-black;
-  }
 }
 
 .#{$ns}-datepicker-timepicker-wrapper {
