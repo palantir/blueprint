@@ -14,9 +14,10 @@
  * limitations under the License.
  */
 
-import { createContext, useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 
-import type { BlueprintThemeTokens } from "../theme/themeContext";
+import type { ThemeMode } from "../../theme/themeApi";
+import { BlueprintThemeContext, type BlueprintThemeTokens } from "../theme/themeContext";
 import { useBlueprintThemeTokens } from "../theme/useBlueprintTheme";
 
 export interface PortalContextOptions {
@@ -28,6 +29,7 @@ export interface PortalContextOptions {
 
 interface PortalContextValue extends PortalContextOptions {
     portalTheme?: BlueprintThemeTokens;
+    portalThemeMode?: ThemeMode;
 }
 
 /**
@@ -47,13 +49,15 @@ export const PortalProvider = ({
     portalContainer,
 }: React.PropsWithChildren<PortalContextOptions>) => {
     const portalTheme = useBlueprintThemeTokens();
+    const portalThemeMode = useContext(BlueprintThemeContext).mode;
     const contextOptions = useMemo<PortalContextValue>(
         () => ({
             portalClassName,
             portalContainer,
             portalTheme,
+            portalThemeMode,
         }),
-        [portalClassName, portalContainer, portalTheme],
+        [portalClassName, portalContainer, portalTheme, portalThemeMode],
     );
     return <PortalContext.Provider value={contextOptions}>{children}</PortalContext.Provider>;
 };

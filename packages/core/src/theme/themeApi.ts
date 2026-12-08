@@ -42,8 +42,8 @@ export type ThemeColors = Partial<Record<ThemeIntent, ThemeIntentColors>> & {
 /**
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
- * A versioned theme covering both color modes. The provider's `isDarkMode` selects each color's `light` or `dark`
- * value.
+ * A versioned theme covering both color modes. Consumers set `Classes.THEME_ROOT` and `data-bp-color-scheme` on each content root
+ * to select a color; `isDarkMode` selects the mode for portals created by the provider.
  */
 export interface ThemeAPI {
     version: 1;

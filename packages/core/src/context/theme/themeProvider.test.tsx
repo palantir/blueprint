@@ -214,7 +214,7 @@ describe("ThemeProvider", () => {
         expect(root.style.getPropertyValue("--bp-surface-border-radius")).toBe("");
     });
 
-    it("maps nested colors to tokens and updates them when the mode changes", () => {
+    it("keeps both nested color values available when the mode changes", () => {
         const themes = {
             "1": {
                 colors: {
@@ -235,11 +235,14 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         const root = screen.getByTestId("root");
-        expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("blue");
-        expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
-        expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
-        expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("black");
-        expect(root.style.getPropertyValue("--bp-intent-warning-rest")).toBe("orange");
+        expect(root.style.getPropertyValue("--bp6-theme-intent-primary-hover-light")).toBe("blue");
+        expect(root.style.getPropertyValue("--bp6-theme-intent-primary-hover-dark")).toBe("navy");
+        expect(root.style.getPropertyValue("--bp6-theme-intent-primary-foreground-light")).toBe("white");
+        expect(root.style.getPropertyValue("--bp6-theme-typography-color-default-disabled-dark")).toBe("gray");
+        expect(root.style.getPropertyValue("--bp6-theme-typography-color-muted-light")).toBe("black");
+        expect(root.style.getPropertyValue("--bp6-theme-typography-color-muted-dark")).toBe("silver");
+        expect(root.style.getPropertyValue("--bp6-theme-intent-warning-rest-light")).toBe("orange");
+        expect(root.style.getPropertyValue("--bp6-theme-intent-warning-rest-dark")).toBe("gold");
         expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("orange");
 
         rerender(
@@ -248,11 +251,51 @@ describe("ThemeProvider", () => {
             </ThemeProvider>,
         );
         expect(screen.getByTestId("root")).toBe(root);
-        expect(root.style.getPropertyValue("--bp-intent-primary-hover")).toBe("navy");
-        expect(root.style.getPropertyValue("--bp-intent-primary-foreground")).toBe("white");
-        expect(root.style.getPropertyValue("--bp-typography-color-default-disabled")).toBe("gray");
-        expect(root.style.getPropertyValue("--bp-typography-color-muted")).toBe("silver");
+        expect(root.style.getPropertyValue("--bp6-theme-intent-primary-hover-light")).toBe("blue");
+        expect(root.style.getPropertyValue("--bp6-theme-intent-primary-hover-dark")).toBe("navy");
         expect(root.style.getPropertyValue("--bp6-button-warning-rest")).toBe("gold");
+    });
+
+    it("sets the portal token mode without remounting its content", () => {
+        const theme: ThemeAPI = {
+            colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
+            version: 1,
+        };
+        const view = (isDarkMode: boolean, activeTheme: ThemeAPI | undefined) => (
+            <BlueprintProvider isDarkMode={isDarkMode} theme={activeTheme}>
+                <Portal>
+                    <input aria-label="Themed portal input" defaultValue="preserved" />
+                </Portal>
+            </BlueprintProvider>
+        );
+        const { rerender } = render(view(false, theme));
+        const input = screen.getByRole("textbox", { name: "Themed portal input" });
+        const portalRoot = input.parentElement!;
+        expect(portalRoot.getAttribute("data-bp-color-scheme")).toBe("light");
+        expect(portalRoot.style.getPropertyValue("--bp6-theme-typography-color-primary-rest-dark")).toBe("navy");
+
+        rerender(view(true, theme));
+        expect(screen.getByRole("textbox", { name: "Themed portal input" })).toBe(input);
+        expect(portalRoot.getAttribute("data-bp-color-scheme")).toBe("dark");
+
+        rerender(view(true, undefined));
+        expect(screen.getByRole("textbox", { name: "Themed portal input" })).toBe(input);
+        expect(portalRoot.hasAttribute("data-bp-color-scheme")).toBe(false);
+    });
+
+    it("uses a portal's dark class when selecting its token mode", () => {
+        const theme: ThemeAPI = {
+            colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
+            version: 1,
+        };
+        render(
+            <BlueprintProvider theme={theme}>
+                <Portal className={Classes.DARK}>
+                    <span>Dark portal</span>
+                </Portal>
+            </BlueprintProvider>,
+        );
+        expect(screen.getByText("Dark portal").parentElement).toHaveAttribute("data-bp-color-scheme", "dark");
     });
 });
 

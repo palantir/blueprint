@@ -89,6 +89,24 @@ export function Portal(
         };
     }, [context.portalTheme, portalElement]);
 
+    useIsomorphicLayoutEffect(() => {
+        if (portalElement == null || context.portalThemeMode == null) {
+            return;
+        }
+        const previous = portalElement.getAttribute("data-bp-color-scheme");
+        portalElement.setAttribute(
+            "data-bp-color-scheme",
+            portalElement.classList.contains(Classes.DARK) ? "dark" : context.portalThemeMode,
+        );
+        return () => {
+            if (previous == null) {
+                portalElement.removeAttribute("data-bp-color-scheme");
+            } else {
+                portalElement.setAttribute("data-bp-color-scheme", previous);
+            }
+        };
+    }, [context.portalThemeMode, portalElement]);
+
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");
         newPortalElement.classList.add(Classes.PORTAL, Classes.THEME_ROOT);

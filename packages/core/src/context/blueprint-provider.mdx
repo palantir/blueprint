@@ -48,9 +48,12 @@ Use `theme` when authoring overrides against the `ThemeAPI` type exported by you
 accepted fields and its required literal `version` value. The schema version changes
 only for breaking Theme API changes, independently of the Blueprint package version.
 
-`BlueprintProvider` supplies these tokens to portals automatically. It does not add a DOM wrapper or
-style ordinary children; use `useBlueprintThemeTokens()` to apply tokens and `Classes.THEME_ROOT` on your existing content root.
-The styles require Blueprint's token-based component styles.
+`BlueprintProvider` supplies both colors of each Theme API pair as private CSS variables. It does not add a DOM wrapper or
+style ordinary children; use `useBlueprintThemeTokens()` once on your existing content root and set
+`Classes.THEME_ROOT` with `data-bp-color-scheme` (`light` or `dark`) on that root and every nested mode boundary.
+The class and attribute together opt that boundary into the paired color overrides. Inside a themed root, an
+attribute or `Classes.DARK` alone does not switch the inherited custom colors. Outside themed roots, existing
+class-only and attribute-only dark scopes continue to receive Blueprint's default dark tokens.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
@@ -65,23 +68,30 @@ const theme = {
     fontFamily: "Arial, sans-serif",
 } satisfies ThemeAPI;
 
-function Content() {
+function Content({ isDarkMode }: { isDarkMode: boolean }) {
     const tokens = useBlueprintThemeTokens();
     return (
-        <main className={Classes.THEME_ROOT} style={tokens}>
+        <main className={Classes.THEME_ROOT} data-bp-color-scheme={isDarkMode ? "dark" : "light"} style={tokens}>
             Application content
         </main>
     );
 }
 
-function App() {
+function App({ isDarkMode }: { isDarkMode: boolean }) {
     return (
-        <BlueprintProvider theme={theme}>
-            <Content />
+        <BlueprintProvider theme={theme} isDarkMode={isDarkMode}>
+            <Content isDarkMode={isDarkMode} />
         </BlueprintProvider>
     );
 }
 ```
+
+For a dark section inside a light root, apply `data-bp-color-scheme="dark"`, `Classes.THEME_ROOT`, and `Classes.DARK` to the section;
+the section selects the inherited private dark values without a second hook call. A dark module whose theme style is
+on an outer element and `Classes.DARK` on an inner element also works: the dark attribute on the outer element
+selects the override for that inner dark scope.
+The warning button's separate rest token remains selected by the provider's `isDarkMode` value, so it does not
+switch with a nested section.
 
 Use `themesByVersion` when the receiving Blueprint instance’s supported Theme API version is unknown, for example,
 when a host forwards theme overrides to an independently deployed widget. Provide the available representations
@@ -101,7 +111,9 @@ Omitting both clears overrides. Both inputs convert
 
 `colors` sets intent colors for `primary`, `success`, `warning`, `danger`, and `default`: `background` and `text`
 per state (`rest`, `hover`, `active`, `disabled`) and a `foreground` color, plus `text.muted`. Each color is a
-`{ light, dark }` pair; pass `isDarkMode` to select the dark values. A malformed color invalidates the whole theme.
+`{ light, dark }` pair. The data attribute selects which value to use; `isDarkMode` selects the mode for portals
+created by the provider. A portal opened from a nested section needs its portal mode set to that section's mode.
+A malformed color invalidates the whole theme.
 
 ```tsx
 const theme = {
