@@ -128,6 +128,8 @@ export interface ListItemsProps<T> extends Props {
      * This prop is ignored if a custom `itemListRenderer` is supplied.
      *
      * NOTE: if passing a `MenuItem`, ensure it has `roleStructure="listoption"` prop.
+     *
+     * While shown, it is referenced by `aria-activedescendant` and given an `id` unless it sets its own.
      */
     noResults?: React.ReactNode;
 
@@ -177,6 +179,8 @@ export interface ListItemsProps<T> extends Props {
      * "Create Item" option. If this function is provided, a "Create Item"
      * option will be rendered at the end of the list of items. If this function
      * is not provided, a "Create Item" option will not be displayed.
+     *
+     * The returned element is given an `id` for `aria-activedescendant` unless it sets its own.
      */
     createNewItemRenderer?: (
         query: string,

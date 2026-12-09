@@ -55,7 +55,12 @@ export interface ItemRendererProps<T extends HTMLElement = HTMLLIElement> {
     /** Index of the item in the QueryList items array. */
     index: number;
 
-    /** Unique identifier for this item, used for accessibility. */
+    /**
+     * Unique identifier for this item, referenced by the input's `aria-activedescendant`.
+     *
+     * Applied to the returned element automatically unless it sets its own `id`. Custom components must pass it
+     * through to their DOM element.
+     */
     id?: string;
 
     /** Modifiers that describe how to render this item, such as `active` or `disabled`. */

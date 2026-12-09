@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { cloneElement, Fragment, isValidElement } from "react";
+
 import { AbstractComponent, DISPLAYNAME_PREFIX, Menu, type Props, Utils } from "@blueprintjs/core";
 
 import {
@@ -357,11 +359,15 @@ export class QueryList<T> extends AbstractComponent<QueryListProps<T>, QueryList
             isItemDisabled(getActiveItem(this.state.activeItem), activeIndex, props.itemDisabled);
 
         if (shouldUpdateActiveItem) {
-            // if the `createNewItem` is first, that should be the first active item.
-            if (this.isCreateItemRendered(createNewItem) && this.isCreateItemFirst()) {
+            // if the `createNewItem` is first or the only enabled option, that should be the first active item.
+            const firstEnabledItem = getFirstEnabledItem(filteredItems, props.itemDisabled);
+            if (
+                this.isCreateItemRendered(createNewItem, query) &&
+                (this.isCreateItemFirst() || firstEnabledItem == null)
+            ) {
                 this.setActiveItem(getCreateNewItem());
             } else {
-                this.setActiveItem(getFirstEnabledItem(filteredItems, props.itemDisabled));
+                this.setActiveItem(firstEnabledItem);
             }
         }
     }
@@ -387,7 +393,7 @@ export class QueryList<T> extends AbstractComponent<QueryListProps<T>, QueryList
 
         // omit noResults if createNewItemFromQuery and createNewItemRenderer are both supplied, and query is not empty
         const createItemView = listProps.renderCreateItem();
-        const maybeNoResults = createItemView != null ? null : noResults;
+        const maybeNoResults = createItemView != null ? null : withDefaultId(noResults, this.getNoResultsId());
         const menuContent = renderFilteredItems(listProps, maybeNoResults, initialContent);
         if (menuContent == null && createItemView == null) {
             return null;
@@ -414,9 +420,9 @@ export class QueryList<T> extends AbstractComponent<QueryListProps<T>, QueryList
             };
 
             // Generate accessibility attributes
-            const itemId = `${this.listId}-item-${index}`;
+            const itemId = this.getItemId(index);
 
-            return this.props.itemRenderer(item, {
+            const element = this.props.itemRenderer(item, {
                 handleClick: e => this.handleItemSelect(item, e),
                 handleFocus: () => this.setActiveItem(item),
                 id: itemId,
@@ -431,6 +437,7 @@ export class QueryList<T> extends AbstractComponent<QueryListProps<T>, QueryList
                     }
                 },
             });
+            return withDefaultId(element, itemId);
         }
 
         return null;
@@ -444,7 +451,8 @@ export class QueryList<T> extends AbstractComponent<QueryListProps<T>, QueryList
                 this.handleItemCreate(trimmedQuery, evt);
             };
             const isActive = isCreateNewItem(activeItem);
-            return this.props.createNewItemRenderer!(trimmedQuery, isActive, handleClick);
+            const element = this.props.createNewItemRenderer!(trimmedQuery, isActive, handleClick);
+            return withDefaultId(element, this.getCreateItemId());
         }
 
         return null;
@@ -618,11 +626,12 @@ export class QueryList<T> extends AbstractComponent<QueryListProps<T>, QueryList
     /**
      * @param createNewItem Checks if this item would match the current query. Cannot check this.state.createNewItem
      *  every time since state may not have been updated yet.
+     * @param query Defaults to this.state.query, which is likewise stale inside setQuery.
      */
-    private isCreateItemRendered(createNewItem?: T | T[]): boolean {
+    private isCreateItemRendered(createNewItem?: T | T[], query = this.state.query): boolean {
         return (
             this.canCreateItems() &&
-            this.state.query !== "" &&
+            query !== "" &&
             // this check is unfortunately O(N) on the number of items, but
             // alas, hiding the "Create Item" option when it exactly matches an
             // existing item is much clearer.
@@ -653,21 +662,54 @@ export class QueryList<T> extends AbstractComponent<QueryListProps<T>, QueryList
         }
     }
 
+    private getItemId(index: number) {
+        return `${this.listId}-item-${index}`;
+    }
+
+    private getCreateItemId() {
+        return `${this.listId}-create-item`;
+    }
+
+    private getNoResultsId() {
+        return `${this.listId}-no-results`;
+    }
+
+    /** Whether the default `itemListRenderer` shows `noResults`, which then stands in for the active item. */
+    private isNoResultsRendered() {
+        const { initialContent, itemListRenderer, noResults } = this.props;
+        const { createNewItem, filteredItems, query } = this.state;
+        return (
+            itemListRenderer == null &&
+            isValidElement(noResults) &&
+            filteredItems.length === 0 &&
+            (query !== "" || initialContent === undefined) &&
+            !this.isCreateItemRendered(createNewItem)
+        );
+    }
+
     /** Generate unique ID for the currently active item */
     private getActiveItemId(): string | undefined {
         const { activeItem } = this.state;
 
         if (activeItem == null) {
-            return undefined;
+            return this.isNoResultsRendered() ? this.getNoResultsId() : undefined;
         }
 
         if (isCreateNewItem(activeItem)) {
-            return `${this.listId}-create-item`;
+            return this.getCreateItemId();
         }
 
         const activeIndex = this.getActiveIndex();
-        return activeIndex >= 0 ? `${this.listId}-item-${activeIndex}` : undefined;
+        return activeIndex >= 0 ? this.getItemId(activeIndex) : undefined;
     }
+}
+
+/** Sets `id` on a rendered item that lacks one so that `aria-activedescendant` can reference it. */
+function withDefaultId<E extends React.ReactNode>(element: E, id: string): E {
+    if (isValidElement<{ id?: string }>(element) && element.type !== Fragment && element.props.id == null) {
+        return cloneElement(element, { id }) as E;
+    }
+    return element;
 }
 
 function pxToNumber(value: string | null) {
