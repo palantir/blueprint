@@ -1,0 +1,9 @@
+{
+    "emphasis": {
+        "focus-color": {
+            "$type": "color",
+            "$value": "{typography.color-primary.rest}",
+            "$extensions": { "com.blueprint.derive": { "alpha": 0.752 } }
+        }
+    }
+}

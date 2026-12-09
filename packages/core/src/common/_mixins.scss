@@ -86,34 +86,10 @@ $pt-dark-intent-text-colors: (
   word-wrap: normal;
 }
 
-@function focus-indicator-color($dark: false) {
-  // Compare stock colors so Sass overrides to either the alias or palette stay effective.
-  @if $dark {
-    @if $pt-dark-focus-indicator-color != rgba(#8abbff, 0.752) {
-      @return $pt-dark-focus-indicator-color;
-    }
-  } @else if $pt-focus-indicator-color != rgba(#215db0, 0.752) {
-    @return $pt-focus-indicator-color;
-  }
-
-  @return color-mix(in srgb, var(--bp-typography-color-primary-rest) 75.2%, transparent);
-}
-
 @mixin focus-outline($offset: $pt-spacing * 0.5) {
-  $light-focus-color: focus-indicator-color();
-  $dark-focus-color: focus-indicator-color(
-    $dark: true,
-  );
-
-  outline: $light-focus-color solid ($pt-spacing * 0.5);
+  outline: var(--bp-emphasis-focus-color) solid ($pt-spacing * 0.5);
   outline-offset: $offset;
   -moz-outline-radius: $pt-spacing * 1.5;
-
-  @if $light-focus-color != $dark-focus-color {
-    .#{$ns}-dark & {
-      outline-color: $dark-focus-color;
-    }
-  }
 }
 
 @function border-shadow($alpha, $color: $black, $size: 1px) {

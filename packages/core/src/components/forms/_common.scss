@@ -24,7 +24,7 @@ $input-background-color-disabled: color-mix(
   var(--bp-palette-light-gray-1) 50%,
   transparent
 ) !default;
-$input-shadow-color-focus: focus-indicator-color();
+$input-shadow-color-focus: var(--bp-emphasis-focus-color);
 
 $dark-input-color: $pt-dark-text-color !default;
 $dark-input-color-disabled: $dark-button-color-disabled !default;
@@ -35,9 +35,6 @@ $dark-input-background-color-disabled: color-mix(
   var(--bp-palette-dark-gray-5) 50%,
   transparent
 ) !default;
-$dark-input-shadow-color-focus: focus-indicator-color(
-  $dark: true,
-);
 
 $control-indicator-size: $pt-icon-size-standard !default;
 $control-indicator-size-large: $pt-icon-size-large !default;
