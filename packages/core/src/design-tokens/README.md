@@ -51,7 +51,7 @@ Each token uses these standard DTCG properties:
 
 #### Z-index tokens
 
-Use the named stacking tokens: `--bp-z-index-base` (0), `--bp-z-index-content` (10), `--bp-z-index-overlay` (20), `--bp-z-index-dialog-header` (30), and `--bp-z-index-toast` (40). These preserve the existing Sass values, including the toast container's value of twice `$pt-z-index-overlay`.
+Use the named stacking tokens: `--bp-z-index-base`, `--bp-z-index-content`, `--bp-z-index-overlay`, `--bp-z-index-dialog-header`, and `--bp-z-index-toast`. These correspond to the existing Sass stacking levels and the toast container.
 
 The older `--bp-surface-z-index-0` through `--bp-surface-z-index-4` and `--bp-surface-z-index-overlay` tokens are deprecated aliases. They remain available while consumers move to the named tokens.
 
