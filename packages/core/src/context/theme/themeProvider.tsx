@@ -29,7 +29,7 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Selects fallback colors and portal mode. Set the matching CSS `color-scheme` on the content root. */
+    /** Selects fallback colors and portal mode. Use `Classes.DARK` on dark content roots. */
     isDarkMode?: boolean;
 }
 
@@ -44,7 +44,7 @@ const getServerLightDarkSupport = () => false;
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
  * Supplies color-scheme-aware Blueprint tokens without adding a DOM element.
- * Consumers apply the tokens and CSS `color-scheme` to their existing roots.
+ * Consumers apply the tokens to their existing roots; `Classes.DARK` selects dark color-scheme.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,

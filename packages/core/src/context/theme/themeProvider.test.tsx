@@ -257,7 +257,7 @@ describe("ThemeProvider", () => {
         expect(root?.style.colorScheme).toBe("");
     });
 
-    it("uses the dark color scheme for a dark portal under a light themed root", () => {
+    it("lets the dark class select the color scheme for a dark portal", () => {
         vi.stubGlobal("CSS", { supports: () => true });
         try {
             render(
@@ -273,7 +273,7 @@ describe("ThemeProvider", () => {
             );
             const root = screen.getByText("Dark portal").parentElement;
             expect(root).toHaveClass(Classes.DARK);
-            expect(root?.style.colorScheme).toBe("dark");
+            expect(root?.style.colorScheme).toBe("");
             expect(root?.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("light-dark(blue, navy)");
         } finally {
             vi.unstubAllGlobals();
@@ -346,7 +346,8 @@ describe("ThemeProvider", () => {
                 </ThemeProvider>,
             );
             expect(screen.getByTestId("root")).toBe(root);
-            expect(root.style.colorScheme).toBe("dark");
+            expect(root).toHaveClass(Classes.DARK);
+            expect(root.style.colorScheme).toBe("");
             expect(root.style.getPropertyValue("--bp-typography-color-primary-rest")).toBe("light-dark(blue, navy)");
         } finally {
             vi.unstubAllGlobals();
@@ -356,5 +357,11 @@ describe("ThemeProvider", () => {
 
 function TokensConsumer({ colorScheme }: { colorScheme?: "dark" | "light" }) {
     const tokens = useBlueprintThemeTokens();
-    return <div data-testid="root" style={{ ...tokens, colorScheme }} />;
+    return (
+        <div
+            className={colorScheme === "dark" ? Classes.DARK : undefined}
+            data-testid="root"
+            style={{ ...tokens, colorScheme: colorScheme === "light" ? "light" : undefined }}
+        />
+    );
 }

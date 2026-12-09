@@ -49,17 +49,16 @@ accepted fields and its required literal `version` value. The schema version cha
 only for breaking Theme API changes, independently of the Blueprint package version.
 
 `BlueprintProvider` supplies these tokens to portals automatically and does not add a DOM element around ordinary
-children. Apply `useBlueprintThemeTokens()` and `Classes.THEME_ROOT` to your existing content root. Keep its CSS
-`color-scheme` in sync with `isDarkMode` for `light-dark()` colors. A light root under a dark ancestor must set
-`color-scheme: light` explicitly.
-Keep `Classes.DARK` where Blueprint's existing dark component styles are needed. The styles require Blueprint's
-token-based component styles.
+children. Apply `useBlueprintThemeTokens()` and `Classes.THEME_ROOT` to your existing content root. `Classes.DARK`
+sets `color-scheme: dark` and keeps Blueprint's existing dark component styles. A light root under a dark ancestor
+must set `color-scheme: light` explicitly; an ordinary light root can use the browser default. The styles require
+Blueprint's token-based component styles.
 
-For nested light and dark sections, apply the theme tokens once at the outer root and set CSS `color-scheme` at each
-section boundary. In browsers with `light-dark()` support, Theme API colors then switch without reapplying the tokens.
-This does not reset other dark tokens or class-gated styles inherited from an outer `Classes.DARK`; the **Dark light
-dark nesting** Storybook story uses explicit light surface colors to isolate the Theme API color cascade. In older
-browsers, the provider's `isDarkMode` value remains the fallback throughout the subtree.
+For nested dark sections, apply the theme tokens once at the outer root and add `Classes.DARK` at each dark boundary.
+The class sets `color-scheme: dark`, so browsers with `light-dark()` support select dark Theme API colors without
+reapplying the tokens. Set `color-scheme: light` on a light section only when it inherits dark from an ancestor.
+This does not reset other dark tokens or class-gated styles inherited from an outer `Classes.DARK`. In older browsers,
+the provider's `isDarkMode` value remains the fallback throughout the subtree.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
 the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
@@ -79,7 +78,7 @@ function Content({ isDarkMode }: { isDarkMode: boolean }) {
     return (
         <main
             className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT}
-            style={{ ...tokens, colorScheme: isDarkMode ? "dark" : "light" }}
+            style={{ ...tokens, colorScheme: isDarkMode ? undefined : "light" }}
         >
             Application content
         </main>

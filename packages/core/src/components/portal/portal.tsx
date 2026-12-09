@@ -74,12 +74,9 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
+        // Portals leave their source subtree, so a classless portal must carry the provider's scheme.
         portalElement.style.colorScheme =
-            themeContext.mode == null
-                ? ""
-                : portalElement.classList.contains(Classes.DARK)
-                  ? "dark"
-                  : themeContext.mode;
+            themeContext.mode == null || portalElement.classList.contains(Classes.DARK) ? "" : themeContext.mode;
         const previous = Object.entries(themeContext.tokens ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
             const priority = portalElement.style.getPropertyPriority(name);
