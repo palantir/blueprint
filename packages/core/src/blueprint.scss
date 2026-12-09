@@ -18,17 +18,3 @@ Licensed under the Apache License, Version 2.0.
 @import "accessibility/focus-states";
 @import "dark-theme";
 @import "components/index";
-
-// Keep Sass overrides effective when consumers compile Blueprint from source.
-@if $pt-focus-indicator-color != rgba(#215db0, 0.752) {
-  :root {
-    --bp-emphasis-focus-color: #{$pt-focus-indicator-color};
-  }
-}
-
-@if $pt-dark-focus-indicator-color != rgba(#8abbff, 0.752) {
-  [data-bp-color-scheme="dark"],
-  .#{$ns}-dark {
-    --bp-emphasis-focus-color: #{$pt-dark-focus-indicator-color};
-  }
-}

@@ -165,7 +165,6 @@ const THEMES: readonly ThemeConfig[] = [
         sources: [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
-            "src/design-tokens/tokens/themes/dark/emphasis.tokens.json",
         ],
         selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
         destination: "tokens-dark.css",
