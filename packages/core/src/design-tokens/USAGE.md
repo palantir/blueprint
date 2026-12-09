@@ -35,6 +35,12 @@ Key surface tokens used throughout components:
 
 Surface tokens adapt automatically by theme. In light mode, borders derive from the default intent color with low opacity over a light background. In dark mode, the same tokens switch to white-based borders with inset highlights and deeper black shadows — without any component code changing.
 
+### Dialog and popover shadows
+
+`--bp-surface-shadow-dialog` and `--bp-surface-shadow-popover` can override their component shadows at runtime. They are unset by default: each component falls back to its existing light or dark Sass recipe, including custom Sass overrides. Popover submenus use the same override. Tooltip shadows and popover arrows keep their existing rules.
+
+For a later visual update, set these CSS variables in each theme. For example, `--bp-surface-shadow-dialog: var(--bp-surface-shadow-3)` makes dialogs follow elevation 3.
+
 ### Surface background colors, layers, and layer overrides
 
 Beyond structural properties, surface tokens provide a three-tier system for background color and compositing. Each tier builds on the one below it.
