@@ -6,7 +6,7 @@
 import { wcagContrast } from "culori";
 
 import { generatePalette, type Palette } from "./generatePalette";
-import { BLACK, type TokenName, WHITE } from "./tokens";
+import { BLACK, EMPHASIS_FOCUS_ALPHA_PERCENT, type TokenName, WHITE } from "./tokens";
 
 export interface FamilyInput {
     color: string;
@@ -78,6 +78,11 @@ function getFamilyAssignments(family: TokenFamily, palette: Palette): TokenAssig
     if (family === "warning") {
         // Keep the warning Button on the generated filled shade instead of BP6's lighter recipe.
         assignments.push({ dark: base, light: base, name: "--bp6-button-warning-rest" });
+    }
+    if (family === "primary") {
+        // The root alias is computed before Storybook applies typography overrides to body.
+        const focusColor = `color-mix(in srgb, var(--bp-typography-color-primary-rest) ${EMPHASIS_FOCUS_ALPHA_PERCENT}%, transparent)`;
+        assignments.push({ dark: focusColor, light: focusColor, name: "--bp-emphasis-focus-color" });
     }
     return assignments;
 }

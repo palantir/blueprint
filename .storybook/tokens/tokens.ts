@@ -16,6 +16,8 @@ const TYPOGRAPHY_TOKENS = typographyTokenSource.typography;
 
 export const BLACK = PALETTE_TOKENS.black.$value;
 export const WHITE = PALETTE_TOKENS.white.$value;
+export const EMPHASIS_FOCUS_ALPHA_PERCENT =
+    EMPHASIS_TOKENS["focus-color"].$extensions["com.blueprint.derive"].alpha * 100;
 
 const TOKEN_SOURCES: Record<string, unknown> = {
     ...emphasisTokenSource,
