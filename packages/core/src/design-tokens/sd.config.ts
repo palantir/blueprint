@@ -146,6 +146,7 @@ const SUPPORTS_RELATIVE_COLOR = "@supports (color: oklch(from var(--any-color) l
 const BASE_TOKEN_SOURCES = [
     "src/design-tokens/tokens/base/palette.tokens.json",
     "src/design-tokens/tokens/base/intent.tokens.json",
+    "src/design-tokens/tokens/base/z-index.tokens.json",
     "src/design-tokens/tokens/base/surface.tokens.json",
     "src/design-tokens/tokens/base/typography.tokens.json",
     "src/design-tokens/tokens/base/emphasis.tokens.json",
