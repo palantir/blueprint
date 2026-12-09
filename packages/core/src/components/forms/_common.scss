@@ -3,9 +3,6 @@
 
 /* stylelint-disable alpha-value-notation */
 
-@use "sass:color";
-@use "sass:meta";
-
 @import "@blueprintjs/icons/lib/scss/variables";
 @import "../../common/variables";
 @import "../button/common";
@@ -75,13 +72,7 @@ $control-group-stack: (
   $outer-shadow-focus-width: 1px
 ) {
   // Remove source alpha before the transition mix reapplies the focus opacity.
-  $opaque-color: $color;
-
-  @if meta.type-of($color) == "color" {
-    $opaque-color: color.change($color, $alpha: 1);
-  } @else {
-    $opaque-color: rgb(from #{$color} r g b / 1);
-  }
+  $opaque-color: rgb(from #{$color} r g b / 1);
 
   @if $focus {
     @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
