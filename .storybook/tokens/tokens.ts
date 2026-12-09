@@ -4,18 +4,23 @@
 
 import type { ColorProps } from "@storybook/addon-docs/blocks";
 
+import emphasisTokenSource from "../../packages/core/src/design-tokens/tokens/base/emphasis.tokens.json";
 import intentTokenSource from "../../packages/core/src/design-tokens/tokens/base/intent.tokens.json";
 import paletteTokenSource from "../../packages/core/src/design-tokens/tokens/base/palette.tokens.json";
 import typographyTokenSource from "../../packages/core/src/design-tokens/tokens/base/typography.tokens.json";
 
+const EMPHASIS_TOKENS = emphasisTokenSource.emphasis;
 const INTENT_TOKENS = intentTokenSource.intent;
 const PALETTE_TOKENS = paletteTokenSource.palette;
 const TYPOGRAPHY_TOKENS = typographyTokenSource.typography;
 
 export const BLACK = PALETTE_TOKENS.black.$value;
 export const WHITE = PALETTE_TOKENS.white.$value;
+export const EMPHASIS_FOCUS_ALPHA_PERCENT =
+    EMPHASIS_TOKENS["focus-color"].$extensions["com.blueprint.derive"].alpha * 100;
 
 const TOKEN_SOURCES: Record<string, unknown> = {
+    ...emphasisTokenSource,
     ...intentTokenSource,
     ...paletteTokenSource,
     ...typographyTokenSource,
@@ -26,6 +31,7 @@ const TOKEN_GROUP_CONFIG = [
     { initialCollapsed: true, label: "Palette", tokenPrefix: "--bp-palette-" },
     { initialCollapsed: false, label: "Intent", tokenPrefix: "--bp-intent-" },
     { initialCollapsed: true, label: "Typography", tokenPrefix: "--bp-typography-" },
+    { initialCollapsed: true, label: "Emphasis", tokenPrefix: "--bp-emphasis-" },
     { initialCollapsed: true, label: "Components", tokenPrefix: "--bp6-button-" },
 ] as const;
 
@@ -116,27 +122,28 @@ export const TOKEN_CONFIG = {
         toCssValue: value => `${value}`,
         type: "range",
     }),
-    "--bp-typography-color-muted": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-muted"]),
-    "--bp-typography-color-default-rest": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].rest),
-    "--bp-typography-color-default-hover": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].hover),
-    "--bp-typography-color-default-active": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].active),
-    "--bp-typography-color-default-disabled": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].disabled),
-    "--bp-typography-color-primary-rest": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].rest),
-    "--bp-typography-color-primary-hover": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].hover),
-    "--bp-typography-color-primary-active": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].active),
-    "--bp-typography-color-primary-disabled": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].disabled),
-    "--bp-typography-color-success-rest": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].rest),
-    "--bp-typography-color-success-hover": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].hover),
-    "--bp-typography-color-success-active": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].active),
-    "--bp-typography-color-success-disabled": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].disabled),
-    "--bp-typography-color-warning-rest": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].rest),
-    "--bp-typography-color-warning-hover": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].hover),
-    "--bp-typography-color-warning-active": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].active),
-    "--bp-typography-color-warning-disabled": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].disabled),
-    "--bp-typography-color-danger-rest": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].rest),
-    "--bp-typography-color-danger-hover": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].hover),
-    "--bp-typography-color-danger-active": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].active),
-    "--bp-typography-color-danger-disabled": typographyColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].disabled),
+    "--bp-typography-color-muted": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-muted"]),
+    "--bp-typography-color-default-rest": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].rest),
+    "--bp-typography-color-default-hover": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].hover),
+    "--bp-typography-color-default-active": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].active),
+    "--bp-typography-color-default-disabled": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].disabled),
+    "--bp-typography-color-primary-rest": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].rest),
+    "--bp-typography-color-primary-hover": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].hover),
+    "--bp-typography-color-primary-active": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].active),
+    "--bp-typography-color-primary-disabled": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-primary"].disabled),
+    "--bp-typography-color-success-rest": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].rest),
+    "--bp-typography-color-success-hover": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].hover),
+    "--bp-typography-color-success-active": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].active),
+    "--bp-typography-color-success-disabled": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-success"].disabled),
+    "--bp-typography-color-warning-rest": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].rest),
+    "--bp-typography-color-warning-hover": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].hover),
+    "--bp-typography-color-warning-active": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].active),
+    "--bp-typography-color-warning-disabled": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-warning"].disabled),
+    "--bp-typography-color-danger-rest": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].rest),
+    "--bp-typography-color-danger-hover": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].hover),
+    "--bp-typography-color-danger-active": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].active),
+    "--bp-typography-color-danger-disabled": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].disabled),
+    "--bp-emphasis-focus-color": sourceColorTokenEditor(EMPHASIS_TOKENS["focus-color"]),
     // Defined in core's button/_common.scss; register it so generated warning colors
     // can override BP6's lighter warning-button recipe.
     "--bp6-button-warning-rest": colorTokenEditor(PALETTE_TOKENS.orange["5"].$value),
@@ -256,7 +263,7 @@ function colorTokenEditor(defaultCssValue: string): ColorTokenEditor {
     };
 }
 
-function typographyColorTokenEditor(token: { $extensions?: unknown; $value: string }): ColorTokenEditor {
+function sourceColorTokenEditor(token: { $extensions?: unknown; $value: string }): ColorTokenEditor {
     const resolvedValue = resolveColorTokenValue(token.$value);
     const derivation = isRecord(token.$extensions) ? token.$extensions["com.blueprint.derive"] : undefined;
     const alpha = isRecord(derivation) && typeof derivation.alpha === "number" ? derivation.alpha : undefined;

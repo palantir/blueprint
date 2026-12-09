@@ -87,13 +87,9 @@ $pt-dark-intent-text-colors: (
 }
 
 @mixin focus-outline($offset: $pt-spacing * 0.5) {
-  outline: $pt-focus-indicator-color solid ($pt-spacing * 0.5);
+  outline: var(--bp-emphasis-focus-color) solid ($pt-spacing * 0.5);
   outline-offset: $offset;
   -moz-outline-radius: $pt-spacing * 1.5;
-
-  .#{$ns}-dark & {
-    outline-color: $pt-dark-focus-indicator-color;
-  }
 }
 
 @function border-shadow($alpha, $color: $black, $size: 1px) {
