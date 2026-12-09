@@ -19,6 +19,22 @@
                 }
             }
         },
+        "divider-color": {
+            "$value": "{palette.white}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.2
+                }
+            }
+        },
+        "divider-color-muted": {
+            "$value": "{palette.white}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.1
+                }
+            }
+        },
         "shadow": {
             "$type": "shadow",
             "$description": "BP6 dark mode elevation shadows - white inset borders, deeper black shadows",

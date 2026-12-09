@@ -48,7 +48,7 @@ $pt-dark-intent-text-colors: (
   font-size: $pt-font-size;
   font-weight: 400;
   letter-spacing: 0;
-  line-height: $pt-line-height;
+  line-height: var(--bp-typography-line-height-default);
   text-transform: none;
 }
 

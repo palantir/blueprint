@@ -3,7 +3,8 @@
 
 @import "../../common/variables";
 
-$collapse-transition: ($pt-transition-duration * 2) $pt-transition-ease !default;
+$collapse-transition: calc(var(--bp-emphasis-transition-duration) * 2)
+  var(--bp-emphasis-ease-default) !default;
 
 .#{$ns}-collapse {
   height: 0;

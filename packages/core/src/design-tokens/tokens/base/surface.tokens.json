@@ -19,6 +19,24 @@
                 }
             }
         },
+        "divider-color": {
+            "$type": "color",
+            "$value": "{palette.black}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.15
+                }
+            }
+        },
+        "divider-color-muted": {
+            "$type": "color",
+            "$value": "{palette.black}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.1
+                }
+            }
+        },
         "border-width": {
             "$type": "dimension",
             "$value": {
