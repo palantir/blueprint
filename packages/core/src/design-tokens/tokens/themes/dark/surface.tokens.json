@@ -224,10 +224,16 @@
                 ]
             }
         },
+        "code": {
+            "background-color": {
+                "$type": "color",
+                "$value": "{palette.black}",
+                "$extensions": { "com.blueprint.derive": { "alpha": 0.3 } }
+            }
+        },
         "color-code": {
             "$type": "color",
-            "$value": "{palette.black}",
-            "$extensions": { "com.blueprint.derive": { "alpha": 0.3 } }
+            "$value": "{typography.color-muted}"
         },
         "background-color": {
             "$type": "color",

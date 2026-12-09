@@ -209,10 +209,16 @@
                 "$deprecated": true
             }
         },
+        "code": {
+            "background-color": {
+                "$type": "color",
+                "$value": "{palette.white}",
+                "$extensions": { "com.blueprint.derive": { "alpha": 0.7 } }
+            }
+        },
         "color-code": {
             "$type": "color",
-            "$value": "{palette.white}",
-            "$extensions": { "com.blueprint.derive": { "alpha": 0.7 } }
+            "$value": "{typography.color-muted}"
         },
         "layer-opacity": {
             "$type": "number",
