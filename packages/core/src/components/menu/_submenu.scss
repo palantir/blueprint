@@ -18,6 +18,7 @@
       /* stylelint-disable scss/at-extend-no-missing-placeholder */
       &:not([class*="#{$ns}-intent-"]) {
         @include menu-item-hover;
+        // outranks the dark menu item label and icon rules
         .#{$ns}-dark & {
           @include dark-menu-item-hover;
         }
@@ -29,6 +30,7 @@
         &:active {
           @include menu-item-active(false);
 
+          // outranks the dark menu item label and icon rules
           .#{$ns}-dark & {
             @include menu-item-active(true);
           }
