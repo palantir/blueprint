@@ -1,0 +1,10 @@
+{
+    "z-index": {
+        "$type": "number",
+        "base": { "$value": 0 },
+        "content": { "$value": 10 },
+        "overlay": { "$value": 20 },
+        "dialog-header": { "$value": 30 },
+        "toast": { "$value": 40 }
+    }
+}

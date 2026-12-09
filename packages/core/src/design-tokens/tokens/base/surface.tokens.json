@@ -178,11 +178,36 @@
         },
         "z-index": {
             "$type": "number",
-            "0": { "$value": 0 },
-            "1": { "$value": 10 },
-            "2": { "$value": 20 },
-            "3": { "$value": 30 },
-            "4": { "$value": 40 }
+            "0": {
+                "$value": "{z-index.base}",
+                "$description": "Deprecated: use --bp-z-index-base instead.",
+                "$deprecated": true
+            },
+            "1": {
+                "$value": "{z-index.content}",
+                "$description": "Deprecated: use --bp-z-index-content instead.",
+                "$deprecated": true
+            },
+            "2": {
+                "$value": "{z-index.overlay}",
+                "$description": "Deprecated: use --bp-z-index-overlay instead.",
+                "$deprecated": true
+            },
+            "3": {
+                "$value": "{z-index.dialog-header}",
+                "$description": "Deprecated: use --bp-z-index-dialog-header instead.",
+                "$deprecated": true
+            },
+            "4": {
+                "$value": "{z-index.toast}",
+                "$description": "Deprecated: use --bp-z-index-toast instead.",
+                "$deprecated": true
+            },
+            "overlay": {
+                "$value": "{z-index.overlay}",
+                "$description": "Deprecated: use --bp-z-index-overlay instead.",
+                "$deprecated": true
+            }
         },
         "color-code": {
             "$type": "color",

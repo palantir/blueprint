@@ -21,7 +21,8 @@ Tokens are available as CSS custom properties on `:root`:
 | ----------- | -------------------- | --------------------------------------------------- |
 | Palette     | `--bp-palette-*`     | Raw color values (gray, blue, green, etc.)          |
 | Intent      | `--bp-intent-*`      | Semantic colors (primary, success, warning, danger) |
-| Surface     | `--bp-surface-*`     | Backgrounds, borders, shadows, spacing, z-index     |
+| Z-index     | `--bp-z-index-*`     | Named stacking layers                               |
+| Surface     | `--bp-surface-*`     | Backgrounds, borders, shadows, spacing              |
 | Typography  | `--bp-typography-*`  | Font families, sizes, weights, line heights, colors |
 | Iconography | `--bp-iconography-*` | Icon sizes and colors                               |
 | Emphasis    | `--bp-emphasis-*`    | Focus rings, transitions, easing                    |
@@ -36,7 +37,7 @@ pnpm run build:tokens  # Generate tokens
 
 ### Token Structure
 
-Tokens follow the [DTCG](https://tr.designtokens.org/format/) specification. Source files live in `tokens/base/` (5 files: palette, intent, surface, typography, emphasis) with theme overrides in `tokens/themes/` (which currently includes only dark tokens).
+Tokens follow the [DTCG](https://tr.designtokens.org/format/) specification. Source files live in `tokens/base/` (palette, intent, z-index, surface, typography, emphasis) with theme overrides in `tokens/themes/` (which currently includes only dark tokens).
 
 Each token uses these standard DTCG properties:
 
@@ -45,7 +46,14 @@ Each token uses these standard DTCG properties:
 | `$type`        | Data type: `color`, `dimension`, `shadow`, `fontFamily`, `fontWeight`, `number`, `duration`, `cubicBezier` |
 | `$value`       | The token value — a literal, a reference like `"{palette.blue.3}"`, or a complex object                    |
 | `$description` | Human-readable explanation                                                                                 |
+| `$deprecated`  | Marks a legacy token that should be replaced                                                               |
 | `$extensions`  | Custom Blueprint metadata                                                                                  |
+
+#### Z-index tokens
+
+Use the named stacking tokens: `--bp-z-index-base`, `--bp-z-index-content`, `--bp-z-index-overlay`, `--bp-z-index-dialog-header`, and `--bp-z-index-toast`. These correspond to the existing Sass stacking levels and the toast container.
+
+The older `--bp-surface-z-index-0` through `--bp-surface-z-index-4` and `--bp-surface-z-index-overlay` tokens are deprecated aliases. They remain available while consumers move to the named tokens.
 
 #### Custom extensions
 
