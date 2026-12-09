@@ -6,7 +6,9 @@ import { useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { BlueprintThemeContext, type BlueprintThemeTokens } from "./themeContext";
+import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import { BlueprintThemeContext } from "./themeContext";
+import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
 export type ThemeRepresentations = Readonly<Record<string, unknown>>;
 
@@ -22,18 +24,15 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    // Future color overrides will select light or dark token values using this mode.
+    /** Selects the `dark` value of each light and dark color pair instead of the `light` value. */
     isDarkMode?: boolean;
 }
 
 const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
 
-const themeTokenMap = {
-    borderRadius: "--bp-surface-border-radius",
-    fontFamily: "--bp-typography-family-default",
-} as const satisfies Record<Exclude<keyof ThemeAPI, "version">, `--bp-${string}`>;
-
 /**
+ * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
+ *
  * Supplies converted Blueprint tokens without adding DOM elements. Consumers apply them to their existing roots.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
@@ -43,28 +42,25 @@ const themeTokenMap = {
  * When `theme` is defined, it is used exclusively; an invalid value clears overrides. The matching
  * `themesByVersion` entry is used only when `theme` is undefined. Omitting both clears overrides.
  */
-export function ThemeProvider({ children, theme, themesByVersion }: React.PropsWithChildren<ThemeProviderProps>) {
+export function ThemeProvider({
+    children,
+    theme,
+    themesByVersion,
+    isDarkMode = false,
+}: React.PropsWithChildren<ThemeProviderProps>) {
     const contextValue = useMemo(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         return {
             theme: validTheme,
-            tokens: validTheme == null ? undefined : customThemeToBlueprintTokens(validTheme),
+            tokens:
+                validTheme == null
+                    ? undefined
+                    : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
         };
-    }, [theme, themesByVersion]);
+    }, [theme, themesByVersion, isDarkMode]);
 
     return <BlueprintThemeContext.Provider value={contextValue}>{children}</BlueprintThemeContext.Provider>;
-}
-
-function customThemeToBlueprintTokens(theme: ThemeAPI): BlueprintThemeTokens {
-    const tokens: Record<`--bp-${string}`, string> = {};
-    for (const key of Object.keys(themeTokenMap) as Array<keyof typeof themeTokenMap>) {
-        const value = theme[key];
-        if (value != null) {
-            tokens[themeTokenMap[key]] = value;
-        }
-    }
-    return tokens;
 }
 
 function isThemeValid(value: unknown): value is ThemeAPI {
@@ -75,6 +71,7 @@ function isThemeValid(value: unknown): value is ThemeAPI {
     const theme = value as Record<string, unknown>;
     return (
         theme.version === THEME_API_VERSION &&
+        areColorsValid(THEME_TOKEN_MAP.colors, theme.colors) &&
         (theme.borderRadius === undefined || isPixelString(theme.borderRadius)) &&
         (theme.fontFamily === undefined || typeof theme.fontFamily === "string")
     );
@@ -82,4 +79,19 @@ function isThemeValid(value: unknown): value is ThemeAPI {
 
 function isPixelString(value: unknown): value is string {
     return typeof value === "string" && /^(?:0|[1-9]\d*)(?:\.\d+)?px$/.test(value);
+}
+
+/** Requires each known field to be absent or well formed; unknown fields are ignored. */
+export function areColorsValid(tokenMap: TokenMap, value: unknown): boolean {
+    if (value === undefined) {
+        return true;
+    }
+    if (!isRecord(value)) {
+        return false;
+    }
+    return Object.entries(tokenMap).every(([field, tokenOrMap]) =>
+        typeof tokenOrMap === "string"
+            ? value[field] === undefined || isThemeColor(value[field])
+            : areColorsValid(tokenOrMap, value[field]),
+    );
 }

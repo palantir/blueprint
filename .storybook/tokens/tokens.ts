@@ -30,6 +30,7 @@ const TOKEN_GROUP_CONFIG = [
     { initialCollapsed: false, label: "Intent", tokenPrefix: "--bp-intent-" },
     { initialCollapsed: true, label: "Typography", tokenPrefix: "--bp-typography-" },
     { initialCollapsed: true, label: "Emphasis", tokenPrefix: "--bp-emphasis-" },
+    { initialCollapsed: true, label: "Components", tokenPrefix: "--bp6-button-" },
 ] as const;
 
 export const TOKEN_VALUES_REQUESTED = "blueprint/tokens/values-requested";
@@ -113,6 +114,12 @@ export const TOKEN_CONFIG = {
     "--bp-intent-danger-active": colorTokenEditor(resolveColorTokenValue(INTENT_TOKENS.danger.active.$value)),
     "--bp-intent-danger-disabled": colorTokenEditor(resolveColorTokenValue(INTENT_TOKENS.danger.disabled.$value)),
     "--bp-intent-danger-foreground": colorTokenEditor(resolveColorTokenValue(INTENT_TOKENS.danger.foreground.$value)),
+    "--bp-typography-line-height-default": rangeTokenEditor({
+        control: { max: 2, min: 1, step: 0.05 },
+        toControlValue: value => Number.parseFloat(value),
+        toCssValue: value => `${value}`,
+        type: "range",
+    }),
     "--bp-typography-color-muted": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-muted"]),
     "--bp-typography-color-default-rest": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].rest),
     "--bp-typography-color-default-hover": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-default"].hover),
