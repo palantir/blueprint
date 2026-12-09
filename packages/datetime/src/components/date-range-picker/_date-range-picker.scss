@@ -158,6 +158,8 @@
 
       &:hover {
         background-color: $dark-daterangepicker-range-background-color-selected-hover;
+        // primary-hover fails WCAG AA (4.5:1) on this darker background in dark mode; primary-active is lighter
+        color: var(--bp-typography-color-primary-active, #{$blue5});
       }
     }
   }
