@@ -24,16 +24,22 @@ Surface tokens control the structural and spatial properties shared across compo
 
 Key surface tokens used throughout components:
 
-| Token                                                   | Value                              | Purpose                                                                                                   |
-| ------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `--bp-surface-spacing`                                  | `4px`                              | Base spacing unit. Components multiply this (e.g. `calc(var(--bp-surface-spacing) * 2)` for 8px padding). |
-| `--bp-surface-border-width`                             | `1px`                              | Consistent border width for all bordered elements.                                                        |
-| `--bp-surface-border-radius`                            | `4px`                              | Shared corner radius.                                                                                     |
-| `--bp-surface-border-color-default`                     | `intent.default.rest` at 12% alpha | Subtle border for default states.                                                                         |
-| `--bp-surface-border-color-strong`                      | `intent.default.rest` at 25% alpha | More prominent border for outlined elements.                                                              |
-| `--bp-surface-shadow-0` through `--bp-surface-shadow-4` | Multi-layer box shadows            | Five elevation levels, from flat (0) to maximum depth (4).                                                |
+| Token                                                   | Value                                   | Purpose                                                                                                   |
+| ------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `--bp-surface-spacing`                                  | `4px`                                   | Base spacing unit. Components multiply this (e.g. `calc(var(--bp-surface-spacing) * 2)` for 8px padding). |
+| `--bp-surface-border-width`                             | `1px`                                   | Consistent border width for all bordered elements.                                                        |
+| `--bp-surface-border-radius`                            | `4px`                                   | Shared corner radius.                                                                                     |
+| `--bp-surface-border-color-default`                     | Light: black at 10%; dark: white at 15% | Subtle border for default states.                                                                         |
+| `--bp-surface-border-color-strong`                      | Light: black at 12%; dark: white at 17% | More prominent border for outlined elements.                                                              |
+| `--bp-surface-shadow-0` through `--bp-surface-shadow-4` | Multi-layer box shadows                 | Five elevation levels, from flat (0) to maximum depth (4).                                                |
 
-Surface tokens adapt automatically by theme. In light mode, borders derive from the default intent color with low opacity over a light background. In dark mode, the same tokens switch to white-based borders with inset highlights and deeper black shadows — without any component code changing.
+Border tokens use `palette.black` (`#111418`) in light mode and `palette.white` (`#FFFFFF`) in dark mode. Their colors are independent of the default intent. Components may apply additional color mixing; updating a border token does not change those component rules. Review the effects in Storybook under **Theming → Borders → Light / Dark**.
+
+### Dialog and popover shadows
+
+`--bp-surface-shadow-dialog` and `--bp-surface-shadow-popover` can override their component shadows at runtime. They are unset by default: each component falls back to its existing light or dark Sass recipe, including custom Sass overrides. Popover submenus use the same override. Tooltip shadows and popover arrows keep their existing rules.
+
+Try the shared elevation 3 recipe in **Theming → Shadows → Light / Dark** using the menu and dialog switch. For a later visual update, set these variables per theme, for example `--bp-surface-shadow-dialog: var(--bp-surface-shadow-3)`.
 
 ### Surface background colors, layers, and layer overrides
 

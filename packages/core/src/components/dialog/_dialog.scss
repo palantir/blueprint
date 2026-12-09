@@ -44,7 +44,7 @@ $dialog-padding: calc(var(--bp-surface-spacing) * 4) !default;
 .#{$ns}-dialog {
   background: $dialog-background-color;
   border-radius: $dialog-border-radius;
-  box-shadow: $pt-dialog-box-shadow;
+  box-shadow: var(--bp-surface-shadow-dialog, #{$pt-dialog-box-shadow});
   display: flex;
   flex-direction: column;
   margin: $dialog-margin;
@@ -59,7 +59,7 @@ $dialog-padding: calc(var(--bp-surface-spacing) * 4) !default;
   &.#{$ns}-dark,
   .#{$ns}-dark & {
     background: $pt-dark-app-background-color;
-    box-shadow: $pt-dark-dialog-box-shadow;
+    box-shadow: var(--bp-surface-shadow-dialog, #{$pt-dark-dialog-box-shadow});
     color: $pt-dark-text-color;
   }
 

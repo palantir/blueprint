@@ -18,7 +18,6 @@
   .#{$ns}-dark & {
     // stylelint-disable-next-line function-no-unknown
     background-color: oklch(from var(--bp-intent-default-rest) calc(l * 0.54) calc(c * 0.481) h);
-    box-shadow: var(--bp-surface-shadow-0);
   }
 
   // High contrast mode hides box-shadows, so we need to use a border instead
