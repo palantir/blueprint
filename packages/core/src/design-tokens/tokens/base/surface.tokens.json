@@ -3,18 +3,18 @@
         "border-color": {
             "$type": "color",
             "default": {
-                "$value": "{intent.default.rest}",
+                "$value": "{palette.black}",
                 "$extensions": {
                     "com.blueprint.derive": {
-                        "alpha": 0.12
+                        "alpha": 0.1
                     }
                 }
             },
             "strong": {
-                "$value": "{intent.default.rest}",
+                "$value": "{palette.black}",
                 "$extensions": {
                     "com.blueprint.derive": {
-                        "alpha": 0.25
+                        "alpha": 0.12
                     }
                 }
             }
