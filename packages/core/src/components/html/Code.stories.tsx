@@ -62,8 +62,9 @@ export const ContextExample: Story = {
             </div>
             <div>
                 <StoryLabel title="Running text" />
-                {/* eslint-disable @blueprintjs/html-components -- Code and Pre would mask the running-text
-                    selectors since they use Classes.CODE and Classes.CODE_BLOCK, which have the same styles. */}
+                {/* eslint-disable @blueprintjs/html-components -- Rendered Markdown produces plain <code> and <pre>,
+                    which only RUNNING_TEXT styles. Code and Pre add their own classes, so they would stay styled
+                    even if the RUNNING_TEXT styles broke. */}
                 <div className={Classes.RUNNING_TEXT}>
                     <p>
                         Call <code>{args.children}</code> before rendering.
