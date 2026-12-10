@@ -37,7 +37,6 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {};
 
-/* eslint-disable @blueprintjs/html-components */
 /**
  * Contexts that restyle code: links, code blocks, running text (rendered Markdown, which uses plain HTML elements),
  * and tooltips, which use the opposite theme's background.
@@ -63,6 +62,8 @@ export const ContextExample: Story = {
             </div>
             <div>
                 <StoryLabel title="Running text" />
+                {/* eslint-disable @blueprintjs/html-components -- Code and Pre would mask the running-text
+                    selectors since they use Classes.CODE and Classes.CODE_BLOCK, which have the same styles. */}
                 <div className={Classes.RUNNING_TEXT}>
                     <p>
                         Call <code>{args.children}</code> before rendering.
@@ -71,6 +72,7 @@ export const ContextExample: Story = {
                         <code>{args.children}</code>
                     </pre>
                 </div>
+                {/* eslint-enable @blueprintjs/html-components */}
             </div>
             {/* Reserve space so the open tooltip stays within the snapshot bounds */}
             <div style={{ paddingBottom: 60 }}>
@@ -90,4 +92,3 @@ export const ContextExample: Story = {
         </Flex>
     ),
 };
-/* eslint-enable @blueprintjs/html-components */
