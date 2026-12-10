@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
+import { fireEvent, render as renderWithTestingLibrary, screen } from "@testing-library/react";
 import { addDays, format, parse } from "date-fns";
 import enUSLocale from "date-fns/locale/en-US";
 import { mount, type ReactWrapper } from "enzyme";
+import { useState } from "react";
 import { type DayModifiers, DayPicker, type ModifiersClassNames } from "react-day-picker";
 
 import { Button, Classes as CoreClasses, Menu, MenuItem } from "@blueprintjs/core";
@@ -1298,7 +1300,7 @@ describe("<DateRangePicker>", () => {
 
             dateRange.left.clickDay(10);
             dateRange.setTimeInput("minute", "right", 45);
-            const [start, end] = dateRange.wrapper.state("value");
+            const [start, end] = onChangeSpy.mock.lastCall?.[0] ?? [null, null];
 
             expect(start).not.toBeNull();
             expect(end).not.toBeNull();
@@ -1490,6 +1492,164 @@ describe("<DateRangePicker>", () => {
         };
         /* eslint-enable sort-keys */
         return harness;
+    }
+});
+
+describe("<DateRangePicker> single-day time selection", () => {
+    const selectedDate = new Date(2024, 0, 10);
+    const defaultTime = new Date(2024, 0, 10, 17);
+    const multiDayRange: DateRange = [new Date(2024, 0, 10, 9), new Date(2024, 0, 12, 17)];
+    const pickerProps: DateRangePickerProps = {
+        allowSingleDayRange: true,
+        defaultValue: [new Date(2024, 0, 10, 8), null],
+        initialMonth: selectedDate,
+        locale: enUSLocale,
+        shortcuts: false,
+        singleMonthOnly: true,
+        timePickerProps: { defaultValue: defaultTime },
+        timePrecision: "minute",
+    };
+
+    it.each([false, true])(
+        "completes a clicked date after a time edit and extends it (controlled=%s)",
+        async isControlled => {
+            const onChange = vi.fn<(range: DateRange) => void>();
+            renderWithTestingLibrary(
+                <StatefulPicker initialValue={[null, null]} isControlled={isControlled} onChange={onChange} />,
+            );
+
+            fireEvent.click(await screen.findByRole("gridcell", { name: "10" }));
+            expect(onChange).toHaveBeenLastCalledWith([selectedDate, null]);
+
+            changeHour(0, 9);
+            expect(onChange).toHaveBeenLastCalledWith([new Date(2024, 0, 10, 9), defaultTime]);
+
+            fireEvent.click(screen.getByRole("gridcell", { name: "12" }));
+            expect(onChange).toHaveBeenLastCalledWith([new Date(2024, 0, 10, 9), new Date(2024, 0, 12, 17)]);
+        },
+    );
+
+    it.each([false, true])(
+        "completes a newly clicked date when the clocks differ and extends it (controlled=%s)",
+        isControlled => {
+            const onChange = vi.fn<(range: DateRange) => void>();
+            renderWithTestingLibrary(
+                <StatefulPicker initialValue={multiDayRange} isControlled={isControlled} onChange={onChange} />,
+            );
+
+            fireEvent.click(screen.getByRole("gridcell", { name: "14" }));
+            expect(onChange).toHaveBeenLastCalledWith([new Date(2024, 0, 14, 9), new Date(2024, 0, 14, 17)]);
+
+            fireEvent.click(screen.getByRole("gridcell", { name: "16" }));
+            expect(onChange).toHaveBeenLastCalledWith([new Date(2024, 0, 14, 9), new Date(2024, 0, 16, 17)]);
+        },
+    );
+
+    it.each([
+        { remainingDay: 10, selectedDay: 12 },
+        { remainingDay: 12, selectedDay: 10 },
+    ])("completes the remaining day after deselecting $selectedDay", ({ remainingDay, selectedDay }) => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderWithTestingLibrary(<DateRangePicker {...pickerProps} defaultValue={multiDayRange} onChange={onChange} />);
+
+        fireEvent.click(screen.getByRole("gridcell", { name: selectedDay.toString() }));
+
+        expect(onChange).toHaveBeenLastCalledWith([
+            new Date(2024, 0, remainingDay, 9),
+            new Date(2024, 0, remainingDay, 17),
+        ]);
+    });
+
+    it.each<{
+        description: string;
+        expectedRange: DateRange;
+        hour: number;
+        index: number;
+        props: DateRangePickerProps;
+    }>([
+        {
+            description: "keeps equal times partial",
+            expectedRange: [defaultTime, null],
+            hour: 17,
+            index: 0,
+            props: {},
+        },
+        {
+            description: "keeps a start edited after the displayed end partial",
+            expectedRange: [new Date(2024, 0, 10, 18), null],
+            hour: 18,
+            index: 0,
+            props: {},
+        },
+        {
+            description: "keeps a missing end edited before the start partial",
+            expectedRange: [new Date(2024, 0, 10, 8), null],
+            hour: 7,
+            index: 1,
+            props: {},
+        },
+        {
+            description: "keeps single-day-disabled ranges partial",
+            expectedRange: [new Date(2024, 0, 10, 9), null],
+            hour: 9,
+            index: 0,
+            props: { allowSingleDayRange: false },
+        },
+    ])("$description", ({ expectedRange, hour, index, props }) => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderWithTestingLibrary(<DateRangePicker {...pickerProps} {...props} onChange={onChange} />);
+
+        changeHour(index, hour);
+
+        expect(onChange).toHaveBeenLastCalledWith(expectedRange);
+    });
+
+    it("keeps a clicked date partial when the clocks aren't shown", () => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderWithTestingLibrary(
+            <DateRangePicker
+                {...pickerProps}
+                defaultValue={multiDayRange}
+                onChange={onChange}
+                timePickerProps={undefined}
+                timePrecision={undefined}
+            />,
+        );
+
+        fireEvent.click(screen.getByRole("gridcell", { name: "14" }));
+
+        expect(onChange).toHaveBeenLastCalledWith([new Date(2024, 0, 14, 9), null]);
+    });
+
+    function StatefulPicker({
+        initialValue,
+        isControlled,
+        onChange,
+    }: {
+        initialValue: DateRange;
+        isControlled: boolean;
+        onChange: (range: DateRange) => void;
+    }) {
+        const [value, setValue] = useState(initialValue);
+        return (
+            <DateRangePicker
+                {...pickerProps}
+                defaultValue={isControlled ? undefined : initialValue}
+                onChange={range => {
+                    if (isControlled) {
+                        setValue(range);
+                    }
+                    onChange(range);
+                }}
+                value={isControlled ? value : undefined}
+            />
+        );
+    }
+
+    function changeHour(index: number, hour: number) {
+        const input = screen.getAllByLabelText("hours (24hr clock)")[index];
+        fireEvent.change(input, { target: { value: hour.toString() } });
+        fireEvent.blur(input);
     }
 });
 
