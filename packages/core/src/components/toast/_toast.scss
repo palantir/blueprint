@@ -156,8 +156,7 @@ $toast-intent-colors: (
   &.#{$ns}-dark,
   .#{$ns}-dark & {
     background-color: var(--bp-palette-dark-gray-4);
-    // TODO: use var(--bp-surface-shadow-3) after #8515
-    box-shadow: $pt-dark-toast-box-shadow;
+    box-shadow: var(--bp-surface-shadow-3);
 
     // increase contrast for default intent in dark mode
     .#{$ns}-button .#{$ns}-icon {
@@ -213,8 +212,7 @@ $toast-intent-colors: (
   right: 0;
 
   // #975 ensure toasts are on top of everything (esp dialogs)
-  // TODO: use var(--bp-z-index-toast) after #8517
-  z-index: $pt-z-index-overlay * 2;
+  z-index: var(--bp-z-index-toast);
 
   &.#{$ns}-toast-container-in-portal {
     position: fixed;
