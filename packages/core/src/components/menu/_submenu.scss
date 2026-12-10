@@ -46,7 +46,7 @@
     padding: 0 var(--bp-surface-spacing);
 
     > .#{$ns}-popover-content {
-      box-shadow: $pt-popover-box-shadow;
+      box-shadow: var(--bp-surface-shadow-3);
     }
 
     .#{$ns}-dark &,
@@ -54,7 +54,10 @@
       box-shadow: none;
 
       > .#{$ns}-popover-content {
-        box-shadow: $pt-dark-popover-box-shadow;
+        // no token for the extra dark popover border
+        box-shadow:
+          0 0 0 1px $pt-dark-popover-border-color,
+          var(--bp-surface-shadow-3);
       }
     }
   }
