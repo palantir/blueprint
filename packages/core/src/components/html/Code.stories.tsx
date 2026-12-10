@@ -8,14 +8,12 @@ import { storybookLayoutDecorator, StoryLabel } from "@storybook-common";
 import { Flex } from "@blueprintjs/labs";
 
 import { Classes } from "../../common";
-import { Button } from "../button/buttons";
 import { Link } from "../link/link";
-import { Tooltip } from "../tooltip/tooltip";
 
 import { Code, Pre } from "./html";
 
 const meta: Meta<typeof Code> = {
-    title: "Core/Code",
+    title: "Core/HTML/Code",
     component: Code,
     decorators: [storybookLayoutDecorator],
     tags: ["autodocs"],
@@ -38,8 +36,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /**
- * Contexts that restyle code: links, code blocks, running text (rendered Markdown, which uses plain HTML elements),
- * and tooltips, which use the opposite theme's background.
+ * Contexts that restyle code: links, code blocks, and running text (rendered Markdown, which uses plain HTML
+ * elements).
  */
 export const ContextExample: Story = {
     name: "Context",
@@ -74,21 +72,6 @@ export const ContextExample: Story = {
                     </pre>
                 </div>
                 {/* eslint-enable @blueprintjs/html-components */}
-            </div>
-            {/* Reserve space so the open tooltip stays within the snapshot bounds */}
-            <div style={{ paddingBottom: 60 }}>
-                <StoryLabel title="In tooltip" />
-                <Tooltip
-                    content={
-                        <span>
-                            Run <Code {...args} />
-                        </span>
-                    }
-                    isOpen={true}
-                    placement="bottom-start"
-                >
-                    <Button text="Target" />
-                </Tooltip>
             </div>
         </Flex>
     ),
