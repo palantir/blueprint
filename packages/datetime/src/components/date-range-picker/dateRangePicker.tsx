@@ -167,7 +167,8 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         ) {
             // keep a one-day selection when the parent passes back the range it was completed to
             const value = this.props.value ?? NULL_RANGE;
-            if (!isSameDateTimeRange(value, this.getCompletedRange(this.state.value))) {
+            const singleDayRange = this.getSingleDayRange(this.state.value);
+            if (singleDayRange == null || !isSameDateTimeRange(value, singleDayRange)) {
                 this.setState({ value });
             }
         }
@@ -282,9 +283,9 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         const newTimeRange: DateRange = [time[0], time[1]];
         newTimeRange[dateIndex] = newTime;
 
-        const completedRange = this.getCompletedRange(newDateRange, newTimeRange);
-        this.props.onChange?.(completedRange);
-        this.setState({ time: completedRange === newDateRange ? newTimeRange : completedRange, value: newDateRange });
+        const singleDayRange = this.getSingleDayRange(newDateRange, newTimeRange);
+        this.props.onChange?.(singleDayRange ?? newDateRange);
+        this.setState({ time: singleDayRange ?? newTimeRange, value: newDateRange });
     };
 
     // When a user sets the time value before choosing a date, we need to pick a date for them
@@ -438,23 +439,20 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
     private updateSelectedRange = (selectedRange: DateRange, selectedTimeRange: DateRange = this.state.time) => {
         selectedRange[0] = DateUtils.getDateTime(selectedRange[0], selectedTimeRange[0]);
         selectedRange[1] = DateUtils.getDateTime(selectedRange[1], selectedTimeRange[1]);
-        const completedRange = this.getCompletedRange(selectedRange, selectedTimeRange);
+        const singleDayRange = this.getSingleDayRange(selectedRange, selectedTimeRange);
 
-        if (this.props.value == null || completedRange !== selectedRange) {
-            // uncontrolled range selection, or a one-day selection that onChange receives as a completed range
-            this.setState({
-                time: completedRange === selectedRange ? selectedTimeRange : completedRange,
-                value: selectedRange,
-            });
+        if (this.props.value == null || singleDayRange != null) {
+            // uncontrolled range selection, or a one-day selection that onChange receives as a single-day range
+            this.setState({ time: singleDayRange ?? selectedTimeRange, value: selectedRange });
         }
-        this.props.onChange?.(completedRange);
+        this.props.onChange?.(singleDayRange ?? selectedRange);
     };
 
     // with one day selected, the range on that day between the displayed start and end times, if they're in order
-    private getCompletedRange(range: DateRange, timeRange = this.state.time): DateRange {
+    private getSingleDayRange(range: DateRange, timeRange = this.state.time): DateRange | null {
         const date = (range[0] == null) !== (range[1] == null) ? (range[0] ?? range[1]) : null;
         if (!this.props.allowSingleDayRange || !this.isShowingTimePickers() || date == null) {
-            return range;
+            return null;
         }
 
         const {
@@ -465,7 +463,7 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
         const startTime = DateUtils.getTimeInRange(timeRange[0] ?? defaultValue ?? minTime, minTime, maxTime);
         const endTime = DateUtils.getTimeInRange(timeRange[1] ?? defaultValue ?? minTime, minTime, maxTime);
         return DateUtils.isTimeSameOrAfter(startTime, endTime)
-            ? range
+            ? null
             : [DateUtils.getDateTime(date, startTime), DateUtils.getDateTime(date, endTime)];
     }
 }
