@@ -4,6 +4,24 @@
 @import "@blueprintjs/icons/lib/scss/variables";
 @import "../../common/variables";
 
+// Renders an inlined SVG icon as a mask, so `$color` can be a CSS variable that follows the theme.
+// `svg-icon()` bakes its fill into the data URI; the mask only uses the icon's shape.
+
+@mixin svg-icon-mask($path, $color) {
+  background-color: $color;
+  mask-image: svg-icon(
+    $path,
+    (
+      path: (
+        fill: $black,
+      ),
+    )
+  );
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
 .#{$ns}-breadcrumbs {
   align-items: center;
   cursor: default;
@@ -21,14 +39,7 @@
     display: flex;
 
     &::after {
-      background: svg-icon(
-        "next/outlined/chevron-right.svg",
-        (
-          path: (
-            fill: $pt-icon-color,
-          ),
-        )
-      );
+      @include svg-icon-mask("next/outlined/chevron-right.svg", var(--bp-typography-color-muted));
       content: "";
       display: block;
       height: $pt-icon-size-standard;
@@ -52,7 +63,7 @@
 
 .#{$ns}-breadcrumb,
 .#{$ns}-breadcrumbs-collapsed {
-  color: $pt-text-color-muted;
+  color: var(--bp-typography-color-muted);
 }
 
 .#{$ns}-breadcrumb {
@@ -61,7 +72,7 @@
   }
 
   &.#{$ns}-disabled {
-    color: $pt-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled);
     cursor: not-allowed;
   }
 
@@ -84,7 +95,7 @@
 }
 
 button.#{$ns}-breadcrumb:hover:not(:disabled) {
-  color: $pt-link-color;
+  color: var(--bp-typography-color-primary-hover);
 }
 
 .#{$ns}-breadcrumb-current {
@@ -108,15 +119,7 @@ button.#{$ns}-breadcrumb:hover:not(:disabled) {
   vertical-align: text-bottom;
 
   &::before {
-    background: svg-icon(
-        "next/outlined/dots-three.svg",
-        (
-          path: (
-            fill: $pt-icon-color,
-          ),
-        )
-      )
-      center no-repeat;
+    @include svg-icon-mask("next/outlined/dots-three.svg", var(--bp-typography-color-muted));
     content: "";
     display: block;
     height: $pt-icon-size-standard;
@@ -125,59 +128,33 @@ button.#{$ns}-breadcrumb:hover:not(:disabled) {
 
   &:hover {
     background: color-mix(in srgb, var(--bp-palette-gray-3) 30%, transparent);
-    color: $pt-text-color;
+    color: var(--bp-typography-color-default-rest);
     text-decoration: none;
   }
 }
 
+// Tokens already follow the theme; these rules only match the specificity of `.#{$ns}-dark a`.
+// TODO: remove the color overrides once https://github.com/palantir/blueprint/pull/8419 merges.
 .#{$ns}-dark {
   .#{$ns}-breadcrumb,
   .#{$ns}-breadcrumbs-collapsed {
-    color: $pt-dark-text-color-muted;
-  }
-
-  .#{$ns}-breadcrumbs > li::after {
-    background: svg-icon(
-      "next/outlined/chevron-right.svg",
-      (
-        path: (
-          fill: $pt-dark-icon-color,
-        ),
-      )
-    );
-    color: $pt-dark-icon-color;
+    color: var(--bp-typography-color-muted);
   }
 
   .#{$ns}-breadcrumb.#{$ns}-disabled {
-    color: $pt-dark-text-color-disabled;
-  }
-
-  button.#{$ns}-breadcrumb:hover:not(:disabled) {
-    color: $pt-dark-link-color;
+    color: var(--bp-typography-color-default-disabled);
   }
 
   .#{$ns}-breadcrumb-current {
-    color: $pt-dark-text-color;
+    color: var(--bp-typography-color-default-rest);
   }
 
   .#{$ns}-breadcrumbs-collapsed {
     background: color-mix(in srgb, var(--bp-palette-gray-3) 20%, transparent);
 
-    &::before {
-      background: svg-icon(
-          "next/outlined/dots-three.svg",
-          (
-            path: (
-              fill: $pt-dark-icon-color,
-            ),
-          )
-        )
-        center no-repeat;
-    }
-
     &:hover {
       background: color-mix(in srgb, var(--bp-palette-gray-3) 30%, transparent);
-      color: $pt-dark-text-color;
+      color: var(--bp-typography-color-default-rest);
     }
   }
 }

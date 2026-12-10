@@ -105,6 +105,32 @@ export const OverflowExample: Story = {
     ),
 };
 
+const handleClick = () => {
+    // no-op: an `onClick` without an `href` renders the breadcrumb as a `<button>`
+};
+
+const BUTTON_ITEMS: BreadcrumbProps[] = [
+    { text: "Home", onClick: handleClick, icon: "home" },
+    { text: "Projects", onClick: handleClick, icon: "projects" },
+    { text: "Archived", onClick: handleClick, disabled: true },
+    { text: "Breadcrumbs" },
+];
+
+/**
+ * Breadcrumbs with only an `onClick` render as buttons instead of links.
+ */
+export const ButtonsExample: Story = {
+    name: "Buttons",
+    args: {
+        items: BUTTON_ITEMS,
+    },
+    render: ({ width, ...args }) => (
+        <div style={{ width }}>
+            <Breadcrumbs {...args} />
+        </div>
+    ),
+};
+
 /**
  * Interactive playground with all props toggleable via Storybook controls.
  */
