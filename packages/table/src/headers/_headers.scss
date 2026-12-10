@@ -300,7 +300,7 @@ $dark-selectable-header-menu-selected-hover-background: menu-background(
       right: calc($cell-padding-horizontal * -1 + $cell-border-width - 1px);
       // The shorthand makes this hard to read.
       /* stylelint-disable-next-line declaration-block-no-redundant-longhand-properties */
-      top: calc($cell-border-width - #{$cell-padding-vertical + 0px} - 2px);
+      top: calc($cell-border-width - #{$cell-padding-vertical + 2px});
     }
 
     &:not(.#{$ns}-editable-editing)::before {
@@ -315,7 +315,7 @@ $dark-selectable-header-menu-selected-hover-background: menu-background(
         right: calc($cell-padding-horizontal * -1 + $cell-border-width);
         // The shorthand makes this hard to read.
         /* stylelint-disable-next-line declaration-block-no-redundant-longhand-properties */
-        top: calc($cell-border-width - #{$cell-padding-vertical + 0px} - 1px);
+        top: calc($cell-border-width - #{$cell-padding-vertical + 1px});
       }
 
       &.#{$ns}-table-editable-text {
