@@ -32,7 +32,7 @@
       content: "";
       display: block;
       height: $pt-icon-size-standard;
-      margin: 0 $pt-spacing;
+      margin: 0 var(--bp-surface-spacing);
       width: $pt-icon-size-standard;
     }
 
@@ -66,8 +66,25 @@
   }
 
   .#{$ns}-icon {
-    margin-right: $pt-spacing;
+    margin-right: var(--bp-surface-spacing);
   }
+}
+
+:where(button.#{$ns}-breadcrumb) {
+  appearance: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+  padding: 0;
+  text-align: inherit;
+  text-transform: inherit;
+}
+
+button.#{$ns}-breadcrumb:hover:not(:disabled) {
+  color: $pt-link-color;
 }
 
 .#{$ns}-breadcrumb-current {
@@ -82,12 +99,12 @@
 }
 
 .#{$ns}-breadcrumbs-collapsed {
-  background: rgba($gray3, 0.15);
+  background: color-mix(in srgb, var(--bp-palette-gray-3) 15%, transparent);
   border: none;
   border-radius: var(--bp-surface-border-radius);
   cursor: pointer;
-  margin-right: $pt-spacing * 0.5;
-  padding: 1px $pt-spacing;
+  margin-right: calc(var(--bp-surface-spacing) * 0.5);
+  padding: 1px var(--bp-surface-spacing);
   vertical-align: text-bottom;
 
   &::before {
@@ -107,7 +124,7 @@
   }
 
   &:hover {
-    background: rgba($gray3, 0.3);
+    background: color-mix(in srgb, var(--bp-palette-gray-3) 30%, transparent);
     color: $pt-text-color;
     text-decoration: none;
   }
@@ -135,12 +152,16 @@
     color: $pt-dark-text-color-disabled;
   }
 
+  button.#{$ns}-breadcrumb:hover:not(:disabled) {
+    color: $pt-dark-link-color;
+  }
+
   .#{$ns}-breadcrumb-current {
     color: $pt-dark-text-color;
   }
 
   .#{$ns}-breadcrumbs-collapsed {
-    background: rgba($gray3, 0.2);
+    background: color-mix(in srgb, var(--bp-palette-gray-3) 20%, transparent);
 
     &::before {
       background: svg-icon(
@@ -155,7 +176,7 @@
     }
 
     &:hover {
-      background: rgba($gray3, 0.3);
+      background: color-mix(in srgb, var(--bp-palette-gray-3) 30%, transparent);
       color: $pt-dark-text-color;
     }
   }

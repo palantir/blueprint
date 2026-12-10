@@ -19,7 +19,7 @@ import classNames from "classnames";
 import { type ActionProps, Classes, DISPLAYNAME_PREFIX, type LinkProps } from "../../common";
 import { Icon } from "../icon/icon";
 
-export interface BreadcrumbProps extends ActionProps<HTMLAnchorElement>, LinkProps {
+export interface BreadcrumbProps extends ActionProps<HTMLAnchorElement | HTMLButtonElement>, LinkProps {
     children?: React.ReactNode;
 
     /** Whether this breadcrumb is the current breadcrumb. */
@@ -30,6 +30,14 @@ export interface BreadcrumbProps extends ActionProps<HTMLAnchorElement>, LinkPro
      * text or children defined.
      */
     iconTitle?: string;
+
+    /**
+     * Click event handler. `currentTarget` is a `<button>` when only `onClick` is set, otherwise an `<a>`.
+     */
+    onClick?: React.MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
+
+    /** Focus event handler. `currentTarget` is a `<button>` when only `onClick` is set, otherwise an `<a>`. */
+    onFocus?: React.FocusEventHandler<HTMLAnchorElement | HTMLButtonElement>;
 }
 
 /**
@@ -58,6 +66,25 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = props => {
             </span>
         );
     }
+    if (props.href == null) {
+        // An <a> without href takes focus but is not activated by Enter or Space, so click-only
+        // breadcrumbs render as a native button, which is keyboard operable and supports `disabled`.
+        // See https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#onclick_events
+        return (
+            <button
+                className={classes}
+                disabled={props.disabled}
+                onClick={props.onClick}
+                onFocus={props.onFocus}
+                type="button"
+            >
+                {icon}
+                {props.text}
+                {props.children}
+            </button>
+        );
+    }
+
     return (
         <a
             className={classes}

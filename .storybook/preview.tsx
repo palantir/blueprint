@@ -72,8 +72,12 @@ const preview: Preview = {
     ],
 
     initialGlobals: {
+        generatorInputs: {},
         theme: "light",
-        tokenOverrides: {},
+        tokenOverrides: {
+            dark: {},
+            light: {},
+        },
     },
 };
 

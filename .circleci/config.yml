@@ -227,12 +227,34 @@ jobs:
       - attach_workspace: { at: "." }
       - run:
           # Checks for the project token for Chromatic, which is not available to forked repos
-          name: Check chromatic project token available
+          name: Run Chromatic when requested
           command: |
-            if [ -z "$CHROMATIC_PROJECT_TOKEN" ]; then
+            set -euo pipefail
+
+            if [ -z "${CHROMATIC_PROJECT_TOKEN:-}" ]; then
               echo "Skipping Chromatic (no project token — likely a fork build)"
               exit 0
             fi
+
+            if [ "$CIRCLE_BRANCH" != "develop" ] && [ "<< pipeline.parameters.run-chromatic >>" != "true" ]; then
+              # Look up the PR now: it or its label may have been added after this pipeline started.
+              prs=$(curl --fail --silent --show-error --retry 2 --max-time 30 --get \
+                --data-urlencode "head=palantir:$CIRCLE_BRANCH" \
+                --data "state=open" --data "per_page=100" \
+                https://api.github.com/repos/palantir/blueprint/pulls)
+              requested=$(printf '%s' "$prs" | jq --arg sha "$CIRCLE_SHA1" '
+                any(.[];
+                  .head.repo.full_name == "palantir/blueprint" and .head.sha == $sha
+                  and any(.labels[]; .name == "visual-test")
+                )
+              ')
+              if [ "$requested" != "true" ]; then
+                echo "Skipping Chromatic (no open visual-test PR for this commit)."
+                echo "If the label is added later, rerun the workflow from start or push another commit."
+                exit 0
+              fi
+            fi
+
             pnpm exec chromatic --storybook-build-dir storybook-static --exit-zero-on-changes --only-changed --trace-changed
 
   deploy-preview:
@@ -245,7 +267,6 @@ jobs:
       - store_artifacts: { path: packages/table-dev-app/dist }
       - store_artifacts: { path: packages/demo-app/dist }
       - store_artifacts: { path: storybook-static }
-      - run: ./scripts/submit-preview-comment.sh
 
   store-packages:
     docker: *docker-node-image
@@ -298,20 +319,17 @@ workflows:
           requires: [compile]
       - chromatic:
           requires: [dist]
-          filters:
-            branches:
-              only: develop
       - deploy-preview:
           requires: [dist]
       - store-packages:
           requires: [dist]
       - deploy-npm:
           requires: [dist, lint, test-node-libs, type-check-icons, test-react-18, test-iso-react-18]
+          context: trusted-publishing-guard
           filters:
             branches:
               only:
                 - develop
-                - next
                 - /^release\/.*/
   chromatic-on-demand:
     when: << pipeline.parameters.run-chromatic >>

@@ -10,7 +10,7 @@
 
 .#{$ns}-datepicker {
   background: $datepicker-background-color;
-  border-radius: var(--bp-surface-border-radius);
+  border-radius: var(--bp-surface-border-radius, #{$pt-border-radius});
   display: flex;
   padding: $datepicker-padding;
   position: relative;
@@ -35,12 +35,12 @@
 
     // create space between months (selector matches all but first month)
     & + & {
-      margin-left: $pt-spacing * 2;
+      margin-left: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 2);
     }
   }
 
   .rdp-caption {
-    border-bottom: solid 1px $pt-divider-black;
+    border-bottom: solid 1px var(--bp-surface-divider-color, #{$pt-divider-black});
     padding-bottom: $datepicker-padding;
   }
 
@@ -58,15 +58,15 @@
   }
 
   .rdp-weeknumber {
-    color: $pt-text-color-muted;
+    color: var(--bp-typography-color-muted, #{$pt-text-color-muted});
   }
 
   .rdp-day {
-    border-radius: var(--bp-surface-border-radius);
+    border-radius: var(--bp-surface-border-radius, #{$pt-border-radius});
 
     // spelling out full name so these are equal specificity to pseudo-classes (.DayPicker-Day:hover)
     &.rdp-day_outside {
-      color: $pt-text-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$pt-text-color-disabled});
     }
 
     &.rdp-day_today {
@@ -79,7 +79,7 @@
       &:hover,
       &:focus {
         background: $datepicker-day-background-color-hover;
-        color: $pt-text-color;
+        color: var(--bp-typography-color-default-hover, #{$black});
       }
 
       &:active {
@@ -89,30 +89,30 @@
 
     &.rdp-day_disabled {
       background: none;
-      color: $pt-text-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$pt-text-color-disabled});
       cursor: not-allowed;
     }
 
     // selected styles should override disabled styles (this can happen when single day ranges are not allowed,
     // rdp applies "disabled" to the first selection in the range)
     &.rdp-day_selected {
-      background-color: $blue3;
-      border-radius: var(--bp-surface-border-radius);
-      color: $white;
+      background-color: var(--bp-intent-primary-rest, #{$blue3});
+      border-radius: var(--bp-surface-border-radius, #{$pt-border-radius});
+      color: var(--bp-intent-primary-foreground, #{$white});
 
       &:hover {
-        background-color: $blue2;
-        color: $white;
+        background-color: var(--bp-intent-primary-hover, #{$blue2});
+        color: var(--bp-intent-primary-foreground, #{$white});
       }
 
       &:active {
-        background-color: $blue1;
+        background-color: var(--bp-intent-primary-active, #{$blue1});
       }
     }
   }
 
   &.#{$ns}-datepicker-highlight-current-day .rdp-day.rdp-day_today {
-    border: 1px solid $pt-divider-black;
+    border: 1px solid var(--bp-surface-divider-color, #{$pt-divider-black});
   }
 
   &.#{$ns}-datepicker-reverse-month-and-year .rdp-caption_dropdowns {
@@ -124,11 +124,11 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: $pt-spacing;
+  gap: var(--bp-surface-spacing, #{$pt-spacing});
 
   > .#{$ns}-divider {
     margin: 0; // margin is already applied via flex gap
-    width: calc(100% - #{$datepicker-padding * 2});
+    width: calc(100% - $datepicker-padding * 2);
   }
 }
 
@@ -140,7 +140,7 @@
     padding-right: $pt-icon-size-standard;
 
     + .#{$ns}-icon {
-      right: $pt-spacing * 0.5;
+      right: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 0.5);
     }
   }
 }
@@ -153,54 +153,6 @@
 
 .#{$ns}-dark .#{$ns}-datepicker {
   background: $dark-datepicker-background-color;
-
-  .rdp-week-number {
-    color: $pt-dark-text-color-muted;
-  }
-
-  .rdp-day {
-    &.rdp-day_outside {
-      color: $pt-dark-text-color-disabled;
-    }
-
-    // need some extra specificity here to override rdp default styles
-    &:not([disabled], .rdp-day_selected) {
-      &:hover,
-      &:focus {
-        background: $dark-datepicker-day-background-color-hover;
-        color: $white;
-      }
-
-      &:active {
-        background: $dark-datepicker-day-background-color-active;
-      }
-    }
-
-    &.rdp-day_selected {
-      background-color: $blue3;
-
-      &:hover {
-        background-color: $blue2;
-      }
-
-      &:active {
-        background-color: $blue1;
-      }
-    }
-
-    &.rdp-day_disabled {
-      background: none;
-      color: $pt-dark-text-color-disabled;
-    }
-  }
-
-  &.#{$ns}-datepicker-highlight-current-day .rdp-day.rdp-day_today {
-    border: 1px solid $pt-dark-divider-white;
-  }
-
-  .#{$ns}-datepicker-footer {
-    border-top-color: $pt-dark-divider-black;
-  }
 }
 
 .#{$ns}-datepicker-timepicker-wrapper {

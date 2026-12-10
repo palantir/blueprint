@@ -21,7 +21,8 @@ Tokens are available as CSS custom properties on `:root`:
 | ----------- | -------------------- | --------------------------------------------------- |
 | Palette     | `--bp-palette-*`     | Raw color values (gray, blue, green, etc.)          |
 | Intent      | `--bp-intent-*`      | Semantic colors (primary, success, warning, danger) |
-| Surface     | `--bp-surface-*`     | Backgrounds, borders, shadows, spacing, z-index     |
+| Z-index     | `--bp-z-index-*`     | Named stacking layers                               |
+| Surface     | `--bp-surface-*`     | Backgrounds, borders, shadows, spacing              |
 | Typography  | `--bp-typography-*`  | Font families, sizes, weights, line heights, colors |
 | Iconography | `--bp-iconography-*` | Icon sizes and colors                               |
 | Emphasis    | `--bp-emphasis-*`    | Focus rings, transitions, easing                    |
@@ -36,7 +37,7 @@ pnpm run build:tokens  # Generate tokens
 
 ### Token Structure
 
-Tokens follow the [DTCG](https://tr.designtokens.org/format/) specification. Source files live in `tokens/base/` (5 files: palette, intent, surface, typography, emphasis) with theme overrides in `tokens/themes/` (which currently includes only dark tokens).
+Tokens follow the [DTCG](https://tr.designtokens.org/format/) specification. Source files live in `tokens/base/` (palette, intent, z-index, surface, typography, emphasis) with theme overrides in `tokens/themes/` (which currently includes only dark tokens).
 
 Each token uses these standard DTCG properties:
 
@@ -45,7 +46,14 @@ Each token uses these standard DTCG properties:
 | `$type`        | Data type: `color`, `dimension`, `shadow`, `fontFamily`, `fontWeight`, `number`, `duration`, `cubicBezier` |
 | `$value`       | The token value — a literal, a reference like `"{palette.blue.3}"`, or a complex object                    |
 | `$description` | Human-readable explanation                                                                                 |
+| `$deprecated`  | Marks a legacy token that should be replaced                                                               |
 | `$extensions`  | Custom Blueprint metadata                                                                                  |
+
+#### Z-index tokens
+
+Use the named stacking tokens: `--bp-z-index-base`, `--bp-z-index-content`, `--bp-z-index-overlay`, `--bp-z-index-dialog-header`, and `--bp-z-index-toast`. These correspond to the existing Sass stacking levels and the toast container.
+
+The older `--bp-surface-z-index-0` through `--bp-surface-z-index-4` and `--bp-surface-z-index-overlay` tokens are deprecated aliases. They remain available while consumers move to the named tokens.
 
 #### Custom extensions
 
@@ -62,7 +70,7 @@ Each token uses these standard DTCG properties:
 }
 ```
 
-Available derivation properties: `alpha`, `lightnessScale`, `chromaScale`, `lightnessOffset`, `chromaOffset`, `hueOffset`. These are applied during build to produce both a static hex fallback and a relative color syntax expression (`oklch(from ...)`).
+Available derivation properties: `alpha`, `lightnessScale`, `chromaScale`, `lightnessOffset`, `chromaOffset`, `hueOffset`. These are applied during build to produce both a static hex fallback and a dynamic color expression. Alpha-only derivations use `color-mix(in srgb, ..., transparent)`; channel adjustments use relative color syntax (`oklch(from ...)`) and include alpha there when needed.
 
 **`com.blueprint.role`** — assigns special build handling to a token. Currently one role exists:
 
@@ -82,7 +90,7 @@ Dark mode files in `tokens/themes/dark/` override base tokens by redefining `$va
 
 ### Browser Compatibility
 
-Some tokens use the CSS [relative color syntax](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors/Relative_colors) (`oklch(from ...)`) for deriving hover, active, and alpha-modified colors. This requires:
+Some tokens use CSS [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix) for transparency and [relative color syntax](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors/Relative_colors) (`oklch(from ...)`) for deriving hover and active colors. Relative color syntax requires:
 
 | Browser | Minimum Version |
 | ------- | --------------- |

@@ -19,17 +19,22 @@ const meta: Meta<typeof DateRangePicker> = {
     decorators: [storybookLayoutDecorator],
     tags: ["autodocs"],
     args: {
-        allowSingleDayRange: false,
-        contiguousCalendarMonths: true,
+        defaultValue: [new Date(2026, 0, 12), new Date(2026, 0, 20)],
+        initialMonth: new Date(2026, 0, 1),
         shortcuts: true,
         singleMonthOnly: false,
+        contiguousCalendarMonths: true,
+        allowSingleDayRange: false,
+        highlightCurrentDay: false,
     },
     argTypes: {
-        onChange: { action: "changed" },
-        timePrecision: {
-            control: "select",
-            options: [undefined, "minute", "second", "millisecond"],
-        },
+        shortcuts: { control: "boolean" },
+        singleMonthOnly: { control: "boolean" },
+        contiguousCalendarMonths: { control: "boolean" },
+        allowSingleDayRange: { control: "boolean" },
+        highlightCurrentDay: { control: "boolean" },
+        defaultValue: { table: { disable: true } },
+        initialMonth: { table: { disable: true } },
     },
 } satisfies Meta<typeof DateRangePicker>;
 
@@ -37,7 +42,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A basic date range picker.
+ * A basic date range picker with a preselected range.
  */
 export const Default: Story = {};
 
@@ -52,14 +57,17 @@ export const SingleDayTimeRange: Story = {
         allowSingleDayRange: true,
         shortcuts: false,
         singleMonthOnly: true,
-        timePickerProps: { defaultValue: new Date(2024, 0, 10, 17) },
+        timePickerProps: { defaultValue: new Date(2026, 0, 10, 17) },
         timePrecision: "minute",
+    },
+    argTypes: {
+        onChange: { action: "changed" },
     },
     render: args => <DateRangePickerWithValue {...args} />,
 };
 
 function DateRangePickerWithValue({ onChange, ...props }: ComponentProps<typeof DateRangePicker>) {
-    const [value, setValue] = useState<DateRange>([new Date(2024, 0, 10, 9), null]);
+    const [value, setValue] = useState<DateRange>([new Date(2026, 0, 10, 9), null]);
     const handleChange = useCallback(
         (range: DateRange) => {
             setValue(range);

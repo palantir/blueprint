@@ -18,7 +18,8 @@
         },
         "focus-color": {
             "$type": "color",
-            "$value": "{intent.primary.rest}"
+            "$value": "{typography.color-primary.rest}",
+            "$extensions": { "com.blueprint.derive": { "alpha": 0.752 } }
         },
         "focus-width": {
             "$type": "dimension",

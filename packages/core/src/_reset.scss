@@ -20,12 +20,12 @@ html {
 
 body {
   @include base-typography;
-  color: $pt-text-color;
+  color: var(--bp-typography-color-default-rest);
   font-family: var(--bp-typography-family-default);
 }
 
 p {
-  margin-bottom: $pt-spacing * 2;
+  margin-bottom: calc(var(--bp-surface-spacing) * 2);
   margin-top: 0;
 }
 

@@ -19,6 +19,24 @@
                 }
             }
         },
+        "divider-color": {
+            "$type": "color",
+            "$value": "{palette.black}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.15
+                }
+            }
+        },
+        "divider-color-muted": {
+            "$type": "color",
+            "$value": "{palette.black}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.1
+                }
+            }
+        },
         "border-width": {
             "$type": "dimension",
             "$value": {
@@ -44,7 +62,7 @@
                         "offsetY": { "value": 0, "unit": "px" },
                         "blur": { "value": 0, "unit": "px" },
                         "spread": { "value": 1, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.15 }
+                        "color": { "colorSpace": "srgb", "components": [0.0667, 0.0784, 0.0941], "alpha": 0.15 }
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
@@ -63,7 +81,7 @@
                         "offsetY": { "value": 0, "unit": "px" },
                         "blur": { "value": 0, "unit": "px" },
                         "spread": { "value": 1, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.1 }
+                        "color": { "colorSpace": "srgb", "components": [0.0667, 0.0784, 0.0941], "alpha": 0.1 }
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
@@ -89,7 +107,7 @@
                         "offsetY": { "value": 0, "unit": "px" },
                         "blur": { "value": 0, "unit": "px" },
                         "spread": { "value": 1, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.1 }
+                        "color": { "colorSpace": "srgb", "components": [0.0667, 0.0784, 0.0941], "alpha": 0.1 }
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
@@ -115,7 +133,7 @@
                         "offsetY": { "value": 0, "unit": "px" },
                         "blur": { "value": 0, "unit": "px" },
                         "spread": { "value": 1, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.1 }
+                        "color": { "colorSpace": "srgb", "components": [0.0667, 0.0784, 0.0941], "alpha": 0.1 }
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
@@ -141,7 +159,7 @@
                         "offsetY": { "value": 0, "unit": "px" },
                         "blur": { "value": 0, "unit": "px" },
                         "spread": { "value": 1, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.1 }
+                        "color": { "colorSpace": "srgb", "components": [0.0667, 0.0784, 0.0941], "alpha": 0.1 }
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
@@ -160,11 +178,36 @@
         },
         "z-index": {
             "$type": "number",
-            "0": { "$value": 0 },
-            "1": { "$value": 10 },
-            "2": { "$value": 20 },
-            "3": { "$value": 30 },
-            "4": { "$value": 40 }
+            "0": {
+                "$value": "{z-index.base}",
+                "$description": "Deprecated: use --bp-z-index-base instead.",
+                "$deprecated": true
+            },
+            "1": {
+                "$value": "{z-index.content}",
+                "$description": "Deprecated: use --bp-z-index-content instead.",
+                "$deprecated": true
+            },
+            "2": {
+                "$value": "{z-index.overlay}",
+                "$description": "Deprecated: use --bp-z-index-overlay instead.",
+                "$deprecated": true
+            },
+            "3": {
+                "$value": "{z-index.dialog-header}",
+                "$description": "Deprecated: use --bp-z-index-dialog-header instead.",
+                "$deprecated": true
+            },
+            "4": {
+                "$value": "{z-index.toast}",
+                "$description": "Deprecated: use --bp-z-index-toast instead.",
+                "$deprecated": true
+            },
+            "overlay": {
+                "$value": "{z-index.overlay}",
+                "$description": "Deprecated: use --bp-z-index-overlay instead.",
+                "$deprecated": true
+            }
         },
         "color-code": {
             "$type": "color",
