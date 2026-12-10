@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Menu, MenuItem } from "@blueprintjs/core";
+import { Classes, Menu, MenuItem } from "@blueprintjs/core";
 
 import { Cell } from "./cell/cell";
 import { Column } from "./column";
@@ -22,6 +22,7 @@ const ROWS = [
 
 interface ExampleTableProps {
     activeHeader?: boolean;
+    className?: string;
     selectedRegions?: Region[];
 }
 
@@ -54,10 +55,11 @@ function renderActiveHeader() {
     return <ColumnHeaderCell isActive={true} menuRenderer={renderHeaderMenu} name="Name" />;
 }
 
-function ExampleTable({ activeHeader = false, selectedRegions }: ExampleTableProps) {
+function ExampleTable({ activeHeader = false, className, selectedRegions }: ExampleTableProps) {
     return (
         <div style={{ height: 210, width: 650 }}>
             <Table
+                className={className}
                 defaultColumnWidth={150}
                 defaultRowHeight={30}
                 numRows={ROWS.length}
@@ -88,6 +90,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
     render: () => <ExampleTable />,
+};
+
+export const Striped: Story = {
+    render: () => <ExampleTable className={`${Classes.getClassNamespace()}-table-striped`} />,
 };
 
 export const SelectedCells: Story = {
