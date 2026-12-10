@@ -121,7 +121,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
   }
 
   &.#{$ns}-table-resize-vertical {
-    bottom: -$cell-border-width;
+    bottom: calc($cell-border-width * -1);
     cursor: $resize-vertical-cursor;
     right: 0;
     top: 0;
@@ -133,7 +133,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
     cursor: $resize-horizontal-cursor;
     height: $resize-handle-target-width;
     left: 0;
-    right: -$cell-border-width;
+    right: calc($cell-border-width * -1);
   }
 }
 
