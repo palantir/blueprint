@@ -77,7 +77,8 @@ $menu-z-index: $row-z-index + 1 !default;
   position: relative;
   z-index: $menu-z-index;
 
-  .#{$ns}-dark & {
+  .#{$ns}-dark &,
+  [data-bp-color-scheme="dark"] & {
     background-color: $dark-header-background-color;
   }
 }
@@ -92,7 +93,8 @@ $menu-z-index: $row-z-index + 1 !default;
   // make custom header content overlap table body
   z-index: $column-z-index;
 
-  .#{$ns}-dark & {
+  .#{$ns}-dark &,
+  [data-bp-color-scheme="dark"] & {
     background-color: $dark-header-background-color;
     color: $dark-column-header-text-color;
   }
@@ -110,7 +112,8 @@ $menu-z-index: $row-z-index + 1 !default;
   // make custom header content overlap table body
   z-index: $row-z-index;
 
-  .#{$ns}-dark & {
+  .#{$ns}-dark &,
+  [data-bp-color-scheme="dark"] & {
     background-color: $dark-header-background-color;
     color: $dark-row-header-text-color;
   }
