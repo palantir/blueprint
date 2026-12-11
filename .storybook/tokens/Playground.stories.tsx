@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { type ChangeEvent, type KeyboardEvent, useCallback, useState } from "react";
+import { type ChangeEvent, type KeyboardEvent, type ReactNode, useCallback, useState } from "react";
 
 import {
     Button,
@@ -24,6 +24,7 @@ import {
     RadioGroup,
     Switch,
     Tag,
+    TagInput,
     type ThemeAPI,
     ThemeProvider,
     useBlueprintThemeTokens,
@@ -45,6 +46,7 @@ const BUTTON_VARIANTS = [ButtonVariant.SOLID, ButtonVariant.OUTLINED, ButtonVari
 
 const Playground = () => {
     const [name, setName] = useState("");
+    const [tags, setTags] = useState<ReactNode[]>(["Design", "Engineering"]);
     const [delivery, setDelivery] = useState("daily");
     const [cardSelected, setCardSelected] = useState(true);
     const [removedTagIntents, setRemovedTagIntents] = useState<Intent[]>([]);
@@ -250,6 +252,15 @@ const Playground = () => {
                             placeholder="Enter a name"
                             required={true}
                             value={name}
+                        />
+                    </FormGroup>
+                    <FormGroup label="Tags" labelFor="playground-tags">
+                        <TagInput
+                            fill={true}
+                            inputProps={{ id: "playground-tags", placeholder: "Add tags…" }}
+                            intent={Intent.PRIMARY}
+                            onChange={setTags}
+                            values={tags}
                         />
                     </FormGroup>
                     <FormGroup label={<span id="playground-quantity-label">Quantity</span>}>
