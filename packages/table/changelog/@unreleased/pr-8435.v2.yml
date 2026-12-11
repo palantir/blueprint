@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: '[docs] Fix broken internal links and dangling @interface tags'
+  links:
+  - https://github.com/palantir/blueprint/pull/8435
