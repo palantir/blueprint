@@ -8,6 +8,7 @@ import {
     type ThemeAPI,
     type ThemeColor,
     type ThemeIntentColors,
+    type ThemeMode,
 } from "../../theme/themeApi";
 
 import type { ThemeToken } from "./themeContext";
@@ -40,6 +41,10 @@ export const THEME_TOKEN_MAP = {
     },
     fontFamily: "--bp-typography-family-default",
 } as const satisfies ThemeTokenMap<Omit<ThemeAPI, "version">>;
+
+export function themeColorVariable(token: ThemeToken, mode: ThemeMode): `--bp6-theme-${string}` {
+    return `--bp6-theme-${token.slice(5)}-${mode}`;
+}
 
 function fromKeys<Key extends string, T>(keys: readonly Key[], createValue: (key: Key) => T): Record<Key, T> {
     // Every key receives a value, so the record is complete.

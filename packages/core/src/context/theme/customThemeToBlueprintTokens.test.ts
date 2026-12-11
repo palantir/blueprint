@@ -27,25 +27,18 @@ describe("customThemeToBlueprintTokens", () => {
         expect(customThemeToBlueprintTokens({ version: 1 }, "light")).toEqual({});
     });
 
-    it("maps top-level fields and the light value of each color", () => {
+    it("maps top-level fields and both values of each color", () => {
         expect(customThemeToBlueprintTokens(theme, "light")).toEqual({
-            "--bp-intent-primary-foreground": "white",
-            "--bp-intent-primary-hover": "blue",
             "--bp-surface-border-radius": "8px",
-            "--bp-typography-color-default-disabled": "gray",
-            "--bp-typography-color-muted": "black",
             "--bp-typography-family-default": "Arial",
-        });
-    });
-
-    it("maps the dark value of each color in dark mode", () => {
-        expect(customThemeToBlueprintTokens(theme, "dark")).toEqual({
-            "--bp-intent-primary-foreground": "black",
-            "--bp-intent-primary-hover": "navy",
-            "--bp-surface-border-radius": "8px",
-            "--bp-typography-color-default-disabled": "gray",
-            "--bp-typography-color-muted": "silver",
-            "--bp-typography-family-default": "Arial",
+            "--bp6-theme-intent-primary-foreground-dark": "black",
+            "--bp6-theme-intent-primary-foreground-light": "white",
+            "--bp6-theme-intent-primary-hover-dark": "navy",
+            "--bp6-theme-intent-primary-hover-light": "blue",
+            "--bp6-theme-typography-color-default-disabled-dark": "gray",
+            "--bp6-theme-typography-color-default-disabled-light": "gray",
+            "--bp6-theme-typography-color-muted-dark": "silver",
+            "--bp6-theme-typography-color-muted-light": "black",
         });
     });
 
@@ -58,14 +51,16 @@ describe("customThemeToBlueprintTokens", () => {
         expect(customThemeToBlueprintTokens(themeWithFutureFields, "light")).toEqual({});
     });
 
-    it("copies the warning rest background to the warning button token", () => {
+    it("keeps both warning rest values and the provider-mode button override", () => {
         const warningTheme: ThemeAPI = {
             colors: { warning: { background: { rest: { dark: "gold", light: "orange" } } } },
             version: 1,
         };
-        expect(customThemeToBlueprintTokens(warningTheme, "dark")).toEqual({
-            "--bp-intent-warning-rest": "gold",
-            "--bp6-button-warning-rest": "gold",
+        expect(customThemeToBlueprintTokens(warningTheme, "light")).toEqual({
+            "--bp6-button-warning-rest": "orange",
+            "--bp6-theme-intent-warning-rest-dark": "gold",
+            "--bp6-theme-intent-warning-rest-light": "orange",
         });
+        expect(customThemeToBlueprintTokens(warningTheme, "dark")["--bp6-button-warning-rest"]).toBe("gold");
     });
 });

@@ -5,18 +5,15 @@
 import type { ThemeAPI, ThemeColor, ThemeMode } from "../../theme/themeApi";
 
 import type { BlueprintThemeTokens, ThemeToken } from "./themeContext";
-import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
-
-/** The warning button reads its own token, which `:root` derives once from the warning intent token. */
-const WARNING_BUTTON_REST_TOKEN = "--bp6-button-warning-rest";
+import { THEME_TOKEN_MAP, themeColorVariable, type TokenMap } from "./themeTokenMap";
 
 export function customThemeToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): BlueprintThemeTokens {
     const { version: _version, ...themeFields } = theme;
-    const tokens = collectTokens(THEME_TOKEN_MAP, themeFields, mode);
-
-    const warningRestColor = tokens["--bp-intent-warning-rest"];
+    const tokens = collectTokens(THEME_TOKEN_MAP, themeFields);
+    const warningRestColor = theme.colors?.warning?.background?.rest?.[mode];
     if (warningRestColor !== undefined) {
-        tokens[WARNING_BUTTON_REST_TOKEN] = warningRestColor;
+        // This button token is derived at :root, so its existing provider-mode override must stay explicit.
+        tokens["--bp6-button-warning-rest"] = warningRestColor;
     }
     return tokens;
 }
@@ -37,7 +34,7 @@ type ThemeValue<T = Omit<ThemeAPI, "version">> = {
  * // THEME_TOKEN_MAP.colors              ↔ { primary: { background: { hover: { light, dark } } } }
  * // THEME_TOKEN_MAP.colors.primary      ↔ { background: { hover: { light, dark } } }
  * // ….colors.primary.background         ↔ { hover: { light: "blue", dark: "navy" } }
- * // ….colors.primary.background.hover   = "--bp-intent-primary-hover" → "blue" in light mode
+ * // ….colors.primary.background.hover   = "--bp-intent-primary-hover" → two private color values
  * ```
  */
 interface ThemeFieldsPart {
@@ -45,23 +42,17 @@ interface ThemeFieldsPart {
 }
 
 /** Returns the token for each value in `themeFields` that `tokenMap` names. */
-function collectTokens(
-    tokenMap: TokenMap,
-    themeFields: ThemeFieldsPart | undefined,
-    mode: ThemeMode,
-): Record<ThemeToken, string> {
+function collectTokens(tokenMap: TokenMap, themeFields: ThemeFieldsPart | undefined): Record<ThemeToken, string> {
     const tokens: Record<ThemeToken, string> = {};
     for (const [field, tokenOrMap] of Object.entries(tokenMap)) {
         const themeValue = themeFields?.[field];
         if (typeof tokenOrMap !== "string") {
-            Object.assign(
-                tokens,
-                collectTokens(tokenOrMap, typeof themeValue === "object" ? themeValue : undefined, mode),
-            );
+            Object.assign(tokens, collectTokens(tokenOrMap, typeof themeValue === "object" ? themeValue : undefined));
         } else if (typeof themeValue === "string") {
             tokens[tokenOrMap] = themeValue;
         } else if (isThemeColor(themeValue)) {
-            tokens[tokenOrMap] = themeValue[mode];
+            tokens[themeColorVariable(tokenOrMap, "light")] = themeValue.light;
+            tokens[themeColorVariable(tokenOrMap, "dark")] = themeValue.dark;
         }
     }
     return tokens;

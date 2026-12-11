@@ -17,6 +17,10 @@ import { formatHex, formatHex8, oklch, parse } from "culori";
 import StyleDictionary from "style-dictionary";
 import type { Config, TransformedToken } from "style-dictionary/types";
 
+import type { ThemeToken } from "../context/theme/themeContext";
+import { THEME_TOKEN_MAP, themeColorVariable, type TokenMap } from "../context/theme/themeTokenMap";
+import type { ThemeMode } from "../theme/themeApi";
+
 // -- Types --------------------------------------------------------------------
 
 /**
@@ -124,7 +128,7 @@ type FormatOptions = {
  * Maps to a Style Dictionary `Config` via {@link makeThemeConfig}.
  */
 type ThemeConfig = {
-    readonly name: string;
+    readonly name: ThemeMode;
     readonly include?: readonly string[];
     readonly sources: readonly [string, ...string[]];
     readonly selector: string;
@@ -152,6 +156,22 @@ const BASE_TOKEN_SOURCES = [
     "src/design-tokens/tokens/base/emphasis.tokens.json",
 ] as const;
 
+const THEME_COLOR_TOKENS = collectThemeColorTokens(THEME_TOKEN_MAP.colors);
+
+function collectThemeColorTokens(map: TokenMap): ReadonlySet<ThemeToken> {
+    const names = new Set<ThemeToken>();
+    for (const value of Object.values(map)) {
+        if (typeof value === "string") {
+            names.add(value);
+        } else {
+            for (const name of collectThemeColorTokens(value)) {
+                names.add(name);
+            }
+        }
+    }
+    return names;
+}
+
 /** All theme configurations to build. Light is the base; dark overrides via `include`. */
 const THEMES: readonly ThemeConfig[] = [
     {
@@ -168,7 +188,8 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
             "src/design-tokens/tokens/themes/dark/emphasis.tokens.json",
         ],
-        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
+        selector:
+            '[data-bp-color-scheme=\"dark\"]:where(:not(.bp6-theme-root, .bp6-theme-root[data-bp-color-scheme] [data-bp-color-scheme])),\n.bp6-theme-root[data-bp-color-scheme=\"dark\"],\n.bp6-dark:where(:not(.bp6-theme-root[data-bp-color-scheme], .bp6-theme-root[data-bp-color-scheme] *))',
         destination: "tokens-dark.css",
     },
 ];
@@ -935,6 +956,47 @@ const formatProgressiveEnhancementCss = (
     return baseBlock + "\n" + supportsBlock + "\n";
 };
 
+const formatPairedThemeColorsCss = (tokens: readonly TransformedToken[], mode: ThemeMode): string => {
+    const tokenMap = buildTokenMap(tokens);
+    const fallbackMap = makeFallbackMap(tokens, tokenMap);
+    const themed = tokens
+        .map(token => ({ token, classification: classifyToken(token, fallbackMap, true) }))
+        .filter(({ classification }) => THEME_COLOR_TOKENS.has(`--${classification.name}` as ThemeToken));
+    const found = new Set(themed.map(({ classification }) => `--${classification.name}`));
+    const missing = [...THEME_COLOR_TOKENS].filter(name => !found.has(name));
+    if (missing.length > 0) {
+        throw new Error(`Theme API colors have no design tokens: ${missing.join(", ")}`);
+    }
+
+    const selector = `.bp6-theme-root[data-bp-color-scheme="${mode}"]`;
+    const declaration = (classification: TokenClassification, token: TransformedToken, value: string) => {
+        const name = `--${classification.name}` as ThemeToken;
+        return `  ${name}: var(${themeColorVariable(name, mode)}, ${applyRoleToValue(value, token)});`;
+    };
+    const baseDeclarations = themed.map(({ classification, token }) =>
+        declaration(classification, token, classification.fallbackValue),
+    );
+    const blocks = [
+        "/**",
+        " * Do not edit directly, this file was auto-generated.",
+        " */",
+        "",
+        `${selector} {`,
+        ...baseDeclarations,
+        "}",
+    ];
+    const modernDeclarations: string[] = [];
+    for (const { classification, token } of themed) {
+        if (classification.modernValue !== undefined) {
+            modernDeclarations.push(declaration(classification, token, classification.modernValue));
+        }
+    }
+    if (modernDeclarations.length > 0) {
+        blocks.push("", `${SUPPORTS_RELATIVE_COLOR} {`, `  ${selector} {`, ...modernDeclarations, "  }", "}");
+    }
+    return blocks.join("\n") + "\n";
+};
+
 // -- Initialization -----------------------------------------------------------
 
 /**
@@ -973,6 +1035,17 @@ const initializeStyleDictionary = (sd: typeof StyleDictionary): void => {
             return formatProgressiveEnhancementCss(dictionary.allTokens, selector, onlySourceTokens, outputReferences);
         },
     });
+
+    sd.registerFormat({
+        name: "bp/css/paired-theme-colors",
+        format: ({ dictionary, options }) => {
+            const mode = parseObject(options)?.mode;
+            if (mode !== "light" && mode !== "dark") {
+                throw new Error("Paired theme colors require a light or dark mode");
+            }
+            return formatPairedThemeColorsCss(dictionary.allTokens, mode);
+        },
+    });
 };
 
 // -- Theme Configuration ------------------------------------------------------
@@ -995,6 +1068,11 @@ const makeThemeConfig = (theme: ThemeConfig): Config => ({
                         selector: theme.selector,
                         onlySourceTokens: theme.include !== undefined,
                     },
+                },
+                {
+                    destination: `tokens-theme-${theme.name}.css`,
+                    format: "bp/css/paired-theme-colors",
+                    options: { mode: theme.name },
                 },
             ],
         },
