@@ -6,8 +6,8 @@ import { useMemo } from "react";
 
 import type { ThemeAPI } from "../../theme/themeApi";
 
-import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
-import { BlueprintThemeContext } from "./themeContext";
+import { isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
+import { BlueprintThemeContext, type BlueprintThemeContextValue } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
 export type ThemeRepresentations = Readonly<Record<string, unknown>>;
@@ -24,7 +24,7 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Selects the `dark` value of each light and dark color pair instead of the `light` value. */
+    /** Default mode for no-argument `useBlueprintThemeTokens()` calls and portals. */
     isDarkMode?: boolean;
 }
 
@@ -33,7 +33,8 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
 /**
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
  *
- * Supplies converted Blueprint tokens without adding DOM elements. Consumers apply them to their existing roots.
+ * Validates the theme without adding a DOM element or applying CSS tokens. Consumers call
+ * `useBlueprintThemeTokens(mode)` and apply its tokens on their existing mode boundaries.
  *
  * Use `theme` when authoring overrides against the `ThemeAPI` type exported by your installed Blueprint version.
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
@@ -48,15 +49,12 @@ export function ThemeProvider({
     themesByVersion,
     isDarkMode = false,
 }: React.PropsWithChildren<ThemeProviderProps>) {
-    const contextValue = useMemo(() => {
+    const contextValue = useMemo<BlueprintThemeContextValue>(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
         return {
+            mode: isDarkMode ? "dark" : "light",
             theme: validTheme,
-            tokens:
-                validTheme == null
-                    ? undefined
-                    : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
         };
     }, [theme, themesByVersion, isDarkMode]);
 
