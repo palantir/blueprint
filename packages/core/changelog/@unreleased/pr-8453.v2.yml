@@ -1,0 +1,5 @@
+type: improvement
+improvement:
+  description: 'Export PanelActions type'
+  links:
+  - https://github.com/palantir/blueprint/pull/8453
