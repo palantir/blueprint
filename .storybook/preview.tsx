@@ -6,7 +6,7 @@ import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/bl
 import { withThemeByClassName } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/react-vite";
 import type { PropsWithChildren } from "react";
-import { themes } from "storybook/theming";
+import { create, themes } from "storybook/theming";
 
 import { BlueprintProvider, Classes, Colors, FocusStyleManager } from "@blueprintjs/core";
 
@@ -31,6 +31,9 @@ import "@blueprintjs/table/lib/css/table.css";
 
 const isDarkTheme = (globals: Record<string, unknown> | undefined) => globals?.theme === "dark";
 
+/** Matches the body background set by the theme decorator below. */
+const darkDocsTheme = create({ appContentBg: Colors.BLACK, base: "dark" });
+
 /**
  * Docs pages draw stories on Storybook's own content background rather than the body, so match it to the
  * selected Blueprint theme.
@@ -38,7 +41,7 @@ const isDarkTheme = (globals: Record<string, unknown> | undefined) => globals?.t
 const ThemedDocsContainer = ({ context, ...props }: PropsWithChildren<DocsContainerProps>) => {
     const [story] = context.componentStories();
     const isDark = story != null && isDarkTheme(context.getStoryContext(story).globals);
-    return <DocsContainer {...props} context={context} theme={isDark ? themes.dark : themes.light} />;
+    return <DocsContainer {...props} context={context} theme={isDark ? darkDocsTheme : themes.light} />;
 };
 
 const preview: Preview = {
