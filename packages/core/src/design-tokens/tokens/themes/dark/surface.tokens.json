@@ -6,7 +6,7 @@
                 "$value": "{palette.white}",
                 "$extensions": {
                     "com.blueprint.derive": {
-                        "alpha": 0.2
+                        "alpha": 0.15
                     }
                 }
             },
@@ -14,7 +14,7 @@
                 "$value": "{palette.white}",
                 "$extensions": {
                     "com.blueprint.derive": {
-                        "alpha": 0.3
+                        "alpha": 0.17
                     }
                 }
             }
@@ -37,191 +37,26 @@
         },
         "shadow": {
             "$type": "shadow",
-            "$description": "BP6 dark mode elevation shadows - white inset borders, deeper black shadows",
+            "$description": "Dark elevation shadows with a shared inset outline and white highlights",
             "0": {
-                "$description": "Level 0 - border only, inset 0 0 0 1px rgba(white, 20%), 0 0 10px 0 rgba(0,0,0, 20%)",
-                "$value": [
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 1, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 10, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2 }
-                    }
-                ]
+                "$description": "Elevation 0",
+                "$value": "inset 0 0 0 1px var(--bp-surface-border-color-default), 0px 0px 10px 0px color-mix(in srgb, var(--bp-palette-black) 12%, transparent)"
             },
             "1": {
-                "$description": "Level 1 - subtle elevation with inner highlights",
-                "$value": [
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 1, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 1, "unit": "px" },
-                        "blur": { "value": 10, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0.5, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0.5, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 1, "unit": "px" },
-                        "blur": { "value": 10, "unit": "px" },
-                        "spread": { "value": -1, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2 }
-                    }
-                ]
+                "$description": "Elevation 1",
+                "$value": "inset 0 0 0 1px var(--bp-surface-border-color-default), 0px 1px 10px 0px color-mix(in srgb, var(--bp-palette-black) 12%, transparent), inset 0px 0px 0.5px 0px color-mix(in srgb, var(--bp-palette-white) 30%, transparent), inset 0px 0.5px 0px 0px color-mix(in srgb, var(--bp-palette-white) 12%, transparent), 0px 1px 10px -1px color-mix(in srgb, var(--bp-palette-black) 12%, transparent)"
             },
             "2": {
-                "$description": "Level 2 - standard elevation",
-                "$value": [
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 1, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 4, "unit": "px" },
-                        "blur": { "value": 6, "unit": "px" },
-                        "spread": { "value": -4, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.5 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0.5, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0.5, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 10, "unit": "px" },
-                        "blur": { "value": 30, "unit": "px" },
-                        "spread": { "value": -5, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.5 }
-                    }
-                ]
+                "$description": "Elevation 2",
+                "$value": "inset 0 0 0 1px var(--bp-surface-border-color-default), 0px 4px 6px -4px color-mix(in srgb, var(--bp-palette-black) 50%, transparent), inset 0px 0px 0.5px 0px color-mix(in srgb, var(--bp-palette-white) 30%, transparent), inset 0px 0.5px 0px 0px color-mix(in srgb, var(--bp-palette-white) 12%, transparent), 0px 10px 30px -5px color-mix(in srgb, var(--bp-palette-black) 50%, transparent)"
             },
             "3": {
-                "$description": "Level 3 - popover/dialog elevation",
-                "$value": [
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 1, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 20, "unit": "px" },
-                        "blur": { "value": 25, "unit": "px" },
-                        "spread": { "value": -5, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.3 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0.5, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0.5, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 10, "unit": "px" },
-                        "blur": { "value": 30, "unit": "px" },
-                        "spread": { "value": -5, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.3 }
-                    }
-                ]
+                "$description": "Elevation 3",
+                "$value": "inset 0 0 0 1px var(--bp-surface-border-color-default), 0px 20px 25px -5px color-mix(in srgb, var(--bp-palette-black) 30%, transparent), inset 0px 0px 0.5px 0px color-mix(in srgb, var(--bp-palette-white) 30%, transparent), inset 0px 0.5px 0px 0px color-mix(in srgb, var(--bp-palette-white) 12%, transparent), 0px 10px 30px -5px color-mix(in srgb, var(--bp-palette-black) 30%, transparent)"
             },
             "4": {
-                "$description": "Level 4 - maximum elevation",
-                "$value": [
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 1, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 25, "unit": "px" },
-                        "blur": { "value": 60, "unit": "px" },
-                        "spread": { "value": -12, "unit": "px" },
-                        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.85 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0, "unit": "px" },
-                        "blur": { "value": 0.5, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
-                    },
-                    {
-                        "offsetX": { "value": 0, "unit": "px" },
-                        "offsetY": { "value": 0.5, "unit": "px" },
-                        "blur": { "value": 0, "unit": "px" },
-                        "spread": { "value": 0, "unit": "px" },
-                        "inset": true,
-                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
-                    }
-                ]
+                "$description": "Elevation 4",
+                "$value": "inset 0 0 0 1px var(--bp-surface-border-color-default), 0px 25px 60px -12px color-mix(in srgb, var(--bp-palette-black) 85%, transparent), inset 0px 0px 0.5px 0px color-mix(in srgb, var(--bp-palette-white) 30%, transparent), inset 0px 0.5px 0px 0px color-mix(in srgb, var(--bp-palette-white) 12%, transparent)"
             }
         },
         "color-code": {
