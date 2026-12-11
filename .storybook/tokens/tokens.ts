@@ -54,6 +54,12 @@ export const TOKEN_CONFIG = {
         toCssValue: value => `${value}px`,
         type: "range",
     }),
+    "--bp-z-index-overlay": rangeTokenEditor({
+        control: { max: 50, min: 0, step: 1 },
+        toControlValue: value => Number.parseInt(value, 10),
+        toCssValue: value => `${value}`,
+        type: "range",
+    }),
     "--bp-palette-black": colorTokenEditor(BLACK),
     "--bp-palette-white": colorTokenEditor(WHITE),
     "--bp-palette-dark-gray-1": colorTokenEditor(PALETTE_TOKENS["dark-gray"]["1"].$value),
@@ -144,6 +150,12 @@ export const TOKEN_CONFIG = {
     "--bp-typography-color-danger-active": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].active),
     "--bp-typography-color-danger-disabled": sourceColorTokenEditor(TYPOGRAPHY_TOKENS["color-danger"].disabled),
     "--bp-emphasis-focus-color": sourceColorTokenEditor(EMPHASIS_TOKENS["focus-color"]),
+    "--bp-emphasis-transition-duration": rangeTokenEditor({
+        control: { max: 1000, min: 0, step: 10 },
+        toControlValue: value => Number.parseFloat(value),
+        toCssValue: value => `${value}ms`,
+        type: "range",
+    }),
     // Defined in core's button/_common.scss; register it so generated warning colors
     // can override BP6's lighter warning-button recipe.
     "--bp6-button-warning-rest": colorTokenEditor(PALETTE_TOKENS.orange["5"].$value),
