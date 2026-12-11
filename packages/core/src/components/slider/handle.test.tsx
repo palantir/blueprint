@@ -65,6 +65,17 @@ describe("<Handle>", () => {
             expect(onChange).toHaveBeenCalledWith(7);
         });
 
+        it("arrow keys do not add floating-point noise to the value", () => {
+            const onChange = vi.fn();
+            mountHandle(0.2, { onChange, stepSize: 0.1 })
+                .simulate("keydown", { key: "ArrowUp" })
+                .simulate("keydown", { key: "ArrowUp" });
+            expect(onChange.mock.calls).toEqual([[0.3], [0.3]]);
+            onChange.mockClear();
+            mountHandle(0.3, { onChange, stepSize: 0.1 }).simulate("keydown", { key: "ArrowDown" });
+            expect(onChange).toHaveBeenCalledWith(0.2);
+        });
+
         it("releasing arrow key calls onRelease with value", () => {
             const onRelease = vi.fn();
             mountHandle(3, { onRelease, stepSize: 4 })
@@ -86,6 +97,16 @@ describe("<Handle>", () => {
                     });
                     expect(onChange).toHaveBeenCalledTimes(3);
                     expect(onChange.mock.calls).toEqual([[1], [2], [3]]);
+                });
+
+                it("onChange values have no floating-point noise", () => {
+                    const onChange = vi.fn();
+                    simulateMovement(mountHandle(0, { onChange, stepSize: 0.1, vertical }), {
+                        dragSize: DRAG_SIZE * 0.1,
+                        dragTimes: 3,
+                        ...options,
+                    });
+                    expect(onChange.mock.calls).toEqual([[0.1], [0.2], [0.3]]);
                 });
 
                 it("onChange is not invoked if new value === props.value", () => {
