@@ -4,7 +4,7 @@
 @import "../cell/common";
 
 $region-default-color: $gray3 !default;
-$region-selected-color: $pt-intent-primary !default;
+$region-selected-color: var(--bp-surface-border-color-primary, #{$pt-intent-primary}) !default;
 
 .#{$ns}-table-overlay-layer {
   inset: 0;
@@ -24,12 +24,16 @@ $region-selected-color: $pt-intent-primary !default;
 }
 
 .#{$ns}-table-selection-region {
-  background-color: rgba($region-selected-color, 0.1);
+  background-color: color-mix(in srgb, $region-selected-color 10%, transparent);
   border: $cell-border-width solid $region-selected-color;
 
   .#{$ns}-dark & {
-    background-color: rgba($blue4, 0.1);
-    border: $cell-border-width solid $blue4;
+    background-color: color-mix(
+      in srgb,
+      var(--bp-surface-border-color-primary, #{$blue4}) 10%,
+      transparent
+    );
+    border: $cell-border-width solid var(--bp-surface-border-color-primary, #{$blue4});
   }
 
   .#{$ns}-table-column-headers & {
@@ -44,7 +48,8 @@ $region-selected-color: $pt-intent-primary !default;
 }
 
 .#{$ns}-table-focus-region {
-  border: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 0.5) solid $blue3;
+  border: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 0.5) solid
+    var(--bp-intent-primary-rest, #{$blue3});
 }
 
 .#{$ns}-table-column-headers .#{$ns}-table-region {
