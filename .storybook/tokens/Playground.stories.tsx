@@ -11,6 +11,7 @@ import {
     ButtonVariant,
     Card,
     Checkbox,
+    Classes,
     Code,
     FormGroup,
     H2,
@@ -23,6 +24,9 @@ import {
     RadioGroup,
     Switch,
     Tag,
+    type ThemeAPI,
+    ThemeProvider,
+    useBlueprintThemeTokens,
 } from "@blueprintjs/core";
 import { TagIcon } from "@blueprintjs/icons/next";
 import { Flex } from "@blueprintjs/labs";
@@ -39,7 +43,8 @@ const INTENT_EXAMPLES = [
 
 const BUTTON_VARIANTS = [ButtonVariant.SOLID, ButtonVariant.OUTLINED, ButtonVariant.MINIMAL] as const;
 
-const Playground = () => {
+const Playground = ({ isDarkMode }: { isDarkMode: boolean }) => {
+    const tokens = useBlueprintThemeTokens();
     const [name, setName] = useState("");
     const [delivery, setDelivery] = useState("daily");
     const [cardSelected, setCardSelected] = useState(true);
@@ -69,7 +74,7 @@ const Playground = () => {
     );
 
     return (
-        <div className="theme-playground">
+        <div className={`theme-playground ${Classes.THEME_ROOT}${isDarkMode ? ` ${Classes.DARK}` : ""}`} style={tokens}>
             <div className="playground-gallery">
                 <Card className="playground-card playground-buttons" compact={true}>
                     <div className="playground-matrix-scroll">
@@ -293,11 +298,32 @@ const Playground = () => {
 
 const meta = {
     title: "Theming/Playground",
+    args: {
+        theme: {
+            version: 1,
+            colors: {
+                primary: {
+                    background: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+                    text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+                },
+            },
+        },
+    },
+    argTypes: {
+        theme: { control: "object" },
+    },
     parameters: {
         layout: "fullscreen",
     },
-    render: () => <Playground />,
-} satisfies Meta;
+    render: (args, { globals }) => {
+        const isDarkMode = globals.theme === "dark";
+        return (
+            <ThemeProvider isDarkMode={isDarkMode} theme={args.theme}>
+                <Playground isDarkMode={isDarkMode} />
+            </ThemeProvider>
+        );
+    },
+} satisfies Meta<{ theme: ThemeAPI }>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
