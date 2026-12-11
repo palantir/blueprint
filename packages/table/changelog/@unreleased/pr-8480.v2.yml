@@ -1,0 +1,5 @@
+type: improvement
+improvement:
+  description: Table selection colors now follow the primary border color token; focus regions, resize and reorder handles, and truncated cell icons follow primary intent overrides.
+  links:
+  - https://github.com/palantir/blueprint/pull/8480

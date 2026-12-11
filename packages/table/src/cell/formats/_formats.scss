@@ -52,7 +52,7 @@
     opacity: 1;
 
     .#{$ns}-icon-standard {
-      color: $pt-intent-primary;
+      color: var(--bp-intent-primary-rest, #{$pt-intent-primary});
     }
   }
 
