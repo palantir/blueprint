@@ -11,16 +11,16 @@ $toast-margin: calc(var(--bp-surface-spacing) * 5) !default;
 
 $toast-intent-colors: (
   "primary": (
-    $pt-intent-primary,
-    var(--bp-palette-white),
-    var(--bp-palette-blue-2),
-    var(--bp-palette-blue-1),
+    var(--bp-intent-primary-rest),
+    var(--bp-intent-primary-foreground),
+    var(--bp-intent-primary-hover),
+    var(--bp-intent-primary-active),
   ),
   "success": (
-    $pt-intent-success,
-    var(--bp-palette-white),
-    var(--bp-palette-green-2),
-    var(--bp-palette-green-1),
+    var(--bp-intent-success-rest),
+    var(--bp-intent-success-foreground),
+    var(--bp-intent-success-hover),
+    var(--bp-intent-success-active),
   ),
   "warning": (
     var(--bp-palette-orange-5),
@@ -29,10 +29,10 @@ $toast-intent-colors: (
     var(--bp-palette-orange-3),
   ),
   "danger": (
-    $pt-intent-danger,
-    var(--bp-palette-white),
-    var(--bp-palette-red-2),
-    var(--bp-palette-red-1),
+    var(--bp-intent-danger-rest),
+    var(--bp-intent-danger-foreground),
+    var(--bp-intent-danger-hover),
+    var(--bp-intent-danger-active),
   ),
 ) !default;
 
@@ -92,16 +92,16 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "enter",
     $enter-translate,
-    $duration: $pt-transition-duration * 3,
-    $easing: $pt-transition-ease-bounce,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-bounce),
     $before: "&"
   );
   @include react-transition-phase(
     "#{$ns}-toast",
     "enter",
     $enter-translate,
-    $duration: $pt-transition-duration * 3,
-    $easing: $pt-transition-ease-bounce,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-bounce),
     $before: "&",
     $after: "~ &"
   );
@@ -110,7 +110,7 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "exit",
     $leave-blur,
-    $duration: $pt-transition-duration * 3,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
     $before: "&"
   );
   // younger siblings of leaving toasts wait a moment before moving to fill gap
@@ -118,14 +118,17 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "exit",
     $enter-translate,
-    $delay: $pt-transition-duration * 0.5,
+    $delay: calc(var(--bp-emphasis-transition-duration) * 0.5),
     $before: "&",
     $after: "~ &"
   );
   align-items: flex-start;
   background-color: var(--bp-palette-white);
   border-radius: var(--bp-surface-border-radius);
-  box-shadow: $pt-toast-box-shadow;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--bp-palette-black) 20%, transparent),
+    0 2px 4px color-mix(in srgb, var(--bp-palette-black) 20%, transparent),
+    0 8px 24px color-mix(in srgb, var(--bp-palette-black) 20%, transparent);
   display: flex;
   margin: $toast-margin 0 0;
   max-width: min($toast-max-width, 100%);
@@ -145,7 +148,7 @@ $toast-intent-colors: (
   }
 
   > .#{$ns}-icon {
-    color: $pt-icon-color;
+    color: var(--bp-typography-color-muted);
     margin: ($toast-height - $pt-icon-size-standard) * 0.5;
     margin-right: 0;
   }
@@ -153,11 +156,7 @@ $toast-intent-colors: (
   &.#{$ns}-dark,
   .#{$ns}-dark & {
     background-color: var(--bp-palette-dark-gray-4);
-    box-shadow: $pt-dark-toast-box-shadow;
-
-    > .#{$ns}-icon {
-      color: $pt-dark-icon-color;
-    }
+    box-shadow: var(--bp-surface-shadow-3);
 
     // increase contrast for default intent in dark mode
     .#{$ns}-button .#{$ns}-icon {
@@ -213,7 +212,7 @@ $toast-intent-colors: (
   right: 0;
 
   // #975 ensure toasts are on top of everything (esp dialogs)
-  z-index: $pt-z-index-overlay * 2;
+  z-index: var(--bp-z-index-toast);
 
   &.#{$ns}-toast-container-in-portal {
     position: fixed;
