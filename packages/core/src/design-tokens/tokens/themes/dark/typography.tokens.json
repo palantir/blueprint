@@ -22,6 +22,11 @@
                 }
             }
         },
+        "color-inverse": {
+            "$type": "color",
+            "$value": "{palette.dark-gray.5}",
+            "$description": "Text on inverse surfaces"
+        },
         "color-primary": {
             "$type": "color",
             "rest": {
