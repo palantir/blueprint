@@ -57,7 +57,7 @@ export function buildStyles<T extends Record<string, any>>(props: T) {
 
     for (const [key, value] of Object.entries(props)) {
         if (Object.prototype.hasOwnProperty.call(styles, key)) {
-            const className = styles[key]?.(value);
+            const className = value == null ? undefined : styles[key]?.(value);
             if (className != null) {
                 classNames.add(className);
             }

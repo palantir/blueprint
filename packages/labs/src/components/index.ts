@@ -4,5 +4,6 @@
  */
 
 export { Box } from "./box/box";
-export type { BoxProps } from "./box/boxProps";
+export type { BoxProps, BoxStyleProps } from "./box/boxProps";
+export { getBoxClassName } from "./box/getBoxClassName";
 export { Flex, type FlexProps } from "./flex/flex";
