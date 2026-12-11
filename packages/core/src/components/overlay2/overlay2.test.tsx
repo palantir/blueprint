@@ -367,6 +367,56 @@ describe("<Overlay2>", () => {
                 expect(firstOverlayContainer?.contains(document.activeElement)).to.be.true;
             });
         });
+
+        it("should leave escape key to an overlay on top that doesn't take focus, such as a hover tooltip", () => {
+            const dialogOnClose = vi.fn();
+            const tooltipOnClose = vi.fn();
+
+            renderWithOverlaysProvider(
+                <>
+                    <Overlay2 transitionDuration={0} isOpen={true} onClose={dialogOnClose} usePortal={false}>
+                        <input type="text" data-testid="dialog-input" />
+                    </Overlay2>
+                    <Overlay2
+                        autoFocus={false}
+                        enforceFocus={false}
+                        hasBackdrop={false}
+                        isOpen={true}
+                        onClose={tooltipOnClose}
+                        transitionDuration={0}
+                        usePortal={false}
+                    >
+                        <span>tooltip</span>
+                    </Overlay2>
+                </>,
+            );
+
+            fireEvent.keyDown(screen.getByTestId("dialog-input"), { key: "Escape" });
+
+            expect(tooltipOnClose).toHaveBeenCalledOnce();
+            expect(dialogOnClose).not.toHaveBeenCalled();
+        });
+
+        it("should still close on escape key when an overlay on top takes focus", () => {
+            const firstOnClose = vi.fn();
+            const secondOnClose = vi.fn();
+
+            renderWithOverlaysProvider(
+                <>
+                    <Overlay2 transitionDuration={0} isOpen={true} onClose={firstOnClose} usePortal={false}>
+                        <input type="text" data-testid="first-input" />
+                    </Overlay2>
+                    <Overlay2 transitionDuration={0} isOpen={true} onClose={secondOnClose} usePortal={false}>
+                        <span>second</span>
+                    </Overlay2>
+                </>,
+            );
+
+            fireEvent.keyDown(screen.getByTestId("first-input"), { key: "Escape" });
+
+            expect(firstOnClose).toHaveBeenCalledOnce();
+            expect(secondOnClose).not.toHaveBeenCalled();
+        });
     });
 
     describe("Focus management", () => {

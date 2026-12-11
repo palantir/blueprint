@@ -283,6 +283,25 @@ describe("<Tooltip>", () => {
         expect(onClose).toHaveBeenCalledOnce();
     });
 
+    it("Escape key closes tooltip while its target has focus", async () => {
+        const user = userEvent.setup();
+        render(
+            <Tooltip content="content" hoverOpenDelay={0}>
+                <Button text="target" />
+            </Tooltip>,
+        );
+
+        await user.tab();
+        await waitFor(() => expect(screen.getByText("content")).toBeInTheDocument());
+
+        await user.keyboard("{Escape}");
+
+        await waitFor(() => {
+            expect(screen.queryByText("content")).not.toBeInTheDocument();
+        });
+        expect(screen.getByRole("button", { name: "target" })).toHaveFocus();
+    });
+
     it("Escape key closes only the most recently opened tooltip when multiple are open", async () => {
         const user = userEvent.setup();
         render(

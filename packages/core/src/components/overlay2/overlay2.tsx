@@ -275,6 +275,12 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
     const handleContainerKeyDown = useCallback(
         (e: React.KeyboardEvent<HTMLElement>) => {
             if (e.key === "Escape" && canEscapeKeyClose) {
+                // An overlay opened on top of this one that doesn't take focus, such as a hover tooltip, closes first
+                // through its document listener (see handleDocumentKeyDown), so leave the key to it.
+                const lastOpened = getLastOpened();
+                if (lastOpened != null && lastOpened.id !== id && lastOpened.props.autoFocus === false) {
+                    return;
+                }
                 onClose?.(e);
                 // prevent other overlays from closing
                 e.stopPropagation();
@@ -282,7 +288,7 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
                 e.preventDefault();
             }
         },
-        [canEscapeKeyClose, onClose],
+        [canEscapeKeyClose, getLastOpened, id, onClose],
     );
 
     const overlayWillOpen = useCallback(() => {
