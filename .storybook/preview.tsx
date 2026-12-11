@@ -2,8 +2,11 @@
  * (c) Copyright 2026 Palantir Technologies Inc. All rights reserved.
  */
 
+import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
 import { withThemeByClassName } from "@storybook/addon-themes";
 import type { Preview } from "@storybook/react-vite";
+import type { PropsWithChildren } from "react";
+import { themes } from "storybook/theming";
 
 import { BlueprintProvider, Classes, Colors, FocusStyleManager } from "@blueprintjs/core";
 
@@ -26,6 +29,18 @@ import "@blueprintjs/labs/lib/css/blueprint-labs.css";
 import "@blueprintjs/select/lib/css/blueprint-select.css";
 import "@blueprintjs/table/lib/css/table.css";
 
+const isDarkTheme = (globals: Record<string, unknown> | undefined) => globals?.theme === "dark";
+
+/**
+ * Docs pages draw stories on Storybook's own content background rather than the body, so match it to the
+ * selected Blueprint theme.
+ */
+const ThemedDocsContainer = ({ context, ...props }: PropsWithChildren<DocsContainerProps>) => {
+    const [story] = context.componentStories();
+    const isDark = story != null && isDarkTheme(context.getStoryContext(story).globals);
+    return <DocsContainer {...props} context={context} theme={isDark ? themes.dark : themes.light} />;
+};
+
 const preview: Preview = {
     parameters: {
         backgrounds: { disable: true },
@@ -43,6 +58,7 @@ const preview: Preview = {
         },
         docs: {
             codePanel: true,
+            container: ThemedDocsContainer,
         },
         layout: "centered",
     },
@@ -58,7 +74,7 @@ const preview: Preview = {
             },
         }),
         (Story, context) => {
-            const isDark = context.globals?.theme === "dark";
+            const isDark = isDarkTheme(context.globals);
             if (typeof document !== "undefined" && document.body) {
                 // Setting dark background based on class
                 document.body.style.backgroundColor = isDark ? Colors.BLACK : Colors.WHITE;
