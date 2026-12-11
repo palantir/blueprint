@@ -315,4 +315,190 @@ describe("OverlayToaster", () => {
             expectPropValidationError(OverlayToaster, { maxToasts: 0 }, TOASTER_MAX_TOASTS_INVALID);
         });
     });
+
+    describe("exit transitions", () => {
+        // CSSTransition adds this class to a toast while it animates out
+        const TOAST_EXIT = `${Classes.TOAST}-exit`;
+        // matches toast transition duration in OverlayToaster
+        const EXIT_DURATION_MS = 350;
+        // poll for exit classes only while the exit transition is still running
+        const DURING_EXIT = { timeout: EXIT_DURATION_MS - 50 };
+
+        const roots: Root[] = [];
+        const ownRootRenderer: OverlayToasterDOMRenderer = (element, container) => {
+            const root = createRoot(container);
+            roots.push(root);
+            root.render(element);
+        };
+
+        let exitContainer: HTMLElement;
+        let exitToaster: Toaster;
+
+        const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+        const getToastElements = (container: HTMLElement) =>
+            Array.from(container.querySelectorAll<HTMLElement>(`.${Classes.TOAST}`));
+
+        const getToastMessage = (toast: HTMLElement) =>
+            toast.querySelector(`.${Classes.TOAST_MESSAGE}`)?.textContent ?? "";
+
+        const getToastByMessage = (container: HTMLElement, message: string) => {
+            const toast = getToastElements(container).find(t => getToastMessage(t) === message);
+            if (toast === undefined) {
+                throw new Error(`toast "${message}" is not in the DOM`);
+            }
+            return toast;
+        };
+
+        /** Messages of every toast element that currently has the exit class, newest first. */
+        const getExitingMessages = (container: HTMLElement) =>
+            getToastElements(container)
+                .filter(t => t.classList.contains(TOAST_EXIT))
+                .map(getToastMessage);
+
+        /** Show "one", "two", "three" (oldest to newest), wait for all of them and for their enter transitions. */
+        const showThreeToasts = async (toasterInstance: Toaster, container: HTMLElement) => {
+            const keys = ["one", "two", "three"].map(message => toasterInstance.show({ message, timeout: 0 }));
+            await waitFor(
+                () => {
+                    expect(getToastElements(container).map(getToastMessage)).toEqual(["three", "two", "one"]);
+                },
+                { timeout: 5 * OVERLAY_TOASTER_DELAY_MS },
+            );
+            await sleep(EXIT_DURATION_MS + 50);
+            return keys;
+        };
+
+        const clearAndWait = async (toasterInstance: Toaster, container: HTMLElement) => {
+            toasterInstance.clear();
+            await waitFor(() => assert.lengthOf(getToastElements(container), 0, "expected no toasts in the DOM"), {
+                timeout: 3 * EXIT_DURATION_MS,
+            });
+        };
+
+        beforeAll(async () => {
+            exitContainer = document.createElement("div");
+            document.documentElement.appendChild(exitContainer);
+            exitToaster = await OverlayToaster.create({}, { container: exitContainer, domRenderer: ownRootRenderer });
+        });
+
+        afterEach(async () => {
+            await clearAndWait(exitToaster, exitContainer);
+        });
+
+        afterAll(() => {
+            roots.forEach(root => root.unmount());
+            document.documentElement.removeChild(exitContainer);
+        });
+
+        it("#8121 dismissing an older toast animates that toast only", async () => {
+            const [, keyTwo] = await showThreeToasts(exitToaster, exitContainer);
+            exitToaster.dismiss(keyTwo);
+            await waitFor(() => {
+                expect(getExitingMessages(exitContainer)).toEqual(["two"]);
+                // the older toast slides up behind the exiting one instead of snapping
+                assert.isTrue(
+                    getToastByMessage(exitContainer, "one").matches(`.${TOAST_EXIT} ~ .${Classes.TOAST}`),
+                    `expected the oldest toast to match ".${TOAST_EXIT} ~ .${Classes.TOAST}"`,
+                );
+            }, DURING_EXIT);
+        });
+
+        it("#8121 dismissing the oldest toast animates that toast only", async () => {
+            const [keyOne] = await showThreeToasts(exitToaster, exitContainer);
+            exitToaster.dismiss(keyOne);
+            await waitFor(() => {
+                expect(getExitingMessages(exitContainer)).toEqual(["one"]);
+            }, DURING_EXIT);
+        });
+
+        it("#8121 dismissing the newest toast animates that toast only", async () => {
+            const [, , keyThree] = await showThreeToasts(exitToaster, exitContainer);
+            exitToaster.dismiss(keyThree);
+            await waitFor(() => {
+                expect(getExitingMessages(exitContainer)).toEqual(["three"]);
+            }, DURING_EXIT);
+        });
+
+        it("#8121 an updated toast still animates when dismissed", async () => {
+            const [, keyTwo] = await showThreeToasts(exitToaster, exitContainer);
+            exitToaster.show({ message: "two updated", timeout: 0 }, keyTwo);
+            await waitFor(() => {
+                expect(getToastElements(exitContainer).map(getToastMessage)).toEqual(["three", "two updated", "one"]);
+            });
+            exitToaster.dismiss(keyTwo);
+            await waitFor(() => {
+                expect(getExitingMessages(exitContainer)).toEqual(["two updated"]);
+            }, DURING_EXIT);
+        });
+
+        it("#8121 clear() animates every toast out", async () => {
+            await showThreeToasts(exitToaster, exitContainer);
+            exitToaster.clear();
+            await waitFor(() => {
+                expect(getExitingMessages(exitContainer)).toEqual(["three", "two", "one"]);
+            }, DURING_EXIT);
+        });
+
+        it("#8121 two toasts dismissed in one exit window both animate", async () => {
+            const [keyOne, , keyThree] = await showThreeToasts(exitToaster, exitContainer);
+            exitToaster.dismiss(keyThree);
+            exitToaster.dismiss(keyOne);
+            await waitFor(() => {
+                expect(getExitingMessages(exitContainer)).toEqual(["three", "one"]);
+            }, DURING_EXIT);
+        });
+
+        it("toasts keyed like Object.prototype properties render and animate when dismissed", async () => {
+            for (const key of ["hasOwnProperty", "__proto__"]) {
+                exitToaster.show({ message: key, timeout: 0 }, key);
+                await waitFor(() => getToastByMessage(exitContainer, key), { timeout: 5 * OVERLAY_TOASTER_DELAY_MS });
+            }
+            await sleep(EXIT_DURATION_MS + 50);
+            exitToaster.dismiss("hasOwnProperty");
+            await waitFor(() => {
+                expect(getExitingMessages(exitContainer)).toEqual(["hasOwnProperty"]);
+            }, DURING_EXIT);
+            assert.notProperty(Object.prototype, "current", "expected Object.prototype to be left alone");
+        });
+
+        describe("with maxToasts", () => {
+            let maxContainer: HTMLElement;
+            let maxToaster: Toaster;
+
+            beforeAll(async () => {
+                maxContainer = document.createElement("div");
+                document.documentElement.appendChild(maxContainer);
+                maxToaster = await OverlayToaster.create(
+                    { maxToasts: 2 },
+                    { container: maxContainer, domRenderer: ownRootRenderer },
+                );
+            });
+
+            afterEach(async () => {
+                await clearAndWait(maxToaster, maxContainer);
+            });
+
+            afterAll(() => {
+                document.documentElement.removeChild(maxContainer);
+            });
+
+            it("#8121 maxToasts dismisses the oldest toast with an exit animation", async () => {
+                ["one", "two"].forEach(message => maxToaster.show({ message, timeout: 0 }));
+                await waitFor(
+                    () => {
+                        expect(getToastElements(maxContainer).map(getToastMessage)).toEqual(["two", "one"]);
+                    },
+                    { timeout: 4 * OVERLAY_TOASTER_DELAY_MS },
+                );
+                await sleep(EXIT_DURATION_MS + 50);
+                // at the limit, so showing a third toast dismisses the oldest one
+                maxToaster.show({ message: "three", timeout: 0 });
+                await waitFor(() => {
+                    expect(getToastElements(maxContainer).map(getToastMessage)).toContain("three");
+                    expect(getExitingMessages(maxContainer)).toEqual(["one"]);
+                }, DURING_EXIT);
+            });
+        });
+    });
 });
