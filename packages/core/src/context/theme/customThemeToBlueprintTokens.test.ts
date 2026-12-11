@@ -6,7 +6,11 @@ import { describe, expect, it } from "@blueprintjs/test-commons/vitest";
 
 import type { ThemeAPI } from "../../theme";
 
-import { customThemeToBlueprintTokens } from "./customThemeToBlueprintTokens";
+import {
+    customThemeToBlueprintLightDarkTokens,
+    customThemeToBlueprintTokens,
+    hasThemeColorOverrides,
+} from "./customThemeToBlueprintTokens";
 
 describe("customThemeToBlueprintTokens", () => {
     const theme: ThemeAPI = {
@@ -67,5 +71,36 @@ describe("customThemeToBlueprintTokens", () => {
             "--bp-intent-warning-rest": "gold",
             "--bp6-button-warning-rest": "gold",
         });
+    });
+
+    it("pairs theme colors while keeping the warning button token mode-specific", () => {
+        const pairedTheme: ThemeAPI = {
+            colors: {
+                primary: { text: { rest: { dark: "navy", light: "blue" } } },
+                warning: { background: { rest: { dark: "gold", light: "orange" } } },
+            },
+            version: 1,
+        };
+        expect(customThemeToBlueprintLightDarkTokens(pairedTheme, "dark", true)).toEqual({
+            "--bp-intent-warning-rest": "light-dark(orange, gold)",
+            "--bp-typography-color-primary-rest": "light-dark(blue, navy)",
+            "--bp6-button-warning-rest": "gold",
+        });
+        expect(customThemeToBlueprintLightDarkTokens(pairedTheme, "dark", false)).toEqual({
+            "--bp-intent-warning-rest": "gold",
+            "--bp-typography-color-primary-rest": "navy",
+            "--bp6-button-warning-rest": "gold",
+        });
+    });
+
+    it("detects mapped color overrides", () => {
+        expect(hasThemeColorOverrides({ borderRadius: "8px", version: 1 })).toBe(false);
+        expect(hasThemeColorOverrides({ colors: { primary: {} }, version: 1 })).toBe(false);
+        expect(
+            hasThemeColorOverrides({
+                colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
+                version: 1,
+            }),
+        ).toBe(true);
     });
 });
