@@ -936,13 +936,31 @@ export class DateRangeInput extends DateFnsLocalizedComponent<DateRangeInputProp
             return false;
         }
 
-        if (boundary === Boundary.START) {
-            const isAfter = date > otherBoundaryDate;
-            return isAfter || (!allowSingleDayRange && isSameDay(date, otherBoundaryDate));
-        } else {
-            const isBefore = date < otherBoundaryDate;
-            return isBefore || (!allowSingleDayRange && isSameDay(date, otherBoundaryDate));
+        if (isSameDay(date, otherBoundaryDate)) {
+            if (!allowSingleDayRange) {
+                return true;
+            }
+
+            // without a time picker, a single-day range is valid when both boundaries look the same in the inputs,
+            // even if they carry different times of day that the inputs do not show (e.g. the clock time of a
+            // "Today" shortcut). with a time picker, the times are visible, so they are still compared below.
+            const formattedDate = this.formatDate(date);
+            if (!this.hasTimePicker() && formattedDate !== "" && formattedDate === this.formatDate(otherBoundaryDate)) {
+                return false;
+            }
         }
+
+        return boundary === Boundary.START ? date > otherBoundaryDate : date < otherBoundaryDate;
+    };
+
+    /** Mirrors the precision lookup in `getDefaultDateFnsFormat()`. */
+    private hasTimePicker = () => {
+        const { timePickerProps, timePrecision } = this.props;
+        return (
+            timePrecision != null ||
+            timePickerProps?.precision != null ||
+            (timePickerProps !== undefined && Object.keys(timePickerProps).length > 0)
+        );
     };
 
     /**
