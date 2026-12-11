@@ -223,14 +223,14 @@ $dark-selectable-header-menu-selected-hover-background: menu-background(
   }
 
   &.#{$ns}-popover-open .#{$ns}-icon {
-    background-color: $pt-icon-color-selected;
+    background-color: var(--bp-intent-primary-rest, #{$pt-icon-color-selected});
     box-shadow: none;
-    color: $white;
+    color: var(--bp-intent-primary-foreground, #{$white});
 
     .#{$ns}-dark & {
-      background-color: $pt-dark-icon-color-selected;
+      background-color: var(--bp-intent-primary-rest, #{$pt-dark-icon-color-selected});
       box-shadow: none;
-      color: $white;
+      color: var(--bp-intent-primary-foreground, #{$white});
     }
   }
 }
