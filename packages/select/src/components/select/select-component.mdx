@@ -331,6 +331,8 @@ A few things to keep in mind:
   do not match the predicate.
 - Make sure to forward the provided `ref` to the rendered element (usually via `<MenuItem ref={ref} />`) to ensure
   that scrolling to active items works correctly.
+- The provided `id` is applied to the returned element unless it sets its own. If the element is a custom component,
+  make sure it passes `id` through to the DOM so screen readers can announce the active item.
 - Also, don't forget to define a `key` for each item, or face React's console wrath!
 
 ```tsx

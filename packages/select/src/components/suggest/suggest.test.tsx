@@ -22,7 +22,7 @@ import { InputGroup, MenuItem, PopoverNext, type PopoverProps } from "@blueprint
 import { afterEach, beforeEach, describe, expect, it } from "@blueprintjs/test-commons/vitest";
 import { unmountWrappers } from "@blueprintjs/test-commons/vitest-utils";
 
-import { type Film, renderFilm, TOP_100_FILMS } from "../../__examples__";
+import { createFilm, type Film, renderCreateFilmMenuItem, renderFilm, TOP_100_FILMS } from "../../__examples__";
 import type { ItemRendererProps } from "../../common/itemRenderer";
 import { QueryList } from "../query-list/queryList";
 import { selectComponentSuite } from "../select/selectComponentTestUtils";
@@ -187,6 +187,56 @@ describe("Suggest", () => {
                 expect(wrapper.state().selectedItem).toBe(expectedItem);
             });
         }
+    });
+
+    describe("accessibility", () => {
+        it("input aria-activedescendant tracks the active item while open", () => {
+            const wrapper = suggest({ popoverProps: { usePortal: false } });
+            expect(wrapper.find("input").prop("aria-activedescendant")).toBeUndefined();
+            simulateFocus(wrapper);
+            expect(wrapper.find("input").prop("aria-activedescendant")).toBe(wrapper.find("a").at(0).prop("id"));
+            simulateKeyDown(wrapper, "ArrowDown");
+            expect(wrapper.find("input").prop("aria-activedescendant")).toBe(wrapper.find("a").at(1).prop("id"));
+        });
+
+        it("input aria-controls references the listbox", () => {
+            const wrapper = suggest();
+            const listbox = wrapper.find(`ul[role="listbox"]`);
+            expect(wrapper.find("input").prop("aria-controls")).toBe(listbox.prop("id"));
+        });
+
+        it("listbox is not a live region", () => {
+            expect(suggest().find(`ul[role="listbox"]`).prop("aria-live")).toBe("off");
+        });
+
+        it("input aria-activedescendant references noResults", () => {
+            const wrapper = suggest({ noResults: <MenuItem disabled={true} text="No results." /> });
+            simulateFocus(wrapper);
+            simulateChange(wrapper, "1800");
+            const id = wrapper.find("input").prop("aria-activedescendant");
+            expect(wrapper.find(`a#${id}`).text()).toBe("No results.");
+        });
+
+        it("input aria-activedescendant references the active item when itemRenderer omits id", () => {
+            const wrapper = suggest({
+                itemRenderer: (film, { handleClick }) => (
+                    <MenuItem key={film.rank} onClick={handleClick} text={film.title} />
+                ),
+            });
+            simulateFocus(wrapper);
+            expect(wrapper.find("input").prop("aria-activedescendant")).toBe(wrapper.find("a").at(0).prop("id"));
+        });
+
+        it("input aria-activedescendant references the create item when no items match", () => {
+            const wrapper = suggest({
+                createNewItemFromQuery: createFilm,
+                createNewItemRenderer: renderCreateFilmMenuItem,
+            });
+            simulateFocus(wrapper);
+            simulateChange(wrapper, "1800");
+            const id = wrapper.find("input").prop("aria-activedescendant");
+            expect(wrapper.find(`a#${id}`).text()).toContain("1800");
+        });
     });
 
     describe("closeOnSelect", () => {
