@@ -25,7 +25,7 @@ $pt-dark-intent-text-colors: (
   "danger": $red4,
 );
 
-$cell-border-width: 1px !default;
+$cell-border-width: var(--bp-surface-border-width, 1px) !default;
 
 /*
 Color aliases

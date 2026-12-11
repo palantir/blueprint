@@ -143,7 +143,7 @@ $scroll-container-overflow-high-dpi: 10px; // for device pixel-ratio >2.5
   // necessary. this will be needed when selection includes cells in the first
   // column (#1444).
   .#{$ns}-table-body-virtual-client {
-    min-width: 1px;
+    min-width: $cell-border-width;
   }
 }
 
@@ -160,7 +160,7 @@ $scroll-container-overflow-high-dpi: 10px; // for device pixel-ratio >2.5
 
   // correct missing bottom-right corner in the menu-element (addresses #1444).
   .#{$ns}-table-body-virtual-client {
-    min-width: 1px;
+    min-width: $cell-border-width;
   }
 }
 
