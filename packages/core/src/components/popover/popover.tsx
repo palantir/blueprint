@@ -332,10 +332,9 @@ export class Popover<
         } satisfies React.HTMLProps<HTMLElement>;
         const childTargetProps = {
             "aria-expanded": isHoverInteractionKind ? undefined : isOpen,
-            "aria-haspopup":
-                this.props.interactionKind === PopoverInteractionKind.HOVER_TARGET_ONLY
-                    ? undefined
-                    : (this.props.popupKind ?? "menu"),
+            // A hover interaction, such as a hoverable tooltip, doesn't open a popup that the target's activation
+            // controls.
+            "aria-haspopup": isHoverInteractionKind ? undefined : (this.props.popupKind ?? "menu"),
         } satisfies React.HTMLProps<HTMLElement>;
 
         const targetModifierClasses = {
