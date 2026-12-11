@@ -7,7 +7,7 @@ import type { ThemeAPI, ThemeColor, ThemeMode } from "../../theme/themeApi";
 import type { BlueprintThemeTokens, ThemeToken } from "./themeContext";
 import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
 
-/** The warning button should use the theme's exact warning color. */
+/** The warning button reads its own token, which `:root` derives once from the warning intent token. */
 const WARNING_BUTTON_REST_TOKEN = "--bp6-button-warning-rest";
 
 export function customThemeToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): BlueprintThemeTokens {

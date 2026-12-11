@@ -52,9 +52,9 @@ only for breaking Theme API changes, independently of the Blueprint package vers
 style ordinary children; use `useBlueprintThemeTokens()` to apply tokens and `Classes.THEME_ROOT` on your existing content root.
 The styles require Blueprint's token-based component styles.
 
-Each theme root declares the default tokens for its color scheme. Apply overrides on that element so
-derived values such as focus colors resolve there. Nested theme roots start from the defaults again.
-Blueprint applies the provider's overrides to portal roots automatically.
+The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
+the font already computed on `body`, which does not reevaluate when a nested element overrides the token.
+Portal roots apply this class automatically, so dialog content resolves the same scoped font override.
 
 ```tsx
 import { BlueprintProvider, Classes, type ThemeAPI, useBlueprintThemeTokens } from "@blueprintjs/core";

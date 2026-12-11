@@ -72,8 +72,8 @@ const preview: Preview = {
             defaultTheme: "light",
             parentSelector: "body",
             themes: {
-                dark: `${Classes.THEME_ROOT} ${Classes.DARK}`,
-                light: Classes.THEME_ROOT,
+                dark: Classes.DARK,
+                light: "",
             },
         }),
         (Story, context) => {

@@ -4,8 +4,7 @@ Blueprint design tokens generated with [Style Dictionary](https://styledictionar
 
 ## Configuration
 
-Tokens are available as CSS custom properties on `:root` and `.bp6-theme-root`.
-Apply overrides on the theme root so derived tokens use those values.
+Tokens are available as CSS custom properties on `:root`:
 
 ```css
 .element {
