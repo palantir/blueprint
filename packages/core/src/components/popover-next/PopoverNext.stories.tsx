@@ -914,6 +914,25 @@ function FocusPropsLabel({ autoFocusValue, enforceFocusValue }: FocusPropsLabelP
     );
 }
 
+interface HoverFocusRowProps {
+    autoFocusValue: boolean;
+    /** The popover being demonstrated, wrapping its trigger button. */
+    children: React.ReactNode;
+    enforceFocusValue: boolean;
+}
+
+function HoverFocusRow({ autoFocusValue, children, enforceFocusValue }: HoverFocusRowProps) {
+    return (
+        <Flex alignItems="center" flexDirection="row" gap={10}>
+            <div style={{ flexShrink: 0, width: 300 }}>
+                <FocusPropsLabel autoFocusValue={autoFocusValue} enforceFocusValue={enforceFocusValue} />
+            </div>
+            {children}
+            <Button variant={"outlined"} text={"No popover"} />
+        </Flex>
+    );
+}
+
 function HoverFocusCard({ heading, actionText }: { heading: string; actionText: string }) {
     return (
         <Box padding={4}>
@@ -937,27 +956,23 @@ export const HoverFocusExample: Story = {
         interactionKind: { table: { disable: true } },
     },
     render: args => (
-        <Flex flexDirection="row" gap={48} alignItems="stretch">
-            <Flex flexDirection="column" gap={2}>
-                <FocusPropsLabel autoFocusValue={false} enforceFocusValue={false} />
-                <Flex flexDirection="row" gap={10}>
-                    <PopoverNext
-                        {...args}
-                        content={<HoverFocusCard actionText="Defaults action" heading="Defaults card" />}
-                        hoverCloseDelay={0}
-                        hoverOpenDelay={0}
-                        interactionKind={PopoverInteractionKind.HOVER}
-                    >
-                        <Button text="Hover defaults" />
-                    </PopoverNext>
-                    <Button text="Next control (no popover)" />
-                </Flex>
-            </Flex>
+        <Flex flexDirection="column" gap={10}>
+            <HoverFocusRow autoFocusValue={false} enforceFocusValue={false}>
+                <PopoverNext
+                    {...args}
+                    content={<HoverFocusCard actionText="Defaults action" heading="Defaults card" />}
+                    hoverCloseDelay={0}
+                    hoverOpenDelay={0}
+                    interactionKind={PopoverInteractionKind.HOVER}
+                    placement="right"
+                >
+                    <Button text="Hover defaults" />
+                </PopoverNext>
+            </HoverFocusRow>
 
-            <Divider style={{ margin: "0 12px" }} compact={true} />
+            <Divider compact={true} />
 
-            <Flex flexDirection="column" gap={2}>
-                <FocusPropsLabel autoFocusValue={true} enforceFocusValue={false} />
+            <HoverFocusRow autoFocusValue={true} enforceFocusValue={false}>
                 <PopoverNext
                     {...args}
                     // eslint-disable-next-line jsx-a11y/no-autofocus
@@ -967,15 +982,15 @@ export const HoverFocusExample: Story = {
                     hoverCloseDelay={0}
                     hoverOpenDelay={0}
                     interactionKind={PopoverInteractionKind.HOVER}
+                    placement="right"
                 >
-                    <Button text="With autoFocus" />
+                    <Button text="Auto focus" />
                 </PopoverNext>
-            </Flex>
+            </HoverFocusRow>
 
-            <Divider style={{ margin: "0 12px" }} compact={true} />
+            <Divider compact={true} />
 
-            <Flex flexDirection="column" gap={2}>
-                <FocusPropsLabel autoFocusValue={true} enforceFocusValue={true} />
+            <HoverFocusRow autoFocusValue={true} enforceFocusValue={true}>
                 <PopoverNext
                     {...args}
                     // eslint-disable-next-line jsx-a11y/no-autofocus
@@ -985,17 +1000,19 @@ export const HoverFocusExample: Story = {
                     hoverCloseDelay={0}
                     hoverOpenDelay={0}
                     interactionKind={PopoverInteractionKind.HOVER}
+                    placement="right"
                 >
-                    <Button text="With enforceFocus" />
+                    <Button text="Auto and enforce focus" />
                 </PopoverNext>
-            </Flex>
+            </HoverFocusRow>
         </Flex>
     ),
     play: async ({ canvas, userEvent, step }) => {
         const defaultsTrigger = canvas.getByRole("button", { name: "Hover defaults" });
-        const nextControl = canvas.getByRole("button", { name: "Next control (no popover)" });
-        const autoFocusTrigger = canvas.getByRole("button", { name: "With autoFocus" });
-        const enforceFocusTrigger = canvas.getByRole("button", { name: "With enforceFocus" });
+        // Every row ends in a "No popover" button, so pick the one in the first row by position.
+        const nextControl = canvas.getAllByRole("button", { name: "No popover" })[0];
+        const autoFocusTrigger = canvas.getByRole("button", { name: "Auto focus" });
+        const enforceFocusTrigger = canvas.getByRole("button", { name: "Auto and enforce focus" });
 
         await step("Defaults: arriving at the trigger opens the card but leaves focus alone", async () => {
             defaultsTrigger.focus();
