@@ -42,6 +42,7 @@ export const DATERANGEPICKER_SHORTCUTS = `${DATERANGEPICKER}-shortcuts`;
 export const DATERANGEPICKER_TIMEPICKERS = `${DATERANGEPICKER}-timepickers`;
 
 export const DATE_RANGE_INPUT = `${NS}-date-range-input`;
+export const DATE_RANGE_INPUT_FIELD = `${NS}-date-range-input-field`;
 export const DATE_RANGE_INPUT_POPOVER = `${NS}-date-range-input-popover`;
 
 export const TIMEPICKER = `${NS}-timepicker`;
