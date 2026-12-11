@@ -157,7 +157,7 @@ const THEMES: readonly ThemeConfig[] = [
     {
         name: "light",
         sources: BASE_TOKEN_SOURCES,
-        selector: ":root",
+        selector: ":root,\n.bp6-theme-root",
         destination: "tokens.css",
     },
     {
@@ -168,7 +168,12 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
             "src/design-tokens/tokens/themes/dark/emphasis.tokens.json",
         ],
-        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
+        // Portal roots inside a dark container also need the dark defaults.
+        selector: [
+            '[data-bp-color-scheme="dark"]',
+            ".bp6-dark",
+            ':where(.bp6-dark, [data-bp-color-scheme="dark"]) .bp6-theme-root',
+        ].join(",\n"),
         destination: "tokens-dark.css",
     },
 ];

@@ -102,12 +102,14 @@ $button-outlined-border-disabled-intent-opacity: 0.2 !default;
 
 // Temporary: warning button rest color needs a pre-computed fallback
 // for browsers that don't support relative color syntax.
-:root {
+:root,
+.#{$ns}-theme-root {
   --bp6-button-warning-rest: var(--bp-palette-orange-5); //#fbb360;
 }
 
 @supports (color: oklch(from var(--any-color) l c h)) {
-  :root {
+  :root,
+  .#{$ns}-theme-root {
     --bp6-button-warning-rest: oklch(
       from var(--bp-intent-warning-rest) calc(l + 0.177) calc(c - 0.01) calc(h + 6.26)
     );
