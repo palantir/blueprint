@@ -142,9 +142,6 @@ type BuildPlan = {
 /** CSS `@supports` query for relative color syntax, used for progressive enhancement. */
 const SUPPORTS_RELATIVE_COLOR = "@supports (color: oklch(from var(--any-color) l c h))";
 
-// PortalProvider writes token overrides through CSSStyleDeclaration. Other portals inherit their container's tokens.
-const THEME_ROOT_SELECTOR = '.bp6-theme-root:where(:not(.bp6-portal), [style^="--bp-"], [style*="; --bp-"])';
-
 /** Base token sources in dependency order, from raw values to higher-level semantic tokens. */
 const BASE_TOKEN_SOURCES = [
     "src/design-tokens/tokens/base/palette.tokens.json",
@@ -160,7 +157,7 @@ const THEMES: readonly ThemeConfig[] = [
     {
         name: "light",
         sources: BASE_TOKEN_SOURCES,
-        selector: `:root,\n${THEME_ROOT_SELECTOR}`,
+        selector: ":root,\n.bp6-theme-root",
         destination: "tokens.css",
     },
     {
@@ -171,11 +168,11 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
             "src/design-tokens/tokens/themes/dark/emphasis.tokens.json",
         ],
-        // Portal roots inside a dark container also need the dark defaults.
+        // A nested theme root declares its own light defaults, so it needs dark defaults here too.
         selector: [
             '[data-bp-color-scheme="dark"]',
             ".bp6-dark",
-            `:where(.bp6-dark, [data-bp-color-scheme="dark"]) ${THEME_ROOT_SELECTOR}`,
+            ':where(.bp6-dark, [data-bp-color-scheme="dark"]) .bp6-theme-root',
         ].join(",\n"),
         destination: "tokens-dark.css",
     },
