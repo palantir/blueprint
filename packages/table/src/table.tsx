@@ -91,6 +91,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
         enableGhostCells: false,
         enableMultipleSelection: true,
         enableRowHeader: true,
+        enableUnifiedHeader: false,
         forceRerenderOnSelectionChange: false,
         getCellClipboardData: (row: number, col: number, cellRenderer: CellRenderer) =>
             innerText(cellRenderer(row, col)),
@@ -496,6 +497,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
             numRows,
             enableColumnInteractionBar,
             enableColumnHeader,
+            enableUnifiedHeader,
         } = this.props;
         const { horizontalGuides, numFrozenColumnsClamped, numFrozenRowsClamped, verticalGuides } = this.state;
         if (!this.gridDimensionsMatchProps()) {
@@ -558,6 +560,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
                     rowHeaderRef={this.refHandlers.rowHeader}
                     scrollContainerRef={this.refHandlers.scrollContainer}
                     enableColumnHeader={enableColumnHeader}
+                    unifiedHeaderEnabled={enableUnifiedHeader}
                     renderScrollIndicatorOverlay={this.renderScrollIndicatorOverlay}
                 />
                 <div className={classNames(Classes.TABLE_OVERLAY_LAYER, Classes.TABLE_OVERLAY_REORDERING_CURSOR)} />

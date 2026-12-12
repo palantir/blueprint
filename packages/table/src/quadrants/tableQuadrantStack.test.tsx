@@ -97,6 +97,66 @@ describe("TableQuadrantStack", () => {
         expect(isMainQuadrantChild(scrollContainerRef)).to.be.true;
     });
 
+    describe("unified header", () => {
+        const UH_CONTAINER_WIDTH = GRID_WIDTH - 1;
+        const UH_CONTAINER_HEIGHT = GRID_HEIGHT - 1;
+        const HEADER_MARKER_CLASS = "unified-test-header-marker";
+
+        const renderStack = (unifiedHeaderEnabled: boolean) => {
+            return render(
+                <div style={{ height: UH_CONTAINER_HEIGHT, width: UH_CONTAINER_WIDTH }}>
+                    <TableQuadrantStack
+                        grid={grid}
+                        bodyRenderer={renderGridBody()}
+                        columnHeaderRenderer={() => <div className={HEADER_MARKER_CLASS} />}
+                        throttleScrolling={false}
+                        unifiedHeaderEnabled={unifiedHeaderEnabled}
+                    />
+                </div>,
+            ).container;
+        };
+
+        it("renders one column header per quadrant by default", () => {
+            const container = renderStack(false);
+            const headers = container.querySelectorAll(`.${HEADER_MARKER_CLASS}`);
+            expect(headers.length).to.equal(4);
+        });
+
+        it("renders exactly one column header in unified mode, pinned in the MAIN quadrant", () => {
+            const container = renderStack(true);
+            const headers = container.querySelectorAll(`.${HEADER_MARKER_CLASS}`);
+            expect(headers.length).to.equal(1);
+
+            // the single header lives inside the MAIN quadrant, in a sticky-positioned
+            // top container, inside the MAIN quadrant's scroll container
+            const header = headers[0];
+            const topContainer = header.closest(`.${Classes.TABLE_TOP_CONTAINER}`)!;
+            expect(topContainer.classList.contains(Classes.TABLE_UNIFIED_HEADER)).to.be.true;
+            expect(header.closest(`.${Classes.TABLE_QUADRANT_MAIN} .${Classes.TABLE_QUADRANT_SCROLL_CONTAINER}`)).not.to
+                .be.null;
+        });
+
+        it("keeps rendering frozen body sections for the TOP quadrant in unified mode", () => {
+            const bodyRendererSpy = renderGridBody();
+            render(
+                <div style={{ height: UH_CONTAINER_HEIGHT, width: UH_CONTAINER_WIDTH }}>
+                    <TableQuadrantStack
+                        grid={grid}
+                        bodyRenderer={bodyRendererSpy}
+                        columnHeaderRenderer={() => <div className={HEADER_MARKER_CLASS} />}
+                        throttleScrolling={false}
+                        unifiedHeaderEnabled={true}
+                    />
+                </div>,
+            );
+            // the TOP quadrant still renders its frozen-rows body section, only the duplicated
+            // column header is dropped
+            const topBodyCall = bodyRendererSpy.getCalls().find(call => call.args[0] === QuadrantType.TOP);
+            expect(topBodyCall).not.to.be.undefined;
+            expect(topBodyCall!.args[1]).to.equal(true); // showFrozenRowsOnly
+        });
+    });
+
     it("on row resize, doesn't throw an error if handleRowResizeGuide not provided", () => {
         type ResizeHandler = (verticalGuides: number[]) => void;
         let resizeHandlerMain: ResizeHandler;

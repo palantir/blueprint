@@ -247,6 +247,15 @@ interface TableQuadrantStackProps extends Props {
     didHeadersMount: boolean;
 
     /**
+     * Opt-in unified header mode (work in progress): renders the column header once as a sticky
+     * layer inside the MAIN quadrant's scroll container instead of duplicating it in every
+     * quadrant. See `TableQuadrant`'s `unifiedHeaderEnabled` prop.
+     *
+     * @default false
+     */
+    unifiedHeaderEnabled?: boolean;
+
+    /**
      * If `false`, hides the column headers. Affects the layout
      * of the table, so we need to know when this changes in order to
      * synchronize quadrant sizes properly.
@@ -400,10 +409,11 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
     }
 
     public render() {
-        const { grid, enableRowHeader, bodyRenderer, throttleScrolling, enableColumnHeader } = this.props;
+        const { grid, enableRowHeader, bodyRenderer, throttleScrolling, enableColumnHeader, unifiedHeaderEnabled } =
+            this.props;
 
         // use the more generic "scroll" event for the main quadrant to capture
-        // *both* scrollbar interactions and trackpad/mousewheel gestures.
+        // *both* scrollbar interactions and trackpad/mouse wheel gestures.
         const onMainQuadrantScroll = throttleScrolling
             ? this.throttledHandleMainQuadrantScroll
             : this.handleMainQuadrantScroll;
@@ -415,6 +425,7 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
             enableRowHeader,
             grid,
             onWheel,
+            unifiedHeaderEnabled,
         };
 
         const shouldRenderLeftQuadrants = this.shouldRenderLeftQuadrants();

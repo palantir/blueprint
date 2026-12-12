@@ -102,6 +102,7 @@ export const TABLE_TH_MENU_OPEN = `${NS}-table-th-menu-open`;
 export const TABLE_TH_MENU_SELECT_CELLS = `${NS}-table-th-menu-select-cells`;
 export const TABLE_THEAD = `${NS}-table-thead`;
 export const TABLE_TOP_CONTAINER = `${NS}-table-top-container`;
+export const TABLE_UNIFIED_HEADER = `${NS}-table-unified-header`;
 export const TABLE_TRUNCATED_CELL = `${NS}-table-truncated-cell`;
 export const TABLE_TRUNCATED_FORMAT = `${NS}-table-truncated-format`;
 export const TABLE_TRUNCATED_FORMAT_TEXT = `${NS}-table-truncated-format-text`;

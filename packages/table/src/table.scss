@@ -58,6 +58,15 @@ $menu-z-index: $row-z-index + 1 !default;
   }
 }
 
+// opt-in unified header mode: the MAIN quadrant renders the column header once, pinned to the
+// top of its scroll container, instead of relying on the TOP quadrant's copy
+.#{$ns}-table-unified-header {
+  position: sticky;
+  top: 0;
+  // keep the header above the table body and cell overlays while scrolling
+  z-index: 3;
+}
+
 .#{$ns}-table-bottom-container {
   color: $cell-text-color;
   display: flex;
