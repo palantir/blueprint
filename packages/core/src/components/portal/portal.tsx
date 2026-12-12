@@ -19,6 +19,7 @@ import { createPortal } from "react-dom";
 
 import { Classes, DISPLAYNAME_PREFIX, type Props } from "../../common";
 import { PortalContext } from "../../context/portal/portalProvider";
+import { BlueprintThemeContext } from "../../context/theme/themeContext";
 import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect";
 
 export interface PortalProps extends Props {
@@ -62,6 +63,7 @@ export function Portal(
     { className, stopPropagationEvents, container, onChildrenMount, children }: PortalProps,
 ) {
     const context = useContext(PortalContext);
+    const themeContext = useContext(BlueprintThemeContext);
 
     const portalContainer =
         container ?? context.portalContainer ?? (typeof document !== "undefined" ? document.body : undefined);
@@ -72,7 +74,10 @@ export function Portal(
         if (portalElement == null) {
             return;
         }
-        const previous = Object.entries(context.portalTheme ?? {}).map(([name, value]) => {
+        // Portals leave their source subtree, so a classless portal must carry the provider's scheme.
+        portalElement.style.colorScheme =
+            themeContext.mode == null || portalElement.classList.contains(Classes.DARK) ? "" : themeContext.mode;
+        const previous = Object.entries(themeContext.tokens ?? {}).map(([name, value]) => {
             const previousValue = portalElement.style.getPropertyValue(name);
             const priority = portalElement.style.getPropertyPriority(name);
             portalElement.style.setProperty(name, value);
@@ -87,7 +92,7 @@ export function Portal(
                 }
             });
         };
-    }, [context.portalTheme, portalElement]);
+    }, [themeContext.tokens, themeContext.mode, portalElement]);
 
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");

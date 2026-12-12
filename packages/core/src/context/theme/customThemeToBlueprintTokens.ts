@@ -21,6 +21,25 @@ export function customThemeToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): 
     return tokens;
 }
 
+export function customThemeToBlueprintLightDarkTokens(
+    theme: ThemeAPI,
+    mode: ThemeMode,
+    supportsLightDark: boolean,
+): BlueprintThemeTokens {
+    const { version: _version, ...themeFields } = theme;
+    const tokens = collectTokens(THEME_TOKEN_MAP, themeFields, supportsLightDark ? "light-dark" : mode);
+
+    const warningRestColor = theme.colors?.warning?.background?.rest?.[mode];
+    if (warningRestColor !== undefined) {
+        tokens[WARNING_BUTTON_REST_TOKEN] = warningRestColor;
+    }
+    return tokens;
+}
+
+export function hasThemeColorOverrides(theme: ThemeAPI): boolean {
+    return Object.keys(collectTokens(THEME_TOKEN_MAP.colors, theme.colors, "light")).length > 0;
+}
+
 /** Each value type a theme field can hold, such as a `ThemeColor`, derived from `ThemeAPI`. */
 type ThemeValue<T = Omit<ThemeAPI, "version">> = {
     [Field in keyof T]-?: NonNullable<T[Field]> extends string | ThemeColor
@@ -48,7 +67,7 @@ interface ThemeFieldsPart {
 function collectTokens(
     tokenMap: TokenMap,
     themeFields: ThemeFieldsPart | undefined,
-    mode: ThemeMode,
+    mode: ThemeMode | "light-dark",
 ): Record<ThemeToken, string> {
     const tokens: Record<ThemeToken, string> = {};
     for (const [field, tokenOrMap] of Object.entries(tokenMap)) {
@@ -61,7 +80,10 @@ function collectTokens(
         } else if (typeof themeValue === "string") {
             tokens[tokenOrMap] = themeValue;
         } else if (isThemeColor(themeValue)) {
-            tokens[tokenOrMap] = themeValue[mode];
+            tokens[tokenOrMap] =
+                mode === "light-dark"
+                    ? "light-dark(" + themeValue.light + ", " + themeValue.dark + ")"
+                    : themeValue[mode];
         }
     }
     return tokens;
