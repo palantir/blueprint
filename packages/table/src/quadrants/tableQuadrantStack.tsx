@@ -171,6 +171,7 @@ interface TableQuadrantStackProps extends Props {
         resizeHandler: (verticalGuides: number[] | null) => void,
         reorderingHandler: (oldIndex: number, newIndex: number, length: number) => void,
         showFrozenColumnsOnly?: boolean,
+        unfrozenColumnsOnly?: boolean,
     ) => React.JSX.Element | undefined;
 
     /**
@@ -247,8 +248,9 @@ interface TableQuadrantStackProps extends Props {
     didHeadersMount: boolean;
 
     /**
-     * Opt-in unified header mode (work in progress): renders the column header once as a sticky
-     * layer inside the MAIN quadrant's scroll container instead of duplicating it in every
+     * Opt-in unified header mode: renders the unfrozen header fragment once as a sticky layer
+     * inside the MAIN quadrant's scroll container and the frozen fragment (if any) as a second
+     * sticky fragment in the TOP_LEFT quadrant, instead of duplicating the full header in every
      * quadrant. See `TableQuadrant`'s `unifiedHeaderEnabled` prop.
      *
      * @default false
@@ -411,6 +413,7 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
     public render() {
         const { grid, enableRowHeader, bodyRenderer, throttleScrolling, enableColumnHeader, unifiedHeaderEnabled } =
             this.props;
+        const { numFrozenColumns } = this.props;
 
         // use the more generic "scroll" event for the main quadrant to capture
         // *both* scrollbar interactions and trackpad/mouse wheel gestures.
@@ -424,6 +427,7 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
             enableColumnHeader,
             enableRowHeader,
             grid,
+            numFrozenColumns,
             onWheel,
             unifiedHeaderEnabled,
         };
@@ -532,7 +536,7 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
 
     // Column header
 
-    private renderMainQuadrantColumnHeader = (showFrozenColumnsOnly: boolean) => {
+    private renderMainQuadrantColumnHeader = (showFrozenColumnsOnly: boolean, unfrozenColumnsOnly?: boolean) => {
         const refHandler = this.quadrantRefHandlers[QuadrantType.MAIN].columnHeader;
         const resizeHandler = this.handleColumnResizeGuideMain;
         const reorderingHandler = this.handleColumnsReordering;
@@ -541,7 +545,13 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
             return undefined;
         }
 
-        return this.props.columnHeaderRenderer?.(refHandler, resizeHandler, reorderingHandler, showFrozenColumnsOnly);
+        return this.props.columnHeaderRenderer?.(
+            refHandler,
+            resizeHandler,
+            reorderingHandler,
+            showFrozenColumnsOnly,
+            unfrozenColumnsOnly,
+        );
     };
 
     private renderTopQuadrantColumnHeader = (showFrozenColumnsOnly: boolean) => {

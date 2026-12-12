@@ -175,16 +175,17 @@ export interface TableProps extends Props, Partial<RowHeights>, Partial<ColumnWi
     focusMode?: FocusMode;
 
     /**
-     * If `true`, the column header is rendered only once, as a sticky layer inside the main
-     * scroll container, instead of being duplicated across up to four table quadrants. This
-     * significantly reduces the number of DOM nodes for large tables and eliminates the
-     * scroll-offset synchronization work for the header during horizontal scrolling.
+     * If `true`, the column header is rendered as two sticky fragments instead of being
+     * duplicated across up to four table quadrants: the unfrozen part is rendered once inside
+     * the main scroll container, and the frozen part (if `numFrozenColumns > 0`) is rendered in
+     * the top-left quadrant, in the frozen zone's coordinate system. This significantly reduces
+     * the number of DOM nodes for large tables and eliminates the scroll-offset synchronization
+     * work for the header during horizontal scrolling.
      *
-     * This mode is a work in progress. Known limitations:
-     * - frozen columns (`numFrozenColumns > 0`): the frozen part of the column header is not
-     *   yet pinned to the left edge in this mode;
+     * Known limitations (future work):
      * - column resizing and reordering guides are not yet verified in this mode;
-     * - right-to-left locales are not yet verified in this mode.
+     * - right-to-left locales are not yet verified in this mode;
+     * - combined use with `numFrozenRows > 0` is not yet verified in this mode.
      *
      * @default false
      */
