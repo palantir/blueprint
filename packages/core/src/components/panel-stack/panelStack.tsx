@@ -19,7 +19,7 @@ import { createRef, useCallback, useMemo, useRef, useState } from "react";
 import { CSSTransition, TransitionGroup } from "react-transition-group";
 
 import { Classes, DISPLAYNAME_PREFIX, type Props } from "../../common";
-import { usePrevious } from "../../hooks";
+import { useIsomorphicLayoutEffect, usePrevious } from "../../hooks";
 
 import type { Panel } from "./panelTypes";
 import { PanelView } from "./panelView";
@@ -54,7 +54,7 @@ export interface PanelStackProps<T extends Panel<object>> extends Props {
     /**
      * If false, PanelStack will render all panels in the stack to the DOM, allowing their
      * React component trees to maintain state as a user navigates through the stack.
-     * Panels other than the currently active one will be invisible.
+     * Inactive panels remain hidden and cannot receive focus.
      *
      * @default true
      */
@@ -127,6 +127,14 @@ export const PanelStack: PanelStackComponent = <T extends Panel<object>>(props: 
         return entry;
     }, []);
 
+    useIsomorphicLayoutEffect(() => {
+        // TransitionGroup keeps exiting panels mounted even after they leave the stack.
+        // Only the panel at the current stack depth should accept interaction.
+        for (const [depth, { ref }] of panelNodes.current) {
+            ref.current?.toggleAttribute("inert", depth !== stack.length);
+        }
+    }, [renderActivePanelOnly, stack.length]);
+
     const handlePanelOpen = useCallback(
         (panel: T) => {
             onOpen?.(panel);
@@ -154,14 +162,8 @@ export const PanelStack: PanelStackComponent = <T extends Panel<object>>(props: 
     const panelsToRender = renderActivePanelOnly ? [stack[0]] : stack;
     const panels = panelsToRender
         .map((panel: T, index: number) => {
-            // With renderActivePanelOnly={false} we would keep all the CSSTransitions rendered,
-            // therefore they would not trigger the "enter" transition event as they were entered.
-            // To force the enter event, we want to change the key, but stack.length is not enough
-            // and a single panel should not rerender as long as it's hidden.
-            // This key contains two parts: first one, stack.length - index is constant (and unique) for each panel,
-            // second one, active changes only when the panel becomes or stops being active.
-            const layer = stack.length - index;
-            const key = renderActivePanelOnly ? stack.length : layer;
+            // A panel's depth stays constant as other panels open and close above it.
+            const key = stack.length - index;
             const { onExited, ref: panelRef } = getOrCreatePanelNode(key);
 
             return (

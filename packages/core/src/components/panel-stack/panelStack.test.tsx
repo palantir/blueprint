@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { render, screen } from "@testing-library/react";
 import { mount, type ReactWrapper } from "enzyme";
 import { useState } from "react";
 
@@ -323,4 +324,34 @@ describe("<PanelStack>", () => {
         panelStackWrapper.findClass = (className: string) => panelStackWrapper.find(`.${className}`).hostNodes();
         return panelStackWrapper;
     }
+});
+
+describe("<PanelStack> focus", () => {
+    const first = { renderPanel: () => <input aria-label="First" /> };
+    const second = { renderPanel: () => <input aria-label="Second" /> };
+
+    it("makes covered panels inert even when the stack depth stays the same", () => {
+        const stack = [first, second];
+        const { rerender } = render(<PanelStack stack={stack} />);
+        rerender(<PanelStack stack={stack} renderActivePanelOnly={false} />);
+
+        const firstView = screen.getByLabelText("First").closest(`.${Classes.PANEL_STACK_VIEW}`);
+        const secondView = screen.getByLabelText("Second").closest(`.${Classes.PANEL_STACK_VIEW}`);
+        expect(firstView).toHaveAttribute("inert");
+        expect(secondView).not.toHaveAttribute("inert");
+
+        rerender(<PanelStack stack={[first]} renderActivePanelOnly={false} />);
+        expect(firstView).toBeInTheDocument();
+        expect(firstView).not.toHaveAttribute("inert");
+        expect(secondView).toBeInTheDocument();
+        expect(secondView).toHaveAttribute("inert");
+    });
+
+    it("makes the outgoing panel inert during the default transition", () => {
+        const { rerender } = render(<PanelStack stack={[first]} />);
+        rerender(<PanelStack stack={[first, second]} />);
+
+        expect(screen.getByLabelText("First").closest(`.${Classes.PANEL_STACK_VIEW}`)).toHaveAttribute("inert");
+        expect(screen.getByLabelText("Second").closest(`.${Classes.PANEL_STACK_VIEW}`)).not.toHaveAttribute("inert");
+    });
 });

@@ -12,8 +12,8 @@ Each panel appears with a header containing a "back" button to return to the pre
 
 By default, only the currently active panel is rendered to the DOM. This means that other panels are unmounted and can
 lose their component state as a user transitions between the panels. You can notice this in the example below as the
-numeric counter is reset. To render all panels to the DOM and keep their React trees mounted, change the
-`renderActivePanelOnly` prop.
+numeric counter is reset. Set `renderActivePanelOnly={false}` to keep all panels mounted and preserve their state.
+Only the active panel can receive focus, including during transitions.
 
 ## Import
 
@@ -28,8 +28,6 @@ import { PanelStack } from "@blueprintjs/core";
 Panels are supplied as `Panel<T>` objects, where `renderPanel` and `props` are
 used to render the panel element and `title` will appear in the header and back button.
 This breakdown allows the component to avoid cloning elements.
-Note that each panel is only mounted when it is atop the stack and is unmounted when
-it is closed or when a panel opens above it.
 
 `PanelStack` injects panel action callbacks into each panel renderer in addition to
 the `props` defined by `Panel<T>`. These allow you to close the current panel or open a
