@@ -154,6 +154,20 @@ describe("<Dialog>", () => {
             expect(dialog.querySelector(`.${Classes.DIALOG_HEADER}`)).not.toBeInTheDocument();
         });
 
+        it("should allow a localized close button label without changing its behavior", async () => {
+            const user = userEvent.setup();
+            const onClose = vi.fn();
+            const { rerender } = render(<Dialog {...COMMON_PROPS} onClose={onClose} />);
+
+            expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+
+            rerender(<Dialog {...COMMON_PROPS} closeButtonAriaLabel="Fermer" onClose={onClose} />);
+
+            expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+            await user.click(screen.getByRole("button", { name: "Fermer" }));
+            expect(onClose).toHaveBeenCalledOnce();
+        });
+
         it("should render and remove close button based on isCloseButtonShown", async () => {
             const user = userEvent.setup();
             const onClose = vi.fn();
