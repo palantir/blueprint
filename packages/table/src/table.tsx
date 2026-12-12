@@ -88,6 +88,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
         enableColumnHeader: true,
         enableColumnInteractionBar: false,
         enableFocusedCell: false,
+        enableFocusedCellOverlay: false,
         enableGhostCells: false,
         enableMultipleSelection: true,
         enableRowHeader: true,
@@ -1050,6 +1051,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
         const {
             enableMultipleSelection,
             enableColumnHeader,
+            enableFocusedCellOverlay,
             enableGhostCells,
             loadingOptions,
             bodyContextMenuRenderer,
@@ -1100,6 +1102,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
                     cellRenderer={this.bodyCellRenderer}
                     focusedRegion={focusedRegion}
                     focusMode={FocusedCellUtils.getFocusModeFromProps(this.props)}
+                    focusedCellOverlayEnabled={enableFocusedCellOverlay}
                     grid={this.grid}
                     loading={hasLoadingOption(loadingOptions, TableLoadingOption.CELLS)}
                     locator={this.locator}

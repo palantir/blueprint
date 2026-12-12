@@ -30,7 +30,7 @@ import { RenderMode } from "./common/renderMode";
 import type { MenuContext } from "./interactions/menus/menuContext";
 import { type Region, Regions } from "./regions";
 import { TableBody, type TableBodyProps } from "./tableBody";
-import { cellClassNames } from "./tableBodyCells";
+import { cellClassNames, TableBodyCells } from "./tableBodyCells";
 
 describe("TableBody", () => {
     // use enough rows that batching won't render all of them in one pass.
@@ -242,6 +242,54 @@ describe("TableBody", () => {
         function checkOnSelectionCallback(expectedSelectedRegions: Region[]) {
             expect(onSelection.calledOnce).to.be.true;
             expect(onSelection.firstCall.args[0]).to.deep.equal(expectedSelectedRegions);
+        }
+    });
+
+    describe("focusedCellOverlayEnabled", () => {
+        const NUM_ROWS = 10;
+
+        it("re-renders cells when focusedRegion changes by default", () => {
+            const { cellRendererSpy, wrapper } = mountWithCellRendererSpy({});
+            const initialCallCount = cellRendererSpy.callCount;
+
+            wrapper.setProps({ focusedRegion: { col: 0, row: 2, type: FocusMode.CELL } });
+            wrapper.update();
+
+            expect(cellRendererSpy.callCount).to.be.greaterThan(initialCallCount);
+        });
+
+        it("does not re-render cells when focusedRegion changes if enabled", () => {
+            const { cellRendererSpy, wrapper } = mountWithCellRendererSpy({ focusedCellOverlayEnabled: true });
+            const initialCallCount = cellRendererSpy.callCount;
+
+            wrapper.setProps({ focusedRegion: { col: 0, row: 2, type: FocusMode.CELL } });
+            wrapper.update();
+
+            expect(cellRendererSpy.callCount).to.equal(initialCallCount);
+        });
+
+        it("does not reset the batcher when focusedRegion changes if enabled", () => {
+            const { wrapper } = mountWithCellRendererSpy({ focusedCellOverlayEnabled: true });
+            const batcher = (wrapper.find(TableBodyCells) as any).instance().batcher;
+
+            wrapper.setProps({ focusedRegion: { col: 0, row: 3, type: FocusMode.CELL } });
+            wrapper.update();
+
+            // if the batcher had been reset, the next render pass would re-invoke the cell
+            // renderer for all cells in view; assert the cached cell list is still intact
+            expect(batcher.getList().length).to.be.greaterThan(0);
+        });
+
+        function mountWithCellRendererSpy(extraProps: Partial<TableBodyProps>) {
+            const cellRendererSpy = sinon.spy(cellRenderer);
+            const wrapper = mountTableBody({
+                cellRenderer: cellRendererSpy,
+                columnIndexEnd: NUM_COLUMNS,
+                renderMode: RenderMode.NONE,
+                rowIndexEnd: NUM_ROWS - 1,
+                ...extraProps,
+            });
+            return { cellRendererSpy, wrapper };
         }
     });
 
