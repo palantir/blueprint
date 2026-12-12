@@ -79,6 +79,16 @@ export interface Overlay2Props extends OverlayProps, React.RefAttributes<Overlay
      * `childRef` instead.
      */
     childRefs?: Record<string, React.RefObject<HTMLElement>>;
+
+    /**
+     * Called when the user tabs past the overlay's content, in either direction.
+     * Only fires when `autoFocus={true}` and `enforceFocus={false}`.
+     *
+     * An overlay rendered in a portal sits at the end of the document, so there is nothing after it
+     * to tab to and focus would otherwise leave the page. Use this to close the overlay and put
+     * focus somewhere deliberate instead.
+     */
+    onFocusLeave?: () => void;
 }
 
 /**
@@ -105,6 +115,7 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
         onClose,
         onClosed,
         onClosing,
+        onFocusLeave,
         onOpened,
         onOpening,
         portalClassName,
@@ -563,24 +574,30 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
      */
     const handleStartFocusTrapElementFocus = useCallback(
         (e: React.FocusEvent<HTMLDivElement>) => {
-            if (!enforceFocus || isAutoFocusing) {
+            const container = getRef(containerElement);
+            const isFocusComingFromInside = e.relatedTarget != null && (container?.contains(e.relatedTarget) ?? false);
+
+            if (!enforceFocus) {
+                // When `enforceFocus` is false, this div does not redirect focus. It sits before the
+                // content, so focus arriving from inside means the user shift-tabbed out.
+                if (isFocusComingFromInside) {
+                    onFocusLeave?.();
+                }
+                return;
+            }
+            if (isAutoFocusing) {
                 return;
             }
             // e.relatedTarget will not be defined if this was a programmatic focus event, as is the
             // case when we call this.bringFocusInsideOverlay() after a user clicked on the backdrop.
             // Otherwise, we're handling a user interaction, and we should wrap around to the last
             // element in this transition group.
-            const container = getRef(containerElement);
             const endFocusTrap = getRef(endFocusTrapElement);
-            if (
-                e.relatedTarget != null &&
-                container?.contains(e.relatedTarget as Element) &&
-                e.relatedTarget !== endFocusTrap
-            ) {
+            if (isFocusComingFromInside && e.relatedTarget !== endFocusTrap) {
                 endFocusTrap?.focus({ preventScroll: true });
             }
         },
-        [enforceFocus, isAutoFocusing],
+        [enforceFocus, isAutoFocusing, onFocusLeave],
     );
 
     /**
@@ -611,8 +628,14 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
      */
     const handleEndFocusTrapElementFocus = useCallback(
         (e: React.FocusEvent<HTMLDivElement>) => {
-            // No need for this.props.enforceFocus check here because this element is only rendered
-            // when that prop is true.
+            if (!enforceFocus) {
+                // When `enforceFocus` is false, this div does not redirect focus. It sits after the
+                // content, so focus arriving from inside means the user tabbed out.
+                if (e.relatedTarget != null && (getRef(containerElement)?.contains(e.relatedTarget) ?? false)) {
+                    onFocusLeave?.();
+                }
+                return;
+            }
             // During user interactions, e.relatedTarget will be defined, and we should wrap around to the
             // "start focus trap" element.
             // Otherwise, we're handling a programmatic focus event, which can only happen after a user
@@ -640,7 +663,7 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
                 }
             }
         },
-        [isAutoFocusing],
+        [enforceFocus, isAutoFocusing, onFocusLeave],
     );
 
     const maybeBackdrop = useMemo(
@@ -697,7 +720,9 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
                 ref: startFocusTrapElement,
             }),
         );
-        if (enforceFocus) {
+        // When `enforceFocus` is false, this div is rendered only to give the user something after
+        // the content to tab onto, which is how `onFocusLeave` detects them tabbing past it.
+        if (enforceFocus || onFocusLeave !== undefined) {
             childrenWithTransitions.push(
                 renderDummyElement("__end", {
                     className: Classes.OVERLAY_END_FOCUS_TRAP,

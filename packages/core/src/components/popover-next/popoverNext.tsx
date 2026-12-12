@@ -275,7 +275,17 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
     const handleTargetFocus = useCallback(
         (event: React.FocusEvent<HTMLElement>) => {
             if (openOnTargetFocus && isHoverInteractionKind) {
-                if (event.relatedTarget != null && (popoverElement?.contains(event.relatedTarget) ?? false)) {
+                const relatedTarget = event.relatedTarget;
+                // The focus markers sit beside the popover rather than inside it, so check them
+                // separately: focus arriving from one is `handleFocusLeave` closing the popover,
+                // not the user reaching the trigger.
+                const isFocusFromPopover =
+                    relatedTarget != null &&
+                    ((popoverElement?.contains(relatedTarget) ?? false) ||
+                        relatedTarget.classList.contains(Classes.OVERLAY_START_FOCUS_TRAP) ||
+                        relatedTarget.classList.contains(Classes.OVERLAY_END_FOCUS_TRAP));
+
+                if (isFocusFromPopover) {
                     // ignore this focus event -- focus came from inside the popover, otherwise the
                     // popover immediately reopens and leave it impossible to dismiss.
                     return;
@@ -355,6 +365,19 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         [setOpenState, targetRef],
     );
 
+    const handleFocusLeave = useCallback(() => {
+        // Close and return focus to the trigger, the same as Escape, if the popover sits
+        // at the end of the document, so focus doesn't leave the page.
+        setOpenState(false);
+
+        const target = targetRef.current;
+        if (target == null) {
+            return;
+        }
+        // `targetRef` is the wrapper, popover target is first element inside it.
+        Utils.getFocusableElements(target)[0]?.focus();
+    }, [setOpenState, targetRef]);
+
     const handleClosed = useCallback(
         (node: HTMLElement) => {
             // Clear the flag once the popover is fully gone, so a later open that never takes
@@ -413,6 +436,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
                     arrowRef={arrowRef}
                     floatingData={floatingData}
                     handleContentFocusChange={setWasFocusInsidePopover}
+                    handleFocusLeave={handleFocusLeave}
                     handleMouseEnter={handleMouseEnter}
                     handleMouseLeave={handleMouseLeave}
                     handleOverlayClose={handleOverlayClose}

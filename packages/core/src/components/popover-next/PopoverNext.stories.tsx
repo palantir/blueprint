@@ -945,6 +945,48 @@ function HoverFocusCard({ heading, actionText }: { heading: string; actionText: 
 }
 
 /**
+ * A popover whose content opens a dialog. The dialog is portaled to the end of the document, so
+ * focus moving into it looks from the popover's side like focus leaving — this row is here to show
+ * the popover survives it rather than being dismissed out from under the dialog.
+ */
+function HoverFocusDialogRow({ args }: { args: React.ComponentProps<typeof PopoverNext> }) {
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const openDialog = useCallback(() => setIsDialogOpen(true), []);
+    const closeDialog = useCallback(() => setIsDialogOpen(false), []);
+
+    return (
+        <HoverFocusRow autoFocusValue={true} enforceFocusValue={false}>
+            <PopoverNext
+                {...args}
+                // eslint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus={true}
+                content={
+                    <Box padding={4}>
+                        <Flex flexDirection="column" gap={2}>
+                            <span>Dialog card</span>
+                            <Button onClick={openDialog} text="Open dialog" />
+                        </Flex>
+                    </Box>
+                }
+                enforceFocus={false}
+                hoverCloseDelay={0}
+                hoverOpenDelay={0}
+                interactionKind={PopoverInteractionKind.HOVER}
+                placement="right"
+            >
+                <Button text="Opens a dialog" />
+            </PopoverNext>
+            <Dialog isOpen={isDialogOpen} onClose={closeDialog} title="Nested dialog" usePortal={true}>
+                <DialogBody>
+                    <p>Focus moving into this dialog must not dismiss the card underneath it.</p>
+                </DialogBody>
+                <DialogFooter actions={<Button intent="primary" onClick={closeDialog} text="Done" />} />
+            </Dialog>
+        </HoverFocusRow>
+    );
+}
+
+/**
  * How a hover popover treats the keyboard, across the two props that govern it.
  *
  * Hover popovers default `autoFocus` and `enforceFocus` to `false`, because pointing at or tabbing
@@ -1005,6 +1047,10 @@ export const HoverFocusExample: Story = {
                     <Button text="Auto and enforce focus" />
                 </PopoverNext>
             </HoverFocusRow>
+
+            <Divider compact={true} />
+
+            <HoverFocusDialogRow args={args} />
         </Flex>
     ),
     play: async ({ canvas, userEvent, step }) => {
@@ -1013,6 +1059,7 @@ export const HoverFocusExample: Story = {
         const nextControl = canvas.getAllByRole("button", { name: "No popover" })[0];
         const autoFocusTrigger = canvas.getByRole("button", { name: "Auto focus" });
         const enforceFocusTrigger = canvas.getByRole("button", { name: "Auto and enforce focus" });
+        const dialogTrigger = canvas.getByRole("button", { name: "Opens a dialog" });
 
         await step("Defaults: arriving at the trigger opens the card but leaves focus alone", async () => {
             defaultsTrigger.focus();
@@ -1033,7 +1080,20 @@ export const HoverFocusExample: Story = {
             await expect(screen.getByRole("button", { name: "AutoFocus action" })).toHaveFocus();
         });
 
+        await step("autoFocus: tabbing past the card closes it and returns focus to the trigger", async () => {
+            await userEvent.tab();
+            await waitFor(() => expect(autoFocusTrigger).toHaveFocus());
+            // Focus arriving back on the trigger must not read as the user reaching it, or the
+            // card reopens and the user cannot tab away at all.
+            await waitFor(() => expect(screen.queryByText("AutoFocus card")).not.toBeInTheDocument());
+        });
+
         await step("autoFocus: escape closes the card and hands focus back to the trigger", async () => {
+            // Focus already sits on the trigger, so move away and back to reopen the card.
+            nextControl.focus();
+            autoFocusTrigger.focus();
+            await waitFor(() => expect(screen.getByText("AutoFocus card")).toBeVisible());
+
             await userEvent.keyboard("{Escape}");
             await waitFor(() => expect(screen.queryByText("AutoFocus card")).not.toBeInTheDocument());
             await waitFor(() => expect(autoFocusTrigger).toHaveFocus());
@@ -1045,6 +1105,21 @@ export const HoverFocusExample: Story = {
             await userEvent.tab();
             await expect(enforceFocusTrigger).not.toHaveFocus();
             await expect(screen.getByText("EnforceFocus card")).toBeVisible();
+        });
+
+        await step("nested overlay: a dialog opened from a card leaves the card open", async () => {
+            // The previous card holds focus, so close it before moving on to this row.
+            await userEvent.keyboard("{Escape}");
+            await waitFor(() => expect(screen.queryByText("EnforceFocus card")).not.toBeInTheDocument());
+
+            dialogTrigger.focus();
+            await waitFor(() => expect(screen.getByText("Dialog card")).toBeVisible());
+
+            await userEvent.click(screen.getByRole("button", { name: "Open dialog" }));
+            await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+            // The dialog is portaled outside the card, so focus landing in it must not read as the
+            // user leaving the card.
+            await expect(screen.getByText("Dialog card")).toBeVisible();
         });
     },
 };

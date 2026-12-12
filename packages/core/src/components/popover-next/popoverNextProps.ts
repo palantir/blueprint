@@ -500,6 +500,8 @@ export interface PopoverPopupProps
     arrowRef: React.MutableRefObject<null>;
     floatingData: ReturnType<typeof usePopover>;
     handleContentFocusChange: (isFocusInside: boolean) => void;
+    /** Called when the user tabs past the popover's content, in either direction. */
+    handleFocusLeave: () => void;
     handleMouseEnter: (event: React.MouseEvent<HTMLElement>) => void;
     handleMouseLeave: (event: React.MouseEvent<HTMLElement>) => void;
     handleOverlayClose: (event?: React.SyntheticEvent<HTMLElement>) => void;
