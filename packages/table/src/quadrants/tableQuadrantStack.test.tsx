@@ -16,7 +16,7 @@
 
 import { render } from "@testing-library/react";
 import { mount } from "enzyme";
-import { act } from "react";
+import { act, createRef } from "react";
 import * as TestUtils from "react-dom/test-utils";
 import sinon from "sinon";
 
@@ -688,6 +688,129 @@ describe("TableQuadrantStack", () => {
         function findQuadrantScrollContainer(element: HTMLElement, quadrantType: QuadrantType) {
             const quadrantClass = getQuadrantCssClass(quadrantType);
             return element.querySelector<HTMLElement>(`.${quadrantClass} .${Classes.TABLE_QUADRANT_SCROLL_CONTAINER}`)!;
+        }
+
+        function getQuadrantCssClass(quadrantType: QuadrantType) {
+            switch (quadrantType) {
+                case QuadrantType.MAIN:
+                    return Classes.TABLE_QUADRANT_MAIN;
+                case QuadrantType.TOP:
+                    return Classes.TABLE_QUADRANT_TOP;
+                case QuadrantType.LEFT:
+                    return Classes.TABLE_QUADRANT_LEFT;
+                case QuadrantType.TOP_LEFT:
+                    return Classes.TABLE_QUADRANT_TOP_LEFT;
+                default:
+                    return undefined;
+            }
+        }
+    });
+
+    describe("Scroll sync coalescing (requestAnimationFrame)", () => {
+        const CONTAINER_WIDTH = GRID_WIDTH - 1;
+        const CONTAINER_HEIGHT = GRID_HEIGHT - 1;
+
+        let container: HTMLElement;
+        let mainScrollContainer: HTMLElement;
+        let leftScrollContainer: HTMLElement;
+        let topScrollContainer: HTMLElement;
+        let frameCallbacks: Array<() => void>;
+        let maybeSetQuadrantScrollOffsetSpy: sinon.SinonSpy;
+        let originalRequestAnimationFrame: typeof window.requestAnimationFrame;
+        let stackRef: React.RefObject<TableQuadrantStack>;
+
+        beforeEach(() => {
+            frameCallbacks = [];
+            stackRef = createRef<TableQuadrantStack>();
+            container = render(
+                <div style={{ height: CONTAINER_HEIGHT, width: CONTAINER_WIDTH }}>
+                    <TableQuadrantStack
+                        grid={grid}
+                        bodyRenderer={renderGridBody()}
+                        ref={stackRef}
+                        throttleScrolling={true}
+                    />
+                </div>,
+            ).container;
+            const scrollContainers = findScrollContainers();
+            mainScrollContainer = scrollContainers.mainScrollContainer;
+            leftScrollContainer = scrollContainers.leftScrollContainer;
+            topScrollContainer = scrollContainers.topScrollContainer;
+
+            // replace the global rAF with a manual frame queue, so we can control frame
+            // boundaries (the wheel/scroll handlers themselves are rAF-throttled too)
+            originalRequestAnimationFrame = window.requestAnimationFrame;
+            window.requestAnimationFrame = ((callback: () => void) => {
+                frameCallbacks.push(callback);
+                return frameCallbacks.length;
+            }) as unknown as typeof window.requestAnimationFrame;
+            maybeSetQuadrantScrollOffsetSpy = sinon.spy(stackRef.current! as any, "maybeSetQuadrantScrollOffset");
+        });
+
+        afterEach(() => {
+            window.requestAnimationFrame = originalRequestAnimationFrame;
+            maybeSetQuadrantScrollOffsetSpy.restore();
+        });
+
+        it("coalesces multiple wheel events within one frame into a single dependent-quadrant sync", () => {
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+
+            // frame 1: the throttled wheel handler runs once and schedules one coalesced sync
+            flushFrame();
+            // frame 2: the coalesced sync runs
+            flushFrame();
+
+            const dependentSyncCalls = maybeSetQuadrantScrollOffsetSpy
+                .getCalls()
+                .filter(call => call.args[0] === QuadrantType.TOP);
+            expect(dependentSyncCalls.length).to.equal(1);
+        });
+
+        it("applies the latest scroll offsets to dependent quadrants after each frame", () => {
+            // one wheel gesture per frame (the throttled handler runs once per frame);
+            // after each frame the dependent quadrants must land on the latest offsets
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+            flushFrame();
+            flushFrame();
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+            flushFrame();
+            flushFrame();
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+            flushFrame();
+            flushFrame();
+
+            expect(topScrollContainer.scrollLeft).to.equal(3);
+            expect(leftScrollContainer.scrollTop).to.equal(3);
+        });
+
+        function flushFrame() {
+            act(() => {
+                const callbacks = frameCallbacks;
+                frameCallbacks = [];
+                callbacks.forEach(callback => callback());
+            });
+        }
+
+        function findScrollContainers() {
+            const find = (quadrantType: QuadrantType) =>
+                container.querySelector<HTMLElement>(
+                    `.${getQuadrantCssClass(quadrantType)} .${Classes.TABLE_QUADRANT_SCROLL_CONTAINER}`,
+                )!;
+            return {
+                leftScrollContainer: find(QuadrantType.LEFT),
+                mainScrollContainer: find(QuadrantType.MAIN),
+                topScrollContainer: find(QuadrantType.TOP),
+            };
         }
 
         function getQuadrantCssClass(quadrantType: QuadrantType) {
