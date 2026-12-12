@@ -280,6 +280,36 @@ describe("TableBody", () => {
             expect(batcher.getList().length).to.be.greaterThan(0);
         });
 
+        it("re-renders <TableBody> when focusedRegion changes by default", () => {
+            const renderSpy = sinon.spy(TableBody.prototype, "render");
+            try {
+                const { wrapper } = mountWithCellRendererSpy({});
+                const initialRenderCount = renderSpy.callCount;
+
+                wrapper.setProps({ focusedRegion: { col: 0, row: 2, type: FocusMode.CELL } });
+                wrapper.update();
+
+                expect(renderSpy.callCount).to.be.greaterThan(initialRenderCount);
+            } finally {
+                renderSpy.restore();
+            }
+        });
+
+        it("does not re-render <TableBody> when focusedRegion changes if enabled", () => {
+            const renderSpy = sinon.spy(TableBody.prototype, "render");
+            try {
+                const { wrapper } = mountWithCellRendererSpy({ focusedCellOverlayEnabled: true });
+                const initialRenderCount = renderSpy.callCount;
+
+                wrapper.setProps({ focusedRegion: { col: 0, row: 2, type: FocusMode.CELL } });
+                wrapper.update();
+
+                expect(renderSpy.callCount).to.equal(initialRenderCount);
+            } finally {
+                renderSpy.restore();
+            }
+        });
+
         function mountWithCellRendererSpy(extraProps: Partial<TableBodyProps>) {
             const cellRendererSpy = sinon.spy(cellRenderer);
             const wrapper = mountTableBody({
