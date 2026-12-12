@@ -118,6 +118,13 @@
             "$type": "color",
             "$value": "{palette.gray.1}"
         },
+        "color-selection": {
+            "$type": "color",
+            "$value": "{palette.blue.5}",
+            "$extensions": {
+                "com.blueprint.derive": { "alpha": 0.6 }
+            }
+        },
         "color-default": {
             "$type": "color",
             "rest": {
