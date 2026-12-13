@@ -24,16 +24,17 @@ Surface tokens control the structural and spatial properties shared across compo
 
 Key surface tokens used throughout components:
 
-| Token                                                   | Value                              | Purpose                                                                                                   |
-| ------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `--bp-surface-spacing`                                  | `4px`                              | Base spacing unit. Components multiply this (e.g. `calc(var(--bp-surface-spacing) * 2)` for 8px padding). |
-| `--bp-surface-border-width`                             | `1px`                              | Consistent border width for all bordered elements.                                                        |
-| `--bp-surface-border-radius`                            | `4px`                              | Shared corner radius.                                                                                     |
-| `--bp-surface-border-color-default`                     | `intent.default.rest` at 12% alpha | Subtle border for default states.                                                                         |
-| `--bp-surface-border-color-strong`                      | `intent.default.rest` at 25% alpha | More prominent border for outlined elements.                                                              |
-| `--bp-surface-shadow-0` through `--bp-surface-shadow-4` | Multi-layer box shadows            | Five elevation levels, from flat (0) to maximum depth (4).                                                |
+| Token                                                   | Value                                                       | Purpose                                                                                                   |
+| ------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `--bp-surface-spacing`                                  | `4px`                                                       | Base spacing unit. Components multiply this (e.g. `calc(var(--bp-surface-spacing) * 2)` for 8px padding). |
+| `--bp-surface-border-width`                             | `1px`                                                       | Consistent border width for all bordered elements.                                                        |
+| `--bp-surface-border-radius`                            | `4px`                                                       | Shared corner radius.                                                                                     |
+| `--bp-surface-border-color-default`                     | `intent.default.rest` at 12% alpha                          | Subtle border for default states.                                                                         |
+| `--bp-surface-border-color-strong`                      | `intent.default.rest` at 25% alpha                          | More prominent border for outlined elements.                                                              |
+| `--bp-surface-border-color-primary`                     | `--bp-palette-blue-3` (light), `--bp-palette-blue-4` (dark) | Primary selection borders and matching tint source.                                                       |
+| `--bp-surface-shadow-0` through `--bp-surface-shadow-4` | Multi-layer box shadows                                     | Five elevation levels, from flat (0) to maximum depth (4).                                                |
 
-Surface tokens adapt automatically by theme. In light mode, borders derive from the default intent color with low opacity over a light background. In dark mode, the same tokens switch to white-based borders with inset highlights and deeper black shadows — without any component code changing.
+Surface tokens adapt automatically by theme. Default and strong borders derive from the default intent color with low opacity in light mode and switch to white-based borders in dark mode. The primary selection border uses the palette blue shades shown above; override `--bp-surface-border-color-primary` to customize it.
 
 ### Surface background colors, layers, and layer overrides
 
@@ -71,10 +72,14 @@ These are semi-transparent tints of each intent color, controlled by a shared op
 | `--bp-surface-layer-color-warning` | `intent.warning.rest` at 5% alpha |
 | `--bp-surface-layer-color-danger`  | `intent.danger.rest` at 5% alpha  |
 
-In browsers supporting relative color syntax, each layer-color reactively references the opacity token:
+In browsers supporting modern color syntax, each layer-color reactively references the opacity token:
 
 ```css
---bp-surface-layer-color-primary: oklch(from var(--bp-intent-primary-rest) l c h / var(--bp-surface-layer-opacity));
+--bp-surface-layer-color-primary: color-mix(
+    in srgb,
+    var(--bp-intent-primary-rest) calc(var(--bp-surface-layer-opacity) * 100%),
+    transparent
+);
 ```
 
 `--bp-surface-layer-opacity` acts as a shared control knob — changing it from `0.05` to `0.1` makes every layer-color denser at once.
@@ -99,6 +104,15 @@ background-image: var(--bp-surface-layer-primary);
 
 The wrapping is triggered by the `com.blueprint.role: "stackable-layer"` annotation in the token JSON. The build system in `sd.config.ts` detects this role and applies the `linear-gradient()` wrapper during compilation.
 
+## Surface divider colors
+
+Use divider colors for separators between content, including CardList items. Both tokens switch from black in light mode to white in dark mode.
+
+| Token                              | Light mode   | Dark mode    |
+| ---------------------------------- | ------------ | ------------ |
+| `--bp-surface-divider-color`       | Black at 15% | White at 20% |
+| `--bp-surface-divider-color-muted` | Black at 10% | White at 10% |
+
 ## Example: Button component
 
 The Button component (`src/components/button/`) demonstrates how surface and intent tokens work together. The key files are `_common.scss` (shared mixins) and `_button.scss` (component styles).
@@ -120,7 +134,7 @@ border-radius: var(--bp-surface-border-radius); // 4px
 box-shadow:
     inset 0 0 0 var(--bp-surface-border-width)
         color-mix(in oklch, var(--bp-surface-border-color-strong) 90%, var(--bp-palette-black)),
-    0 1px 2px color-mix(in oklch, var(--bp-palette-black) 10%, transparent);
+    0 1px 2px color-mix(in srgb, var(--bp-palette-black) 10%, transparent);
 ```
 
 The button's box-shadow has two layers that use tokens differently:

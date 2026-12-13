@@ -17,6 +17,25 @@
                         "alpha": 0.3
                     }
                 }
+            },
+            "primary": {
+                "$value": "{palette.blue.4}"
+            }
+        },
+        "divider-color": {
+            "$value": "{palette.white}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.2
+                }
+            }
+        },
+        "divider-color-muted": {
+            "$value": "{palette.white}",
+            "$extensions": {
+                "com.blueprint.derive": {
+                    "alpha": 0.1
+                }
             }
         },
         "shadow": {
@@ -62,6 +81,22 @@
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0, "unit": "px" },
+                        "blur": { "value": 0.5, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0.5, "unit": "px" },
+                        "blur": { "value": 0, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
                         "offsetY": { "value": 1, "unit": "px" },
                         "blur": { "value": 10, "unit": "px" },
                         "spread": { "value": -1, "unit": "px" },
@@ -86,6 +121,22 @@
                         "blur": { "value": 6, "unit": "px" },
                         "spread": { "value": -4, "unit": "px" },
                         "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.5 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0, "unit": "px" },
+                        "blur": { "value": 0.5, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0.5, "unit": "px" },
+                        "blur": { "value": 0, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
@@ -116,6 +167,22 @@
                     },
                     {
                         "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0, "unit": "px" },
+                        "blur": { "value": 0.5, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0.5, "unit": "px" },
+                        "blur": { "value": 0, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
                         "offsetY": { "value": 10, "unit": "px" },
                         "blur": { "value": 30, "unit": "px" },
                         "spread": { "value": -5, "unit": "px" },
@@ -140,6 +207,22 @@
                         "blur": { "value": 60, "unit": "px" },
                         "spread": { "value": -12, "unit": "px" },
                         "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.85 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0, "unit": "px" },
+                        "blur": { "value": 0.5, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.3 }
+                    },
+                    {
+                        "offsetX": { "value": 0, "unit": "px" },
+                        "offsetY": { "value": 0.5, "unit": "px" },
+                        "blur": { "value": 0, "unit": "px" },
+                        "spread": { "value": 0, "unit": "px" },
+                        "inset": true,
+                        "color": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.08 }
                     }
                 ]
             }

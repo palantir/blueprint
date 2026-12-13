@@ -4,7 +4,7 @@
 
 <img height="204" src="https://cloud.githubusercontent.com/assets/464822/20228152/d3f36dc2-a804-11e6-80ff-51ada2d13ea7.png">
 
-# [Blueprint](http://blueprintjs.com/) [![CircleCI](https://circleci.com/gh/palantir/blueprint/tree/develop.svg?style=svg)](https://circleci.com/gh/palantir/workflows/blueprint)
+# [Blueprint](https://blueprintjs.com/) [![CircleCI](https://circleci.com/gh/palantir/blueprint/tree/develop.svg?style=svg)](https://circleci.com/gh/palantir/workflows/blueprint)
 
 Blueprint is a React-based UI toolkit for the web.
 
@@ -13,7 +13,7 @@ This is not a mobile-first UI toolkit.
 
 [**Read the introductory blog post ▸**](https://medium.com/@palantir/scaling-product-design-with-blueprint-25492827bb4a)
 
-[**View the full documentation ▸**](http://blueprintjs.com/docs)
+[**View the full documentation ▸**](https://blueprintjs.com/docs)
 
 [**Try it out on CodeSandbox ▸**](https://codesandbox.io/p/sandbox/blueprint-v6-react-18-template-lc69nt)
 
@@ -125,6 +125,22 @@ There are a few ways to run development scripts, here they are listed from simpl
 ### Updating documentation
 
 Much of Blueprint's documentation lives inside source code as JSDoc comments in `.tsx` files and KSS markup in `.scss` files. This documentation is extracted and converted into static JSON data using [documentalist](https://github.com/palantir/documentalist). If you are updating documentation sources (_not_ the docs UI code which lives in `packages/docs-app` or the docs theme in `packages/docs-theme`), you'll need to run `pnpm compile` from `packages/docs-data` to see changes reflected in the application. For simplicity, an alias script `pnpm docs-data` exists in the root to minimize directory hopping.
+
+### Publishing the website
+
+After compiling and distributing the packages, build the website bundles and Storybook:
+
+```sh
+pnpm bundle
+pnpm build-storybook
+pnpm site
+```
+
+`pnpm site` stages the landing page, documentation, and Storybook in `site/` and starts a local preview.
+Check Storybook at `http://localhost:8080/storybook/`, then stop the preview server.
+
+Maintainers can run `pnpm deploy:site` to publish the staged site to GitHub Pages, including Storybook at
+`https://blueprintjs.com/storybook/`. Chromatic publishing and visual tests remain separate.
 
 ### Updating icons
 
