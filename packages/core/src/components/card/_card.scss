@@ -39,14 +39,6 @@
 .#{$ns}-elevation-1 {
   box-shadow: var(--bp-surface-shadow-1);
 
-  &.#{$ns}-dark,
-  .#{$ns}-dark & {
-    box-shadow:
-      var(--bp-surface-shadow-1),
-      inset 0 0 0.5px 0 oklch(from var(--bp-palette-white) l c h / 0.3),
-      inset 0 0.5px 0 0 oklch(from var(--bp-palette-white) l c h / 0.08);
-  }
-
   @media (forced-colors: active) and (prefers-color-scheme: dark) {
     border: 1px solid buttonborder;
   }
@@ -54,14 +46,6 @@
 
 .#{$ns}-elevation-2 {
   box-shadow: var(--bp-surface-shadow-2);
-
-  &.#{$ns}-dark,
-  .#{$ns}-dark & {
-    box-shadow:
-      var(--bp-surface-shadow-2),
-      inset 0 0 0.5px 0 oklch(from var(--bp-palette-white) l c h / 0.3),
-      inset 0 0.5px 0 0 oklch(from var(--bp-palette-white) l c h / 0.08);
-  }
 
   @media (forced-colors: active) and (prefers-color-scheme: dark) {
     border: 1px solid buttonborder;
@@ -71,14 +55,6 @@
 .#{$ns}-elevation-3 {
   box-shadow: var(--bp-surface-shadow-3);
 
-  &.#{$ns}-dark,
-  .#{$ns}-dark & {
-    box-shadow:
-      var(--bp-surface-shadow-3),
-      inset 0 0 0.5px 0 oklch(from var(--bp-palette-white) l c h / 0.3),
-      inset 0 0.5px 0 0 oklch(from var(--bp-palette-white) l c h / 0.08);
-  }
-
   @media (forced-colors: active) and (prefers-color-scheme: dark) {
     border: 1px solid buttonborder;
   }
@@ -86,14 +62,6 @@
 
 .#{$ns}-elevation-4 {
   box-shadow: var(--bp-surface-shadow-4);
-
-  &.#{$ns}-dark,
-  .#{$ns}-dark & {
-    box-shadow:
-      var(--bp-surface-shadow-4),
-      inset 0 0 0.5px 0 oklch(from var(--bp-palette-white) l c h / 0.3),
-      inset 0 0.5px 0 0 oklch(from var(--bp-palette-white) l c h / 0.08);
-  }
 
   @media (forced-colors: active) and (prefers-color-scheme: dark) {
     border: 1px solid buttonborder;
@@ -108,14 +76,6 @@
   &:hover {
     box-shadow: var(--bp-surface-shadow-3);
     cursor: pointer;
-
-    &.#{$ns}-dark,
-    .#{$ns}-dark & {
-      box-shadow:
-        var(--bp-surface-shadow-3),
-        inset 0 0 0.5px 0 oklch(from var(--bp-palette-white) l c h / 0.3),
-        inset 0 0.5px 0 0 oklch(from var(--bp-palette-white) l c h / 0.08);
-    }
   }
 
   &.#{$ns}-selected {
@@ -134,13 +94,5 @@
   &:active {
     box-shadow: var(--bp-surface-shadow-1);
     transition-duration: 0;
-
-    &.#{$ns}-dark,
-    .#{$ns}-dark & {
-      box-shadow:
-        var(--bp-surface-shadow-1),
-        inset 0 0 0.5px 0 oklch(from var(--bp-palette-white) l c h / 0.3),
-        inset 0 0.5px 0 0 oklch(from var(--bp-palette-white) l c h / 0.08);
-    }
   }
 }

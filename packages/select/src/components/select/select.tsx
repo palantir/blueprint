@@ -33,7 +33,7 @@ import {
     setRef,
     Utils,
 } from "@blueprintjs/core";
-import { CrossIcon, SearchIcon } from "@blueprintjs/icons";
+import { MagnifyingGlassIcon, XIcon } from "@blueprintjs/icons/next";
 
 import { Classes, type ListItemsProps, type SelectPopoverProps } from "../../common";
 import { targetSelfActivatesOnKeyUp } from "../../common/keyboardInteractions";
@@ -181,7 +181,7 @@ export class Select<T> extends AbstractPureComponent<SelectProps<T>, SelectState
                 aria-activedescendant={listProps.activeItemId}
                 aria-autocomplete="list"
                 aria-expanded={this.state.isOpen}
-                leftIcon={<SearchIcon />}
+                leftIcon={<MagnifyingGlassIcon />}
                 placeholder={placeholder}
                 rightElement={this.maybeRenderClearButton(listProps.query)}
                 role="combobox"
@@ -268,7 +268,7 @@ export class Select<T> extends AbstractPureComponent<SelectProps<T>, SelectState
         return query.length > 0 ? (
             <Button
                 aria-label="Clear filter query"
-                icon={<CrossIcon />}
+                icon={<XIcon />}
                 onClick={this.resetQuery}
                 title="Clear filter query"
                 variant="minimal"
@@ -330,6 +330,13 @@ export class Select<T> extends AbstractPureComponent<SelectProps<T>, SelectState
             this.resetQuery();
         }
 
+        const { inputProps = {} } = this.props;
+        // Autofocus is enabled by default. Focus as the popover begins opening so keyboard input is not blocked by
+        // the transition duration. Prevent scrolling because the popover may not have reached its final position yet.
+        if (inputProps.autoFocus !== false) {
+            this.inputElement?.focus({ preventScroll: true });
+        }
+
         this.props.popoverProps?.onOpening?.(node);
     };
 
@@ -338,14 +345,6 @@ export class Select<T> extends AbstractPureComponent<SelectProps<T>, SelectState
         if (this.queryList != null) {
             this.queryList.scrollActiveItemIntoView();
         }
-
-        this.requestAnimationFrame(() => {
-            const { inputProps = {} } = this.props;
-            // autofocus is enabled by default
-            if (inputProps.autoFocus !== false) {
-                this.inputElement?.focus();
-            }
-        });
 
         this.props.popoverProps?.onOpened?.(node);
     };
