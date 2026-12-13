@@ -73,6 +73,9 @@ const config: Record<string, IsomorphicTestConfig> = {
     Icon: {
         props: { icon: "build" },
     },
+    IconNext: {
+        props: { icon: "build" },
+    },
     KeyComboTag: {
         props: { combo: "?" },
     },
@@ -144,6 +147,9 @@ const config: Record<string, IsomorphicTestConfig> = {
     },
     TagInput: {
         props: { values: ["foo", "bar", "baz"] },
+    },
+    ThemeProvider: {
+        className: false,
     },
     Tooltip: {
         children: requiredChild,
