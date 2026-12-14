@@ -140,6 +140,7 @@ describe("MenuItem", () => {
         );
         wrapper.find(MenuItem).find("a").simulate("click");
         expect(handleClose).not.toHaveBeenCalled();
+        wrapper.unmount();
     });
 
     it("submenuProps are forwarded to the Menu", () => {
