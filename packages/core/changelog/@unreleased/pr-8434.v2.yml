@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: '[hotkeys] Make the documented `ins` key combo match the Insert key'
+  links:
+  - https://github.com/palantir/blueprint/pull/8434
