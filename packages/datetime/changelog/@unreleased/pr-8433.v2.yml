@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: '[DateRangeInput] Treat parseDate returning false as an invalid date'
+  links:
+  - https://github.com/palantir/blueprint/pull/8433
