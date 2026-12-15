@@ -376,22 +376,71 @@ export const WithThemeProvider: Story = {
 
 export const NestedDarkMode: Story = {
     args: {
-        theme: DEFAULT_THEME,
+        theme: {
+            version: 1,
+            colors: {
+                primary: {
+                    text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+                },
+            },
+        },
     },
     argTypes: {
         theme: { control: "object" },
     },
-    render: args => (
-        <ThemeProvider isDarkMode={false} theme={args.theme}>
-            <ThemeRoot isDarkMode={false}>
-                <div className="playground-nested-light-header">
-                    <strong>Light module</strong>
-                    <Button intent={Intent.PRIMARY} text="Primary in light mode" />
-                </div>
-                <div className={`${Classes.DARK} playground-nested-dark`}>
-                    <Playground />
-                </div>
-            </ThemeRoot>
-        </ThemeProvider>
-    ),
+    globals: { theme: "light" },
+    render: args => {
+        const docsHref = "https://blueprintjs.com/docs/#core/components/link";
+        const expectedDarkColor = args.theme?.colors?.primary?.text?.rest?.dark;
+        return (
+            <ThemeProvider isDarkMode={false} theme={args.theme}>
+                <ThemeRoot isDarkMode={false}>
+                    <div className="playground-nested-example">
+                        <div className="playground-nested-light">
+                            <strong>Light module</strong>
+                            <Link color={Intent.PRIMARY} href={docsHref} rel="noreferrer" target="_blank">
+                                Primary Link with the light override
+                            </Link>
+                        </div>
+                        <ThemeProvider isDarkMode={true} theme={args.theme}>
+                            <ThemeRoot isDarkMode={true}>
+                                <div className="playground-nested-dark">
+                                    <strong>Nested dark module</strong>
+                                    <p>
+                                        Expected dark primary text: <Code>{expectedDarkColor ?? "none"}</Code>. A nested{" "}
+                                        <Code>.bp6-dark</Code> redeclares{" "}
+                                        <Code>--bp-typography-color-primary-rest</Code>.
+                                    </p>
+                                    <div className="playground-nested-comparison">
+                                        <div>
+                                            <span>At the dark ThemeProvider root</span>
+                                            <Link
+                                                color={Intent.PRIMARY}
+                                                href={docsHref}
+                                                rel="noreferrer"
+                                                target="_blank"
+                                            >
+                                                Primary Link
+                                            </Link>
+                                        </div>
+                                        <div className={Classes.DARK}>
+                                            <span>Inside nested .bp6-dark</span>
+                                            <Link
+                                                color={Intent.PRIMARY}
+                                                href={docsHref}
+                                                rel="noreferrer"
+                                                target="_blank"
+                                            >
+                                                Primary Link
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ThemeRoot>
+                        </ThemeProvider>
+                    </div>
+                </ThemeRoot>
+            </ThemeProvider>
+        );
+    },
 };
