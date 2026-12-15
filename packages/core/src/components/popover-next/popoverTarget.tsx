@@ -7,7 +7,6 @@ import classNames from "classnames";
 import { Children, cloneElement, createElement, forwardRef, useCallback } from "react";
 
 import { Classes, DISPLAYNAME_PREFIX, Utils } from "../../common";
-import { PopoverInteractionKind } from "../popover/popoverProps";
 import type { PopoverClickTargetHandlers, PopoverHoverTargetHandlers } from "../popover/popoverSharedProps";
 
 import type { PopoverTargetProps } from "./popoverNextProps";
@@ -24,7 +23,6 @@ export const PopoverTarget = forwardRef<HTMLElement, PopoverTargetProps>((props,
         handleTargetBlur,
         handleTargetContextMenu,
         handleTargetFocus,
-        interactionKind,
         isContentEmpty,
         isControlled,
         isHoverInteractionKind,
@@ -115,8 +113,8 @@ export const PopoverTarget = forwardRef<HTMLElement, PopoverTargetProps>((props,
     } satisfies React.HTMLProps<HTMLElement>;
     const childTargetProps = {
         "aria-expanded": isHoverInteractionKind ? undefined : isOpen,
-        "aria-haspopup":
-            interactionKind === PopoverInteractionKind.HOVER_TARGET_ONLY ? undefined : (popupKind ?? "menu"),
+        // A hover interaction, such as a hoverable tooltip, doesn't open a popup that the target's activation controls.
+        "aria-haspopup": isHoverInteractionKind ? undefined : (popupKind ?? "menu"),
     } satisfies React.HTMLProps<HTMLElement>;
 
     const targetModifierClasses = {
