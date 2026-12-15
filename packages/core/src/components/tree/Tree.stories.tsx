@@ -10,6 +10,9 @@ import { expect, waitFor } from "storybook/test";
 import { Home } from "@blueprintjs/icons";
 import { Flex } from "@blueprintjs/labs";
 
+import { Intent } from "../../common/intent";
+import { Icon } from "../icon/icon";
+
 import { Tree } from "./tree";
 import type { TreeNodeInfo } from "./treeTypes";
 
@@ -112,6 +115,14 @@ const SELECTED_CONTENTS: TreeNodeInfo[] = [
 const ELEMENT_ICON_CONTENTS: TreeNodeInfo[] = [
     { id: 0, icon: "home", label: "String icon" },
     { id: 1, icon: <Home />, label: "Element icon" },
+];
+
+const INTENT_ICON_CONTENTS: TreeNodeInfo[] = [
+    { id: 0, icon: <Icon icon="tick-circle" intent={Intent.PRIMARY} />, label: "Primary" },
+    { id: 1, icon: <Icon icon="tick-circle" intent={Intent.SUCCESS} />, label: "Success" },
+    { id: 2, icon: <Icon icon="tick-circle" intent={Intent.WARNING} />, label: "Warning" },
+    { id: 3, icon: <Icon icon="tick-circle" intent={Intent.DANGER} />, label: "Danger" },
+    { id: 4, icon: <Icon icon="tick-circle" intent={Intent.PRIMARY} />, label: "Selected primary", isSelected: true },
 ];
 
 const DISABLED_CONTENTS: TreeNodeInfo[] = [
@@ -239,6 +250,14 @@ export const AllStates: Story = {
 export const ElementIconExample: Story = {
     name: "Element icon",
     args: { contents: ELEMENT_ICON_CONTENTS },
+};
+
+/**
+ * Node icons render in intent colors, and turn white when their node is selected.
+ */
+export const IntentIconExample: Story = {
+    name: "Intent icon",
+    args: { contents: INTENT_ICON_CONTENTS },
 };
 
 /**

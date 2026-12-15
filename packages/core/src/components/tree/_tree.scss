@@ -16,19 +16,19 @@ $tree-icon-spacing-compact: calc(
 ) !default;
 
 $tree-intent-icon-colors: (
-  "primary": var(--bp-palette-blue-5),
-  "success": var(--bp-palette-green-5),
-  "warning": var(--bp-palette-orange-5),
-  "danger": var(--bp-palette-red-5),
+  "primary": var(--bp-typography-color-primary-rest),
+  "success": var(--bp-typography-color-success-rest),
+  "warning": var(--bp-typography-color-warning-rest),
+  "danger": var(--bp-typography-color-danger-rest),
 ) !default;
 
 .#{$ns}-tree {
   #{$icon-classes} {
-    color: $pt-icon-color;
+    color: var(--bp-typography-color-muted);
 
-    @each $intent, $colors in $pt-intent-colors {
+    @each $intent, $color in $tree-intent-icon-colors {
       &.#{$ns}-intent-#{$intent} {
-        @include intent-color($intent);
+        color: $color;
       }
     }
   }
@@ -77,14 +77,15 @@ $tree-intent-icon-colors: (
 }
 
 .#{$ns}-tree-node-caret {
-  @include pt-icon-colors;
+  color: var(--bp-typography-color-muted);
   cursor: pointer;
   padding: $tree-icon-spacing;
   transform: rotate(0deg);
-  transition: transform ($pt-transition-duration * 2) $pt-transition-ease;
+  transition: transform calc(var(--bp-emphasis-transition-duration) * 2)
+    var(--bp-emphasis-ease-default);
 
   &:hover {
-    color: $pt-text-color;
+    color: var(--bp-typography-color-default-rest);
   }
 
   &.#{$ns}-tree-node-caret-open {
@@ -128,32 +129,32 @@ $tree-intent-icon-colors: (
 .#{$ns}-tree-node.#{$ns}-disabled {
   .#{$ns}-tree-node-content {
     background-color: inherit;
-    color: $pt-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled);
     cursor: not-allowed;
   }
 
   .#{$ns}-tree-node-caret,
   .#{$ns}-tree-node-icon {
-    color: $pt-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled);
     cursor: not-allowed;
   }
 }
 
 .#{$ns}-tree-node.#{$ns}-tree-node-selected > .#{$ns}-tree-node-content {
-  background-color: $pt-intent-primary;
+  background-color: var(--bp-intent-primary-rest);
 
   &,
   #{$icon-classes} {
-    color: var(--bp-palette-white);
+    color: var(--bp-intent-primary-foreground);
   }
 
   .#{$ns}-tree-node-caret {
     &::before {
-      color: color-mix(in srgb, var(--bp-palette-white) 70%, transparent);
+      color: color-mix(in srgb, var(--bp-intent-primary-foreground) 70%, transparent);
     }
 
     &:hover::before {
-      color: var(--bp-palette-white);
+      color: var(--bp-intent-primary-foreground);
     }
   }
 }
@@ -176,34 +177,6 @@ $tree-intent-icon-colors: (
   .#{$ns}-tree-node-content {
     &:hover {
       background-color: color-mix(in srgb, var(--bp-palette-gray-1) 30%, transparent);
-    }
-  }
-
-  .#{$ns}-tree {
-    #{$icon-classes} {
-      color: $pt-dark-icon-color;
-
-      @each $intent, $color in $tree-intent-icon-colors {
-        &.#{$ns}-intent-#{$intent} {
-          color: $color;
-        }
-      }
-    }
-  }
-
-  .#{$ns}-tree-node {
-    &:not(.#{$ns}-disabled) {
-      .#{$ns}-tree-node-caret:hover {
-        color: $pt-dark-text-color;
-      }
-    }
-
-    &.#{$ns}-tree-node-selected > .#{$ns}-tree-node-content {
-      background-color: $pt-intent-primary;
-
-      #{$icon-classes} {
-        color: var(--bp-palette-white);
-      }
     }
   }
 }
