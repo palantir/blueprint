@@ -5,6 +5,19 @@
     padding: calc(var(--bp-surface-spacing) * 8);
 }
 
+.playground-nested-light-header {
+    align-items: center;
+    background-color: var(--bp-surface-background-color-default-rest);
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--bp-surface-spacing) * 4);
+    padding: calc(var(--bp-surface-spacing) * 4);
+}
+
+.playground-nested-dark {
+    background-color: var(--bp-surface-background-color-default-rest);
+}
+
 .playground-gallery {
     column-count: 3;
     column-gap: calc(var(--bp-surface-spacing) * 6);

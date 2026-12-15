@@ -4,7 +4,14 @@
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { type ChangeEvent, type KeyboardEvent, type ReactNode, useCallback, useState } from "react";
+import {
+    type ChangeEvent,
+    type KeyboardEvent,
+    type PropsWithChildren,
+    type ReactNode,
+    useCallback,
+    useState,
+} from "react";
 
 import {
     Button,
@@ -316,14 +323,24 @@ const Playground = () => {
     );
 };
 
-function ThemedPlayground({ isDarkMode }: { isDarkMode: boolean }) {
+function ThemeRoot({ children, isDarkMode }: PropsWithChildren<{ isDarkMode: boolean }>) {
     const tokens = useBlueprintThemeTokens();
     return (
         <div className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT} style={tokens}>
-            <Playground />
+            {children}
         </div>
     );
 }
+
+const DEFAULT_THEME = {
+    version: 1,
+    colors: {
+        primary: {
+            background: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+            text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+        },
+    },
+} satisfies ThemeAPI;
 
 const meta: Meta<{ theme?: ThemeAPI }> = {
     title: "Theming/Playground",
@@ -340,15 +357,7 @@ export const Default: Story = {};
 
 export const WithThemeProvider: Story = {
     args: {
-        theme: {
-            version: 1,
-            colors: {
-                primary: {
-                    background: { rest: { dark: "#ff9f43", light: "#d036a3" } },
-                    text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
-                },
-            },
-        },
+        theme: DEFAULT_THEME,
     },
     argTypes: {
         theme: { control: "object" },
@@ -357,8 +366,32 @@ export const WithThemeProvider: Story = {
         const isDarkMode = globals.theme === "dark";
         return (
             <ThemeProvider isDarkMode={isDarkMode} theme={args.theme}>
-                <ThemedPlayground isDarkMode={isDarkMode} />
+                <ThemeRoot isDarkMode={isDarkMode}>
+                    <Playground />
+                </ThemeRoot>
             </ThemeProvider>
         );
     },
+};
+
+export const NestedDarkMode: Story = {
+    args: {
+        theme: DEFAULT_THEME,
+    },
+    argTypes: {
+        theme: { control: "object" },
+    },
+    render: args => (
+        <ThemeProvider isDarkMode={false} theme={args.theme}>
+            <ThemeRoot isDarkMode={false}>
+                <div className="playground-nested-light-header">
+                    <strong>Light module</strong>
+                    <Button intent={Intent.PRIMARY} text="Primary in light mode" />
+                </div>
+                <div className={`${Classes.DARK} playground-nested-dark`}>
+                    <Playground />
+                </div>
+            </ThemeRoot>
+        </ThemeProvider>
+    ),
 };
