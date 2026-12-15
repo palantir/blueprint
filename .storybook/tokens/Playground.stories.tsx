@@ -43,10 +43,12 @@ const INTENT_EXAMPLES = [
 ] as const;
 
 const BUTTON_VARIANTS = [ButtonVariant.SOLID, ButtonVariant.OUTLINED, ButtonVariant.MINIMAL] as const;
+const INITIAL_TAGS = ["Design", "Engineering"];
 
 const Playground = () => {
     const [name, setName] = useState("");
-    const [tags, setTags] = useState<ReactNode[]>(["Design", "Engineering"]);
+    const [defaultTags, setDefaultTags] = useState<ReactNode[]>(INITIAL_TAGS);
+    const [primaryTags, setPrimaryTags] = useState<ReactNode[]>(INITIAL_TAGS);
     const [delivery, setDelivery] = useState("daily");
     const [cardSelected, setCardSelected] = useState(true);
     const [removedTagIntents, setRemovedTagIntents] = useState<Intent[]>([]);
@@ -254,13 +256,21 @@ const Playground = () => {
                             value={name}
                         />
                     </FormGroup>
-                    <FormGroup label="Tags" labelFor="playground-tags">
+                    <FormGroup label="Tags (default intent)" labelFor="playground-default-tags">
+                        <TagInput
+                            fill={true}
+                            inputProps={{ id: "playground-default-tags", placeholder: "Add tags…" }}
+                            onChange={setDefaultTags}
+                            values={defaultTags}
+                        />
+                    </FormGroup>
+                    <FormGroup label="Tags (primary intent)" labelFor="playground-tags">
                         <TagInput
                             fill={true}
                             inputProps={{ id: "playground-tags", placeholder: "Add tags…" }}
                             intent={Intent.PRIMARY}
-                            onChange={setTags}
-                            values={tags}
+                            onChange={setPrimaryTags}
+                            values={primaryTags}
                         />
                     </FormGroup>
                     <FormGroup label={<span id="playground-quantity-label">Quantity</span>}>
