@@ -59,3 +59,11 @@ A typical contributor workflow looks like this:
     - Please respond to comments in a timely fashion (even if to tell us you need more time).
     - _Do not_ amend commits and `push --force` as they break the PR history. Please add more commits; we squash each PR to a single commit on merge.
 8. Hooray, you contributed! :tophat:
+
+## Visual tests
+
+Add `visual-test` to a PR from a branch in `palantir/blueprint` to enable Chromatic visual tests.
+CI checks the label after building Storybook. If the tests have already been skipped, rerun the CircleCI workflow
+from start or push another commit.
+
+Review visual changes in the PR's **UI Tests** check, or browse stories in **Storybook Publish**.

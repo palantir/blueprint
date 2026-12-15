@@ -6,7 +6,7 @@
 import { wcagContrast } from "culori";
 
 import { generatePalette, type Palette } from "./generatePalette";
-import { BLACK, type TokenName, WHITE } from "./tokens";
+import { BLACK, EMPHASIS_FOCUS_ALPHA_PERCENT, type TokenName, WHITE } from "./tokens";
 
 export interface FamilyInput {
     color: string;

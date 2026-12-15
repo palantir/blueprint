@@ -10,6 +10,7 @@ import { Flex } from "@blueprintjs/labs";
 
 import { Intent, mergeRefs } from "../../common";
 import { Button } from "../button/buttons";
+import { Code } from "../html/html";
 import { Menu } from "../menu/menu";
 import { MenuItem } from "../menu/menuItem";
 import { PopoverNext } from "../popover-next/popoverNext";
@@ -146,6 +147,23 @@ export const Playground: Story = {
     args: {
         content: "Tooltip content",
         children: <Button>Hover over me</Button>,
+    },
+};
+
+/**
+ * `Code` inside a tooltip adapts to the tooltip's background, which uses the opposite theme.
+ */
+export const WithCode: Story = {
+    name: "With Code",
+    args: {
+        content: (
+            <span>
+                Run <Code>const theme = getTheme();</Code>
+            </span>
+        ),
+        isOpen: true,
+        placement: "bottom-start",
+        children: <Button>Target</Button>,
     },
 };
 

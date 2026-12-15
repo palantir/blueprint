@@ -146,6 +146,7 @@ const SUPPORTS_RELATIVE_COLOR = "@supports (color: oklch(from var(--any-color) l
 const BASE_TOKEN_SOURCES = [
     "src/design-tokens/tokens/base/palette.tokens.json",
     "src/design-tokens/tokens/base/intent.tokens.json",
+    "src/design-tokens/tokens/base/z-index.tokens.json",
     "src/design-tokens/tokens/base/surface.tokens.json",
     "src/design-tokens/tokens/base/typography.tokens.json",
     "src/design-tokens/tokens/base/emphasis.tokens.json",
@@ -156,7 +157,7 @@ const THEMES: readonly ThemeConfig[] = [
     {
         name: "light",
         sources: BASE_TOKEN_SOURCES,
-        selector: ":root",
+        selector: ":root,\n.bp6-theme-root",
         destination: "tokens.css",
     },
     {
@@ -165,8 +166,14 @@ const THEMES: readonly ThemeConfig[] = [
         sources: [
             "src/design-tokens/tokens/themes/dark/surface.tokens.json",
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
+            "src/design-tokens/tokens/themes/dark/emphasis.tokens.json",
         ],
-        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
+        // A nested theme root declares its own light defaults, so it needs dark defaults here too.
+        selector: [
+            '[data-bp-color-scheme="dark"]',
+            ".bp6-dark",
+            ':where(.bp6-dark, [data-bp-color-scheme="dark"]) .bp6-theme-root',
+        ].join(",\n"),
         destination: "tokens-dark.css",
     },
 ];
