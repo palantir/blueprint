@@ -16,6 +16,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { mount, shallow } from "enzyme";
+import { createPortal } from "react-dom";
 
 import { assert, beforeEach, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
 
@@ -108,6 +109,53 @@ describe("<Toast>", () => {
             );
             fireEvent.click(screen.getByText("details"));
             expect(onClick).not.toHaveBeenCalled();
+        });
+
+        it("clicking focusable ARIA widgets or <summary> inside the message does not trigger onClick", () => {
+            const onClick = vi.fn();
+            render(
+                <Toast
+                    message={
+                        <span>
+                            <span role="slider" aria-valuenow={0} tabIndex={0}>
+                                handle
+                            </span>
+                            <details>
+                                <summary>more</summary>
+                            </details>
+                            <span contentEditable={true} suppressContentEditableWarning={true}>
+                                editable
+                            </span>
+                        </span>
+                    }
+                    onClick={onClick}
+                />,
+            );
+            fireEvent.click(screen.getByText("handle"));
+            fireEvent.click(screen.getByText("more"));
+            fireEvent.click(screen.getByText("editable"));
+            expect(onClick).not.toHaveBeenCalled();
+        });
+
+        it("clicking portaled content rendered inside the message does not trigger onClick", () => {
+            const onClick = vi.fn();
+            const onDismiss = vi.fn();
+            const portalContainer = document.createElement("div");
+            document.body.appendChild(portalContainer);
+            try {
+                render(
+                    <Toast
+                        message={<span>Hello{createPortal(<span>portaled</span>, portalContainer)}</span>}
+                        onClick={onClick}
+                        onDismiss={onDismiss}
+                    />,
+                );
+                fireEvent.click(screen.getByText("portaled"));
+                expect(onClick).not.toHaveBeenCalled();
+                expect(onDismiss).not.toHaveBeenCalled();
+            } finally {
+                portalContainer.remove();
+            }
         });
 
         it("pressing Enter on the focused toast triggers onClick", () => {

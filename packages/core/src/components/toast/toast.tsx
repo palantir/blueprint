@@ -92,8 +92,10 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>((props, ref) => {
     const handleToastClick = useCallback(
         (e: React.MouseEvent<HTMLDivElement>) => {
             // clicks on nested interactive elements (action, close button, links in the message)
-            // are handled by those elements and should not trigger the toast's own click action
-            if (onClick == null || isEventFromInteractiveElement(e)) {
+            // are handled by those elements and should not trigger the toast's own click action.
+            // Clicks from portaled content (e.g. a Popover rendered inside the message) bubble through
+            // the React tree but originate outside the toast's DOM subtree, so they are ignored as well.
+            if (onClick == null || !isEventFromWithinTarget(e) || isEventFromInteractiveElement(e)) {
                 return;
             }
             onClick(e);
@@ -149,7 +151,43 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>((props, ref) => {
 });
 Toast.displayName = `${DISPLAYNAME_PREFIX}.Toast`;
 
-const INTERACTIVE_ELEMENT_SELECTOR = "a, button, input, select, textarea, label, [role='button'], [role='link']";
+const INTERACTIVE_ELEMENT_SELECTOR = [
+    "a",
+    "button",
+    "input",
+    "select",
+    "textarea",
+    "label",
+    "summary",
+    "[contenteditable]:not([contenteditable='false'])",
+    "[tabindex]:not([tabindex='-1'])",
+    ...[
+        "button",
+        "checkbox",
+        "combobox",
+        "link",
+        "listbox",
+        "menuitem",
+        "menuitemcheckbox",
+        "menuitemradio",
+        "option",
+        "radio",
+        "scrollbar",
+        "searchbox",
+        "slider",
+        "spinbutton",
+        "switch",
+        "tab",
+        "textbox",
+        "treeitem",
+    ].map(role => `[role='${role}']`),
+].join(", ");
+
+/** Whether the event originated from a DOM node inside the event's current target (i.e. not from a portal). */
+function isEventFromWithinTarget(e: React.SyntheticEvent<HTMLElement>) {
+    const target = e.target;
+    return target instanceof Node && e.currentTarget.contains(target);
+}
 
 /** Whether the event originated from an interactive element nested inside the event's current target. */
 function isEventFromInteractiveElement(e: React.SyntheticEvent<HTMLElement>) {
