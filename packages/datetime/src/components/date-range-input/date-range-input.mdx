@@ -29,6 +29,14 @@ import { DateRangeInput } from "@blueprintjs/datetime";
 Use the `onChange` prop callback to listen for changes to the selected day and the `onError` prop to react to invalid
 dates entered in the text inputs.
 
+### Validation feedback
+
+When an input has a validation error, it displays a warning icon and an error message below the field,
+including while typing. The input is marked with `aria-invalid`, and the message is associated with it
+using `aria-describedby`, preserving any description supplied through `startInputProps` or `endInputProps`.
+Customize or localize the messages with `invalidDateMessage`, `outOfRangeMessage`, and `overlappingDatesMessage`.
+The feedback remains after blur if the selected value is still invalid.
+
 ## Date formatting
 
 You may customize the date display format with the required `formatDate` and `parseDate` props.
