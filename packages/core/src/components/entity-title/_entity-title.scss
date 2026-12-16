@@ -59,7 +59,7 @@
   }
 
   &-subtitle {
-    font-size: $pt-font-size-small;
+    font-size: var(--bp-typography-size-body-small);
     margin-top: calc(var(--bp-surface-spacing) * 0.5);
   }
 
@@ -83,7 +83,7 @@
     gap: calc(var(--bp-surface-spacing) * 4);
 
     .#{$ns}-entity-title-subtitle {
-      font-size: $pt-font-size;
+      font-size: var(--bp-typography-size-body-medium);
     }
   }
 
@@ -93,7 +93,7 @@
     gap: calc(var(--bp-surface-spacing) * 2);
 
     .#{$ns}-entity-title-subtitle {
-      font-size: $pt-font-size-small;
+      font-size: var(--bp-typography-size-body-small);
     }
   }
 }
