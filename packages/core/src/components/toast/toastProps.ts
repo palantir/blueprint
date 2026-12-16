@@ -40,6 +40,16 @@ export interface ToastProps extends Props, IntentProps {
     message: React.ReactNode;
 
     /**
+     * Callback invoked when the user clicks the body of the toast, similar to how clicking an OS
+     * notification initiates its primary action. When provided, the toast is also dismissed after
+     * the click and can be activated from the keyboard with Enter or Space while it is focused.
+     *
+     * Clicks on the action button, the close button, or other interactive elements (such as links
+     * or buttons rendered inside the `message`) do not trigger this callback.
+     */
+    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+
+    /**
      * Callback invoked when the toast is dismissed, either by the user or by the timeout.
      * The value of the argument indicates whether the toast was closed because the timeout expired.
      */
