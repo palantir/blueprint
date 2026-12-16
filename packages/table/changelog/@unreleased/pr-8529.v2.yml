@@ -1,0 +1,5 @@
+type: improvement
+improvement:
+  description: Table borders and related layout offsets now reflect surface border width CSS token overrides.
+  links:
+  - https://github.com/palantir/blueprint/pull/8529

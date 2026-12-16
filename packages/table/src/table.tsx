@@ -74,6 +74,8 @@ import {
     isSelectionModeEnabled,
 } from "./tableUtils";
 
+const NEGATIVE_BORDER_WIDTH = "calc(var(--bp-surface-border-width, 1px) * -1)";
+
 /**
  * Table component.
  *
@@ -1362,12 +1364,12 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
 
         switch (cardinality) {
             case RegionCardinality.FULL_TABLE:
-                style.left = "-1px";
+                style.left = NEGATIVE_BORDER_WIDTH;
                 style.borderLeft = "none";
-                style.bottom = "-1px";
+                style.bottom = NEGATIVE_BORDER_WIDTH;
                 return style;
             case RegionCardinality.FULL_COLUMNS:
-                style.bottom = "-1px";
+                style.bottom = NEGATIVE_BORDER_WIDTH;
                 return style;
 
             default:
@@ -1384,12 +1386,12 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
         const style = this.grid.getRegionStyle(region);
         switch (cardinality) {
             case RegionCardinality.FULL_TABLE:
-                style.top = "-1px";
+                style.top = NEGATIVE_BORDER_WIDTH;
                 style.borderTop = "none";
-                style.right = "-1px";
+                style.right = NEGATIVE_BORDER_WIDTH;
                 return style;
             case RegionCardinality.FULL_ROWS:
-                style.right = "-1px";
+                style.right = NEGATIVE_BORDER_WIDTH;
                 return style;
 
             default:
