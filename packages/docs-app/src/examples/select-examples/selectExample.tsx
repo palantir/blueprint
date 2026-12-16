@@ -16,7 +16,7 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 
-import { H5, Menu, MenuDivider, MenuItem, Switch } from "@blueprintjs/core";
+import { H5, Menu, MenuItem, MenuSection, Switch } from "@blueprintjs/core";
 import { Example, type ExampleProps, handleBooleanChange } from "@blueprintjs/docs-theme";
 import type { ItemListRendererProps } from "@blueprintjs/select";
 import { type Film, FilmSelect, filterFilm, TOP_100_FILMS } from "@blueprintjs/select/examples";
@@ -61,12 +61,15 @@ export const SelectExample: React.FC<ExampleProps> = props => {
             const groupedItems = getGroupedItems(listProps.filteredItems);
 
             const menuContent = groupedItems.map(groupedItem => (
-                <React.Fragment key={groupedItem.key}>
-                    <MenuDivider title={groupedItem.group} />
+                <MenuSection
+                    key={groupedItem.key}
+                    title={groupedItem.group}
+                    roleStructure="listoption"
+                >
                     {groupedItem.items.map((item, index) =>
                         listProps.renderItem(item, groupedItem.index + index),
                     )}
-                </React.Fragment>
+                </MenuSection>
             ));
 
             return groupedItems.length > 0 ? menuContent : noResults;

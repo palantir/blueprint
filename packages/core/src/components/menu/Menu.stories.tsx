@@ -10,11 +10,13 @@ import { Flex } from "@blueprintjs/labs";
 
 import { Intent, Size } from "../../common";
 import { Button } from "../button/buttons";
+import { H2 } from "../html/html";
 import { PopoverNext } from "../popover-next/popoverNext";
 
 import { Menu } from "./menu";
 import { MenuDivider } from "./menuDivider";
 import { MenuItem } from "./menuItem";
+import { MenuSection } from "./menuSection";
 
 type MenuItemArg = React.ComponentProps<typeof MenuItem>;
 
@@ -39,7 +41,7 @@ const disabledArgs = ["large", "small"] as const satisfies ReadonlyArray<keyof R
 const meta: Meta<MenuStoryArgs> = {
     title: "Core/Menu",
     component: Menu,
-    subcomponents: { MenuItem, MenuDivider },
+    subcomponents: { MenuItem, MenuDivider, MenuSection },
     decorators: [storybookLayoutDecorator],
     parameters: {
         layout: "centered",
@@ -454,6 +456,63 @@ export const MenuDividerExample: Story = {
     },
 };
 
+/**
+ * Use `MenuSection` to group items under a title. Set its `roleStructure` to match the `roleStructure` of its
+ * `MenuItem` children.
+ */
+export const MenuSectionExample: Story = {
+    name: "Section",
+    argTypes: {
+        size: { table: { disable: true } },
+    },
+    render: args => {
+        const { menuProps } = splitArgs(args);
+        return (
+            <Flex gap={4} alignItems="start">
+                <Flex flexDirection="column" gap={1} alignItems="center">
+                    <ColumnHeading title="In a menu" />
+                    <Menu {...menuProps}>
+                        <MenuSection title="Edit">
+                            <MenuItem icon="cut" text="Cut" label="⌘X" />
+                            <MenuItem icon="duplicate" text="Copy" label="⌘C" />
+                        </MenuSection>
+                        <MenuSection title="View">
+                            <MenuItem icon="zoom-in" text="Zoom in" label="⌘+" />
+                            <MenuItem icon="zoom-out" text="Zoom out" label="⌘-" />
+                        </MenuSection>
+                    </Menu>
+                </Flex>
+                <Flex flexDirection="column" gap={1} alignItems="center">
+                    <ColumnHeading title="In a listbox" />
+                    <Menu {...menuProps} role="listbox" aria-label="Locations">
+                        <MenuSection title="Recent Locations" roleStructure="listoption">
+                            <MenuItem icon="map-marker" text="London" roleStructure="listoption" selected={true} />
+                            <MenuItem icon="map-marker" text="New York" roleStructure="listoption" />
+                        </MenuSection>
+                        <MenuSection title="All Locations" roleStructure="listoption">
+                            <MenuItem icon="map-marker" text="Denver" roleStructure="listoption" />
+                            <MenuItem icon="map-marker" text="Palo Alto" roleStructure="listoption" />
+                        </MenuSection>
+                    </Menu>
+                </Flex>
+                <Flex flexDirection="column" gap={1} alignItems="center">
+                    <ColumnHeading title="In a list" />
+                    <Menu {...menuProps} role="list" aria-label="Resources">
+                        <MenuSection title="Guides" roleStructure="listitem">
+                            <MenuItem icon="book" text="Getting started" roleStructure="listitem" />
+                            <MenuItem icon="book" text="Theming" roleStructure="listitem" />
+                        </MenuSection>
+                        <MenuSection title="Reference" roleStructure="listitem">
+                            <MenuItem icon="code" text="API" roleStructure="listitem" />
+                            <MenuItem icon="code" text="Changelog" roleStructure="listitem" />
+                        </MenuSection>
+                    </Menu>
+                </Flex>
+            </Flex>
+        );
+    },
+};
+
 export const Playground: Story = {
     args: {
         icon: "floppy-disk",
@@ -491,3 +550,7 @@ export const SubmenuOpensOnHover: Story = {
         });
     },
 };
+
+function ColumnHeading({ title }: { title: string }) {
+    return <H2 style={{ fontSize: 12 }}>{title}</H2>;
+}

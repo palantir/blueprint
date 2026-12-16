@@ -65,6 +65,40 @@ button.#{$ns}-menu-item {
   }
 }
 
+.#{$ns}-menu-section {
+  > ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  // the title is the first item of the group, or a direct child of the section for roleStructure="listitem"
+  @each $title-selector in ("> ul > .#{$ns}-menu-section-title", "> .#{$ns}-menu-section-title") {
+    &:first-of-type #{$title-selector} {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .#{$ns}-large & {
+      @include menu-header-large($heading-selector: $title-selector);
+    }
+  }
+}
+
+// matches a titled menu divider: the divider line comes from the `.#{$ns}-menu-header` <li> and the
+// text box from its nested <h6>, so the offsets of both are combined here on a single element
+.#{$ns}-menu-section-title {
+  @include menu-heading;
+  @include menu-divider;
+  // the title is not interactive: show the default arrow, like a divider title, rather than a text cursor
+  cursor: default;
+  // a divider title gets this size from `h6.#{$ns}-heading`; this title is not a heading, so set it here
+  font-size: $pt-font-size;
+  // a divider title is indented twice: by its <li> and by the <h6> inside it. This title is a single
+  // element, so it adds both paddings to line up with divider titles and menu item text
+  padding-left: calc($menu-header-padding-left + $menu-heading-padding-left);
+}
+
 // dark theme
 .#{$ns}-dark {
   .#{$ns}-menu {
@@ -85,7 +119,8 @@ button.#{$ns}-menu-item {
     border-color: $pt-dark-divider-white;
   }
 
-  .#{$ns}-menu-header > h6 {
+  .#{$ns}-menu-header > h6,
+  .#{$ns}-menu-section-title {
     color: $pt-dark-heading-color;
   }
 }

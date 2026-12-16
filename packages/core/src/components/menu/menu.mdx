@@ -25,11 +25,12 @@ import { Menu } from "@blueprintjs/core";
 
 ### Basic
 
-Blueprint's **Menu** API includes three React components:
+Blueprint's **Menu** API includes four React components:
 
 - [**Menu**](#core/components/menu)
 - [**MenuItem**](#core/components/menu.menu-item)
 - [**MenuDivider**](#core/components/menu.menu-divider)
+- [**MenuSection**](#core/components/menu.menu-section)
 
 @reactCodeExample MenuBasicExample
 
@@ -58,6 +59,15 @@ prop to define **MenuItem** content.
 **MenuDivider** is a decorative component used to group sets of items into sections which may optionally have a title.
 
 @interface MenuDividerProps
+
+## Menu section
+
+**MenuSection** groups a set of items under a title. Screen readers announce the title as the name of the group, so
+prefer it over a titled **MenuDivider** to label a group of items.
+
+Set `roleStructure` to match the `roleStructure` of the **MenuItem** children.
+
+@interface MenuSectionProps
 
 ## Dropdowns
 

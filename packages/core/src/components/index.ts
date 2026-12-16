@@ -72,6 +72,7 @@ export { Link, type LinkProps as LinkComponentProps } from "./link/link";
 export { Menu, type MenuProps } from "./menu/menu";
 export { MenuDivider, type MenuDividerProps } from "./menu/menuDivider";
 export { MenuItem, type MenuItemProps } from "./menu/menuItem";
+export { MenuSection, type MenuSectionProps } from "./menu/menuSection";
 export { Navbar, type NavbarProps } from "./navbar/navbar";
 export { NavbarDivider, type NavbarDividerProps } from "./navbar/navbarDivider";
 export { NavbarGroup, type NavbarGroupProps } from "./navbar/navbarGroup";

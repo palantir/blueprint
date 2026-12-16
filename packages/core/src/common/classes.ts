@@ -239,6 +239,8 @@ export const MENU_SUBMENU = `${NS}-submenu`;
 export const MENU_SUBMENU_ICON = `${MENU_SUBMENU}-icon`;
 export const MENU_DIVIDER = `${MENU}-divider`;
 export const MENU_HEADER = `${MENU}-header`;
+export const MENU_SECTION = `${MENU}-section`;
+export const MENU_SECTION_TITLE = `${MENU_SECTION}-title`;
 
 export const MULTISTEP_DIALOG = `${NS}-multistep-dialog`;
 export const MULTISTEP_DIALOG_PANELS = `${MULTISTEP_DIALOG}-panels`;
