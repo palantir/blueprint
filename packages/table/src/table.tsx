@@ -91,6 +91,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
         enableGhostCells: false,
         enableMultipleSelection: true,
         enableRowHeader: true,
+        enableUnifiedHeader: false,
         forceRerenderOnSelectionChange: false,
         getCellClipboardData: (row: number, col: number, cellRenderer: CellRenderer) =>
             innerText(cellRenderer(row, col)),
@@ -496,6 +497,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
             numRows,
             enableColumnInteractionBar,
             enableColumnHeader,
+            enableUnifiedHeader,
         } = this.props;
         const { horizontalGuides, numFrozenColumnsClamped, numFrozenRowsClamped, verticalGuides } = this.state;
         if (!this.gridDimensionsMatchProps()) {
@@ -558,6 +560,7 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
                     rowHeaderRef={this.refHandlers.rowHeader}
                     scrollContainerRef={this.refHandlers.scrollContainer}
                     enableColumnHeader={enableColumnHeader}
+                    unifiedHeaderEnabled={enableUnifiedHeader}
                     renderScrollIndicatorOverlay={this.renderScrollIndicatorOverlay}
                 />
                 <div className={classNames(Classes.TABLE_OVERLAY_LAYER, Classes.TABLE_OVERLAY_REORDERING_CURSOR)} />
@@ -853,8 +856,9 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
         resizeHandler: (verticalGuides: number[] | null) => void,
         reorderingHandler: (oldIndex: number, newIndex: number, length: number) => void,
         showFrozenColumnsOnly: boolean = false,
+        unfrozenColumnsOnly: boolean = false,
     ) => {
-        const { focusedRegion, selectedRegions, viewportRect } = this.state;
+        const { focusedRegion, numFrozenColumnsClamped: numFrozenColumns, selectedRegions, viewportRect } = this.state;
         const {
             defaultColumnWidth,
             enableMultipleSelection,
@@ -891,8 +895,15 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
             hasHorizontalOverflowOrExactFit ? false : enableGhostCells,
         );
 
-        const columnIndexStart = showFrozenColumnsOnly ? 0 : columnIndices.columnIndexStart;
+        // in unified-header mode the MAIN quadrant renders only the unfrozen header fragment; the
+        // frozen columns are rendered by the TOP_LEFT fragment instead. ColumnHeader's built-in
+        // virtualization translates the fragment by the cumulative width before its start index,
+        // so the unfrozen cells stay aligned with the body cells at any horizontal scroll offset.
+        let columnIndexStart = showFrozenColumnsOnly ? 0 : columnIndices.columnIndexStart;
         const columnIndexEnd = showFrozenColumnsOnly ? this.getMaxFrozenColumnIndex() : columnIndices.columnIndexEnd;
+        if (unfrozenColumnsOnly) {
+            columnIndexStart = Math.max(columnIndexStart, numFrozenColumns);
+        }
 
         return (
             <div className={classes} ref={refHandler}>

@@ -96,9 +96,14 @@ export interface TableQuadrantProps extends Props {
     menuRenderer?: () => React.JSX.Element | undefined;
 
     /**
-     * A callback that renders either all of or just the frozen section of the column header.
+     * A callback that renders either all of or just frozen sections of the column header. In
+     * unified-header mode, the MAIN quadrant also passes `unfrozenColumnsOnly: true` so the
+     * fragment skips the frozen columns (rendered by the TOP_LEFT fragment instead).
      */
-    columnHeaderCellRenderer?: (showFrozenColumnsOnly: boolean) => React.JSX.Element | undefined;
+    columnHeaderCellRenderer?: (
+        showFrozenColumnsOnly: boolean,
+        unfrozenColumnsOnly?: boolean,
+    ) => React.JSX.Element | undefined;
 
     /**
      * A callback that renders either all of or just the frozen section of the row header.
@@ -130,6 +135,24 @@ export interface TableQuadrantProps extends Props {
      * @default true
      */
     enableColumnHeader?: boolean;
+
+    /**
+     * Opt-in unified header mode: the unfrozen part of the column header is rendered once, inside
+     * the MAIN quadrant's scroll container as a sticky layer, and the frozen part (if any) is
+     * rendered as a second sticky fragment in the TOP_LEFT quadrant (the coordinate system shared
+     * by the frozen columns' zone). The TOP and LEFT quadrants render no column header in this
+     * mode. Both fragments stay pinned by `position: sticky` in the same visual frame; any
+     * scroll-offset syncing they depend on is batched per frame by `TableQuadrantStack`.
+     *
+     * @default false
+     */
+    unifiedHeaderEnabled?: boolean;
+
+    /**
+     * The number of frozen columns, used to decide whether the unified-header mode should render
+     * the frozen header fragment in the TOP_LEFT quadrant.
+     */
+    numFrozenColumns?: number;
 }
 
 export class TableQuadrant extends AbstractComponent<TableQuadrantProps> {
@@ -141,8 +164,10 @@ export class TableQuadrant extends AbstractComponent<TableQuadrantProps> {
     };
 
     public render() {
-        const { grid, enableRowHeader, quadrantType, bodyRenderer, enableColumnHeader } = this.props;
+        const { grid, enableRowHeader, quadrantType, bodyRenderer, enableColumnHeader, unifiedHeaderEnabled } =
+            this.props;
 
+        const isMainQuadrant = quadrantType === QuadrantType.MAIN;
         const showFrozenRowsOnly = quadrantType === QuadrantType.TOP || quadrantType === QuadrantType.TOP_LEFT;
         const showFrozenColumnsOnly = quadrantType === QuadrantType.LEFT || quadrantType === QuadrantType.TOP_LEFT;
 
@@ -150,8 +175,27 @@ export class TableQuadrant extends AbstractComponent<TableQuadrantProps> {
 
         const maybeMenu = enableRowHeader && this.props.menuRenderer?.();
         const maybeRowHeader = enableRowHeader && this.props.rowHeaderCellRenderer?.(showFrozenRowsOnly);
-        const maybeColumnHeader = enableColumnHeader && this.props.columnHeaderCellRenderer?.(showFrozenColumnsOnly);
+        // in unified-header mode, the unfrozen header fragment is rendered by the MAIN quadrant,
+        // and the frozen fragment (if there are frozen columns) by the TOP_LEFT quadrant; the TOP
+        // and LEFT quadrants render no column header at all
+        const shouldRenderFrozenHeaderFragment =
+            unifiedHeaderEnabled && quadrantType === QuadrantType.TOP_LEFT && (this.props.numFrozenColumns ?? 0) > 0;
+        const shouldRenderColumnHeader =
+            enableColumnHeader && (isMainQuadrant || !unifiedHeaderEnabled || shouldRenderFrozenHeaderFragment);
+        const maybeColumnHeader =
+            shouldRenderColumnHeader &&
+            this.props.columnHeaderCellRenderer?.(showFrozenColumnsOnly, isMainQuadrant && unifiedHeaderEnabled);
         const body = bodyRenderer(quadrantType, showFrozenRowsOnly, showFrozenColumnsOnly);
+
+        // in unified-header mode, each rendered header fragment is pinned to the top of its
+        // quadrant's scroll container with `position: sticky`, so it stays visible while the
+        // body scrolls
+        const topContainerClasses = classNames(
+            Classes.TABLE_TOP_CONTAINER,
+            unifiedHeaderEnabled &&
+                (isMainQuadrant || shouldRenderFrozenHeaderFragment) &&
+                Classes.TABLE_UNIFIED_HEADER,
+        );
 
         // need to set bottom container size to prevent overlay clipping on scroll
         const bottomContainerStyle = {
@@ -167,7 +211,7 @@ export class TableQuadrant extends AbstractComponent<TableQuadrantProps> {
                     onScroll={this.props.onScroll}
                     onWheel={this.props.onWheel}
                 >
-                    <div className={Classes.TABLE_TOP_CONTAINER}>
+                    <div className={topContainerClasses}>
                         {maybeMenu}
                         {maybeColumnHeader}
                     </div>

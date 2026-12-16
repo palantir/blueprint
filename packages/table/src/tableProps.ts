@@ -175,6 +175,23 @@ export interface TableProps extends Props, Partial<RowHeights>, Partial<ColumnWi
     focusMode?: FocusMode;
 
     /**
+     * If `true`, the column header is rendered as two sticky fragments instead of being
+     * duplicated across up to four table quadrants: the unfrozen part is rendered once inside
+     * the main scroll container, and the frozen part (if `numFrozenColumns > 0`) is rendered in
+     * the top-left quadrant, in the frozen zone's coordinate system. This significantly reduces
+     * the number of DOM nodes for large tables and eliminates the scroll-offset synchronization
+     * work for the header during horizontal scrolling.
+     *
+     * Known limitations (future work):
+     * - column resizing and reordering guides are not yet verified in this mode;
+     * - right-to-left locales are not yet verified in this mode;
+     * - combined use with `numFrozenRows > 0` is not yet verified in this mode.
+     *
+     * @default false
+     */
+    enableUnifiedHeader?: boolean;
+
+    /**
      * If `true`, selection state changes will cause the component to re-render.
      * If `false`, selection state is ignored when deciding to re-render.
      *
@@ -382,6 +399,7 @@ export type TablePropsDefaults = Required<
         | "enableColumnInteractionBar"
         | "enableFocusedCell"
         | "enableGhostCells"
+        | "enableUnifiedHeader"
         | "enableMultipleSelection"
         | "enableRowHeader"
         | "forceRerenderOnSelectionChange"

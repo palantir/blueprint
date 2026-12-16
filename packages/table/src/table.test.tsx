@@ -2116,4 +2116,89 @@ describe("<Table>", () => {
             nativeEvent: eventConfig,
         };
     }
+
+    describe("enableUnifiedHeader", () => {
+        const UH_NUM_ROWS = 5;
+        const UH_NUM_COLS = 6;
+        const UH_COL_WIDTH = 100;
+        const UH_FROZEN_COLUMNS = 2;
+        const UH_CONTAINER_WIDTH = UH_NUM_COLS * UH_COL_WIDTH - UH_COL_WIDTH; // force horizontal scrolling
+        const UH_CONTAINER_HEIGHT = 200;
+
+        let uhContainerElement: HTMLElement | undefined;
+        let uhWrapper: ReactWrapper | undefined;
+
+        afterEach(() => {
+            uhWrapper?.unmount();
+            uhWrapper = undefined;
+            uhContainerElement?.remove();
+            uhContainerElement = undefined;
+        });
+
+        function mountUnifiedHeaderTable() {
+            uhContainerElement = document.createElement("div");
+            uhContainerElement.style.width = `${UH_CONTAINER_WIDTH}px`;
+            uhContainerElement.style.height = `${UH_CONTAINER_HEIGHT}px`;
+            document.body.appendChild(uhContainerElement);
+            const columns = Array(UH_NUM_COLS)
+                .fill(undefined)
+                .map((_, i) => <Column key={i} cellRenderer={renderDummyCell} name={`col-${i}`} />);
+            uhWrapper = mount(
+                <Table
+                    columnWidths={Array(UH_NUM_COLS).fill(UH_COL_WIDTH)}
+                    enableUnifiedHeader={true}
+                    numFrozenColumns={UH_FROZEN_COLUMNS}
+                    numRows={UH_NUM_ROWS}
+                >
+                    {columns}
+                </Table>,
+                { attachTo: uhContainerElement },
+            );
+            return uhWrapper;
+        }
+
+        it("renders exactly two column header fragments: unfrozen (MAIN) and frozen (TOP_LEFT)", () => {
+            const root = mountUnifiedHeaderTable().getDOMNode<HTMLElement>();
+
+            const fragments = root.querySelectorAll(`.${Classes.TABLE_COLUMN_HEADERS}`);
+            expect(fragments.length).to.equal(2);
+
+            const mainFragment = root.querySelector(
+                `.${Classes.TABLE_QUADRANT_MAIN} .${Classes.TABLE_COLUMN_HEADERS}`,
+            )!;
+            const frozenFragment = root.querySelector(
+                `.${Classes.TABLE_QUADRANT_TOP_LEFT} .${Classes.TABLE_COLUMN_HEADERS}`,
+            )!;
+
+            // MAIN fragment skips the frozen columns; the frozen fragment contains only them
+            expect(mainFragment.querySelector(`.${Classes.columnCellIndexClass(0)}`)).to.be.null;
+            expect(mainFragment.querySelector(`.${Classes.columnCellIndexClass(UH_FROZEN_COLUMNS)}`)).not.to.be.null;
+            expect(frozenFragment.querySelector(`.${Classes.columnCellIndexClass(UH_FROZEN_COLUMNS - 1)}`)).not.to.be
+                .null;
+            expect(frozenFragment.querySelector(`.${Classes.columnCellIndexClass(UH_FROZEN_COLUMNS)}`)).to.be.null;
+        });
+
+        it("aligns the unfrozen header fragment with the body cells via the frozen-width offset", () => {
+            const root = mountUnifiedHeaderTable().getDOMNode<HTMLElement>();
+
+            // ColumnHeader positions its cells with a translateX compensation equal to the
+            // cumulative width before the fragment's start index (= total frozen width), so the
+            // unfrozen fragment lines up with the body cells at any horizontal scroll offset.
+            const mainTr = root.querySelector(
+                `.${Classes.TABLE_QUADRANT_MAIN} .${Classes.TABLE_COLUMN_HEADER_TR}`,
+            ) as HTMLElement;
+            const expectedTranslateX = UH_FROZEN_COLUMNS * UH_COL_WIDTH;
+            expect(mainTr.style.transform).to.equal(`translateX(${expectedTranslateX}px)`);
+        });
+
+        it("pins both header fragments with the unified-header sticky container", () => {
+            const root = mountUnifiedHeaderTable().getDOMNode<HTMLElement>();
+
+            const stickyContainers = root.querySelectorAll(`.${Classes.TABLE_UNIFIED_HEADER}`);
+            expect(stickyContainers.length).to.equal(2);
+            stickyContainers.forEach(container => {
+                expect(container.querySelector(`.${Classes.TABLE_COLUMN_HEADERS}`)).not.to.be.null;
+            });
+        });
+    });
 });
