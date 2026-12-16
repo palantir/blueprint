@@ -349,19 +349,19 @@ export const RoleStructureExample: Story = {
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="listoption (selected)" />
-                    <Menu {...menuProps}>
+                    <Menu {...menuProps} role="listbox" aria-label="listoption (selected)">
                         <MenuItem icon="home" text="Home" roleStructure="listoption" selected={true} />
                     </Menu>
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="listoption (unselected)" />
-                    <Menu {...menuProps}>
+                    <Menu {...menuProps} role="listbox" aria-label="listoption (unselected)">
                         <MenuItem icon="home" text="Home" roleStructure="listoption" selected={false} />
                     </Menu>
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="listitem" />
-                    <Menu {...menuProps}>
+                    <Menu {...menuProps} role="list">
                         <MenuItem icon="home" text="Home" roleStructure="listitem" />
                     </Menu>
                 </Flex>
