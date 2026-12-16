@@ -19,7 +19,7 @@ import { forwardRef, useCallback, useEffect, useState } from "react";
 
 import { XIcon } from "@blueprintjs/icons/next";
 
-import { Classes } from "../../common";
+import { Classes, Utils } from "../../common";
 import { DISPLAYNAME_PREFIX } from "../../common/props";
 import { useTimeout } from "../../hooks/useTimeout";
 import { ButtonGroup } from "../button/buttonGroup";
@@ -34,7 +34,17 @@ import type { ToastProps } from "./toastProps";
  * @see https://blueprintjs.com/docs/#core/components/toast
  */
 export const Toast = forwardRef<HTMLDivElement, ToastProps>((props, ref) => {
-    const { action, className, icon, intent, isCloseButtonShown = true, message, onDismiss, timeout = 5000 } = props;
+    const {
+        action,
+        className,
+        icon,
+        intent,
+        isCloseButtonShown = true,
+        message,
+        onClick,
+        onDismiss,
+        timeout = 5000,
+    } = props;
 
     const [isTimeoutStarted, setIsTimeoutStarted] = useState(false);
     const startTimeout = useCallback(() => setIsTimeoutStarted(true), []);
@@ -79,14 +89,47 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>((props, ref) => {
         [action, triggerDismiss],
     );
 
+    const handleToastClick = useCallback(
+        (e: React.MouseEvent<HTMLDivElement>) => {
+            // clicks on nested interactive elements (action, close button, links in the message)
+            // are handled by those elements and should not trigger the toast's own click action
+            if (onClick == null || isEventFromInteractiveElement(e)) {
+                return;
+            }
+            onClick(e);
+            triggerDismiss(false);
+        },
+        [onClick, triggerDismiss],
+    );
+
+    const handleToastKeyDown = useCallback(
+        (e: React.KeyboardEvent<HTMLDivElement>) => {
+            // only handle key presses on the toast itself, not on its nested buttons
+            if (onClick == null || e.target !== e.currentTarget || !Utils.isKeyboardClick(e)) {
+                return;
+            }
+            e.preventDefault();
+            e.currentTarget.click();
+        },
+        [onClick],
+    );
+
     return (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- toast contains nested buttons
         <div
-            className={classNames(Classes.TOAST, Classes.intentClass(intent), className)}
+            className={classNames(
+                Classes.TOAST,
+                Classes.intentClass(intent),
+                { [Classes.INTERACTIVE]: onClick != null },
+                className,
+            )}
             // Pause timeouts if users are hovering over or click on the toast. The toast may have
             // actions the user wants to click. It'd be a poor experience to "pull the toast" out
             // from under them.
             onBlur={startTimeout}
+            onClick={handleToastClick}
             onFocus={clearTimeout}
+            onKeyDown={handleToastKeyDown}
             onMouseEnter={clearTimeout}
             onMouseLeave={startTimeout}
             ref={ref}
@@ -105,6 +148,22 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>((props, ref) => {
     );
 });
 Toast.displayName = `${DISPLAYNAME_PREFIX}.Toast`;
+
+const INTERACTIVE_ELEMENT_SELECTOR = "a, button, input, select, textarea, label, [role='button'], [role='link']";
+
+/** Whether the event originated from an interactive element nested inside the event's current target. */
+function isEventFromInteractiveElement(e: React.SyntheticEvent<HTMLElement>) {
+    const target = e.target;
+    if (!(target instanceof Element)) {
+        return false;
+    }
+    const interactiveElement = target.closest(INTERACTIVE_ELEMENT_SELECTOR);
+    return (
+        interactiveElement != null &&
+        interactiveElement !== e.currentTarget &&
+        e.currentTarget.contains(interactiveElement)
+    );
+}
 
 /** @deprecated Use `Toast` instead */
 export const Toast2 = Toast;

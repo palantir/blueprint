@@ -138,6 +138,11 @@ $toast-intent-colors: (
   /* stylelint-disable-next-line declaration-no-important */
   position: relative !important;
 
+  // toast body is clickable when `onClick` is provided
+  &.#{$ns}-interactive {
+    cursor: pointer;
+  }
+
   .#{$ns}-button-group {
     flex: 0 0 auto;
     padding: ($toast-height - $pt-button-height) * 0.5;
