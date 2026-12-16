@@ -178,3 +178,19 @@ export const Playground: Story = {
         );
     },
 };
+
+/** The footer stays at the bottom when step navigation is taller than the content. */
+export const ShortContent: Story = {
+    render: args => (
+        <MultistepDialog {...args}>
+            {[1, 2, 3, 4, 5, 6].map(step => (
+                <DialogStep
+                    key={step}
+                    id={String(step)}
+                    title={`Step ${step}`}
+                    panel={<DialogBody>Short content.</DialogBody>}
+                />
+            ))}
+        </MultistepDialog>
+    ),
+};
