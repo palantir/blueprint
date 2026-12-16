@@ -1,9 +1,10 @@
 // Copyright 2015 Palantir Technologies, Inc. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+/* stylelint-disable alpha-value-notation */
+
 @use "sass:map";
 @import "@blueprintjs/core/src/components/forms/common";
-@import "@blueprintjs/core/src/components/icon/icon-mixins";
 @import "../../common";
 
 $timepicker-input-row-height: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 7.5) !default;
@@ -14,6 +15,16 @@ $timepicker-row-padding: 0 1px !default;
 $timepicker-divider-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 2) !default;
 $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !default;
 
+// mirrors the dark input intent colors in core `forms/_input.scss`; keep the two in sync
+$timepicker-dark-input-intent-colors: (
+  "primary": oklch(from var(--bp-intent-primary-rest, #{$blue3}) calc(l + 0.095) calc(c - 0.004) h),
+  "success": oklch(from var(--bp-intent-success-rest, #{$green3}) calc(l + 0.092) calc(c + 0.016) h),
+  "warning": oklch(
+      from var(--bp-intent-warning-rest, #{$orange3}) calc(l + 0.111) calc(c + 0.004) h
+    ),
+  "danger": oklch(from var(--bp-intent-danger-rest, #{$red3}) calc(l + 0.098) calc(c - 0.02) h),
+);
+
 .#{$ns}-timepicker {
   white-space: nowrap;
 
@@ -22,7 +33,7 @@ $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !
   }
 
   .#{$ns}-timepicker-arrow-button {
-    @include pt-icon-colors;
+    color: var(--bp-typography-color-muted, #{$pt-text-color-muted});
     display: inline-block;
     padding: var(--bp-surface-spacing, #{$pt-spacing}) 0;
     text-align: center;
@@ -33,14 +44,17 @@ $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !
     }
 
     &:hover {
+      color: var(--bp-typography-color-default-rest, #{$pt-text-color});
       cursor: pointer;
     }
   }
 
   .#{$ns}-timepicker-input-row {
-    background: $input-background-color;
+    background: var(--bp-surface-background-color-default-rest, #{$white});
     border-radius: var(--bp-surface-border-radius, #{$pt-border-radius});
-    box-shadow: $pt-input-box-shadow;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--bp-palette-black, #{$black}) 20%, transparent),
+      inset 0 1px 1px color-mix(in srgb, var(--bp-palette-black, #{$black}) 30%, transparent);
     display: inline-block;
     height: $timepicker-input-row-height;
     line-height: $timepicker-input-row-inner-height;
@@ -49,7 +63,7 @@ $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !
   }
 
   .#{$ns}-timepicker-divider-text {
-    color: $pt-text-color-muted;
+    color: var(--bp-typography-color-muted, #{$pt-text-color-muted});
     display: inline-block;
     font-size: $pt-font-size-large;
     text-align: center;
@@ -64,17 +78,30 @@ $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !
     background: transparent;
     border: 0;
     border-radius: var(--bp-surface-border-radius, #{$pt-border-radius});
-    box-shadow: input-transition-shadow($input-shadow-color-focus);
-    color: $pt-text-color;
+    box-shadow:
+      0 0 0 0
+        oklch(from var(--bp-intent-primary-rest, #{$blue3}) calc(l - 0.074) calc(c - 0.018) h / 0),
+      0 0 0 0
+        oklch(from var(--bp-intent-primary-rest, #{$blue3}) calc(l - 0.074) calc(c - 0.018) h / 0);
+    color: var(--bp-typography-color-default-rest, #{$pt-text-color});
     height: $timepicker-input-row-inner-height;
     outline: 0;
     padding: 0;
     text-align: center;
-    transition: $input-transition;
+    transition: box-shadow var(--bp-emphasis-transition-duration, #{$pt-transition-duration})
+      var(--bp-emphasis-ease-default, #{$pt-transition-ease});
     width: $timepicker-control-width;
 
     &:focus {
-      box-shadow: input-transition-shadow($input-shadow-color-focus, true);
+      box-shadow:
+        inset 0 0 0 1px
+          oklch(
+            from var(--bp-intent-primary-rest, #{$blue3}) calc(l - 0.074) calc(c - 0.018) h / 0.752
+          ),
+        0 0 0 1px
+          oklch(
+            from var(--bp-intent-primary-rest, #{$blue3}) calc(l - 0.074) calc(c - 0.018) h / 0.752
+          );
     }
 
     &::-webkit-outer-spin-button,
@@ -85,10 +112,10 @@ $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !
 
     @each $intent, $color in $pt-intent-colors {
       &.#{$ns}-intent-#{$intent} {
-        @include pt-input-intent($color);
+        @include pt-input-intent(var(--bp-intent-#{$intent}-rest, #{$color}));
 
         .#{$ns}-dark & {
-          @include pt-dark-input-intent(map.get($pt-dark-input-intent-box-shadow-colors, $intent));
+          @include pt-dark-input-intent(map.get($timepicker-dark-input-intent-colors, $intent));
         }
       }
     }
@@ -109,13 +136,13 @@ $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !
 
     .#{$ns}-timepicker-input,
     .#{$ns}-timepicker-divider-text {
-      color: $input-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$input-color-disabled});
       cursor: not-allowed;
     }
 
     .#{$ns}-timepicker-arrow-button,
     .#{$ns}-timepicker-arrow-button:hover {
-      color: $input-color-disabled;
+      color: var(--bp-typography-color-default-disabled, #{$input-color-disabled});
       cursor: not-allowed;
     }
   }
@@ -123,24 +150,9 @@ $timepicker-control-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 8) !
 
 .#{$ns}-dark .#{$ns}-timepicker {
   .#{$ns}-timepicker-input-row {
-    background: $dark-input-background-color;
-    box-shadow: $pt-dark-input-box-shadow;
-  }
-
-  .#{$ns}-timepicker-divider-text {
-    color: $pt-dark-text-color-muted;
-  }
-
-  .#{$ns}-timepicker-input {
-    color: $pt-dark-text-color;
-  }
-
-  &.#{$ns}-disabled {
-    .#{$ns}-timepicker-input,
-    .#{$ns}-timepicker-divider-text,
-    .#{$ns}-timepicker-arrow-button,
-    .#{$ns}-timepicker-arrow-button:hover {
-      color: $dark-input-color-disabled;
-    }
+    background: color-mix(in srgb, var(--bp-palette-black, #{$black}) 30%, transparent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--bp-palette-white, #{$white}) 20%, transparent),
+      inset 0 -1px 1px 0 color-mix(in srgb, var(--bp-palette-white, #{$white}) 30%, transparent);
   }
 }
