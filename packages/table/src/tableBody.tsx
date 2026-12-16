@@ -117,6 +117,7 @@ export class TableBody extends AbstractComponent<TableBodyProps> {
                     <TableBodyCells
                         cellRenderer={this.props.cellRenderer}
                         focusedRegion={this.props.focusedRegion}
+                        focusedCellOverlayEnabled={this.props.focusedCellOverlayEnabled}
                         grid={grid}
                         loading={this.props.loading}
                         onCompleteRender={this.props.onCompleteRender}
