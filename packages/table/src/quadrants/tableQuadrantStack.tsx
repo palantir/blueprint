@@ -324,6 +324,10 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
     // cancel function for the debounced view sync handler
     private cancelPendingViewSync?: () => void;
 
+    // cancel function for the pending animation-frame coalescing the scroll-offset
+    // sync of the dependent (TOP / LEFT) quadrants
+    private cancelPendingScrollOffsetSync?: () => void;
+
     private cache: TableQuadrantStackCache;
 
     // Public
@@ -952,10 +956,31 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
     };
 
     private handleScrollOffsetChange = (scrollKey: "scrollLeft" | "scrollTop", offset: number) => {
+        // always update the cache synchronously, so that subsequent wheel/scroll
+        // events (and guide-adjustment helpers) read the latest offsets.
         this.cache.setScrollOffset(scrollKey, offset);
+        if (this.props.throttleScrolling === false) {
+            // synchronous mode (used by unit tests): update dependent quadrants immediately.
+            this.syncDependentQuadrantScrollOffset(scrollKey);
+            return;
+        }
+        // Coalesce the layout-triggering scroll-offset writes of the dependent quadrants into
+        // a single animation frame: multiple wheel/scroll events within the same frame pay for
+        // only one sync, applied just before the next paint. The cache was already updated
+        // above, so the deferred writes apply the latest offsets for each quadrant.
+        if (this.cancelPendingScrollOffsetSync == null) {
+            this.cancelPendingScrollOffsetSync = this.requestAnimationFrame(() => {
+                this.cancelPendingScrollOffsetSync = undefined;
+                this.maybeSetQuadrantScrollOffset(QuadrantType.TOP, "scrollLeft");
+                this.maybeSetQuadrantScrollOffset(QuadrantType.LEFT, "scrollTop");
+            });
+        }
+    };
+
+    private syncDependentQuadrantScrollOffset(scrollKey: "scrollLeft" | "scrollTop") {
         const dependentQuadrantType = scrollKey === "scrollLeft" ? QuadrantType.TOP : QuadrantType.LEFT;
         this.maybeSetQuadrantScrollOffset(dependentQuadrantType, scrollKey);
-    };
+    }
 
     // this function is named 'update' instead of 'set', because a 'set'
     // function typically takes the new value as a parameter. we avoid that to
