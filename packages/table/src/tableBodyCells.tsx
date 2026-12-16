@@ -39,6 +39,16 @@ export interface TableBodyCellsProps extends RowIndices, ColumnIndices, Props {
     focusedRegion?: FocusedRegion;
 
     /**
+     * If `true`, changes to `focusedRegion` will not re-render the visible cells. The focused
+     * region is instead highlighted by the focus-region overlay layer rendered separately by
+     * `<Table>`. This avoids re-running the cell renderer for every visible cell on each focus
+     * movement, at the cost of the per-cell `isFocused` prop no longer updating.
+     *
+     * @default false
+     */
+    focusedCellOverlayEnabled?: boolean;
+
+    /**
      * The grid computes sizes of cells, rows, or columns from the
      * configurable `columnWidths` and `rowHeights`.
      */
@@ -76,6 +86,12 @@ export interface TableBodyCellsProps extends RowIndices, ColumnIndices, Props {
 const SHALLOW_COMPARE_DENYLIST: Array<keyof TableBodyCellsProps> = ["viewportRect"];
 
 /**
+ * When the focused-cell overlay mode is enabled, changes to the focused region are rendered by
+ * the overlay layer instead of re-rendering cells, so we don't need to react to them here.
+ */
+const FOCUSED_REGION_DENYLIST: Array<keyof TableBodyCellsProps> = ["focusedRegion"];
+
+/**
  * We don't want to reset the batcher when this set of keys changes. Any other
  * changes should reset the batcher's internal cache.
  */
@@ -98,6 +114,16 @@ export class TableBodyCells extends AbstractComponent<TableBodyCellsProps> {
     private batcher = new Batcher<React.JSX.Element>();
 
     /**
+     * Memoization cache of cloned cell `style` objects, keyed by "rowIndex:columnIndex". Keeps
+     * prop identities stable across re-renders so that `Cell.shouldComponentUpdate` can bail out
+     * of re-rendering unchanged cells. Cleared whenever the batcher resets.
+     */
+    private cellStyleCache = new Map<
+        string,
+        { baseStyle: React.CSSProperties | undefined; style: React.CSSProperties }
+    >();
+
+    /**
      * Set this flag to true in componentDidUpdate() when we call forceUpdate() to avoid an extra
      * unnecessary update cycle.
      */
@@ -108,9 +134,13 @@ export class TableBodyCells extends AbstractComponent<TableBodyCellsProps> {
     }
 
     public shouldComponentUpdate(nextProps: TableBodyCellsProps) {
+        const exclude =
+            nextProps.focusedCellOverlayEnabled === true
+                ? SHALLOW_COMPARE_DENYLIST.concat(FOCUSED_REGION_DENYLIST)
+                : SHALLOW_COMPARE_DENYLIST;
         return (
             !CoreUtils.shallowCompareKeys(nextProps, this.props, {
-                exclude: SHALLOW_COMPARE_DENYLIST,
+                exclude,
             }) ||
             // "viewportRect" is not a plain object, so we can't just deep
             // compare; we need custom logic.
@@ -124,10 +154,15 @@ export class TableBodyCells extends AbstractComponent<TableBodyCellsProps> {
             return;
         }
 
+        const batcherResetDenylist =
+            this.props.focusedCellOverlayEnabled === true
+                ? BATCHER_RESET_PROP_KEYS_DENYLIST.concat(FOCUSED_REGION_DENYLIST)
+                : BATCHER_RESET_PROP_KEYS_DENYLIST;
         const shouldResetBatcher = !CoreUtils.shallowCompareKeys(prevProps, this.props, {
-            exclude: BATCHER_RESET_PROP_KEYS_DENYLIST,
+            exclude: batcherResetDenylist,
         });
         if (shouldResetBatcher) {
+            this.cellStyleCache.clear();
             this.batcher.reset();
             // At this point, the batcher is reset, but it doesn't have a chance to re-run since render() is not called
             // by default after this lifecycle method. This causes issues like https://github.com/palantir/blueprint/issues/5193.
@@ -141,6 +176,7 @@ export class TableBodyCells extends AbstractComponent<TableBodyCellsProps> {
 
     public componentWillUnmount() {
         this.batcher.cancelOutstandingCallback();
+        this.cellStyleCache.clear();
     }
 
     public render() {
@@ -221,7 +257,7 @@ export class TableBodyCells extends AbstractComponent<TableBodyCellsProps> {
         const rect = isGhost ? grid.getGhostCellRect(rowIndex, columnIndex) : grid.getCellRect(rowIndex, columnIndex);
         const cellLoading = baseCell.props.loading != null ? baseCell.props.loading : loading;
 
-        const style = { ...baseCell.props.style, ...Rect.style(rect) };
+        const style = this.getCachedCellStyle(rowIndex, columnIndex, rect, baseCell.props.style);
         const isFocused = this.isCellFocused(rowIndex, columnIndex);
         return cloneElement(baseCell, {
             className,
@@ -242,6 +278,22 @@ export class TableBodyCells extends AbstractComponent<TableBodyCellsProps> {
             case undefined:
                 return false;
         }
+    }
+
+    private getCachedCellStyle(
+        rowIndex: number,
+        columnIndex: number,
+        rect: Rect,
+        baseStyle: React.CSSProperties | undefined,
+    ) {
+        const cacheKey = `${rowIndex}:${columnIndex}`;
+        const cached = this.cellStyleCache.get(cacheKey);
+        if (cached != null && cached.baseStyle === baseStyle) {
+            return cached.style;
+        }
+        const style = { ...baseStyle, ...Rect.style(rect) };
+        this.cellStyleCache.set(cacheKey, { baseStyle, style });
+        return style;
     }
 
     // Callbacks

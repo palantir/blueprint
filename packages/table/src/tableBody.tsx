@@ -32,6 +32,14 @@ import { TableBodyCells, type TableBodyCellsProps } from "./tableBodyCells";
 
 const DEEP_COMPARE_KEYS: Array<keyof TableBodyProps> = ["selectedRegions"];
 
+/**
+ * When the focused-cell overlay mode is enabled, focus state is rendered by the focus-region
+ * overlay layer instead of the body cells, so we don't need to re-render the body when it
+ * changes. Note that "selectedRegions" cannot be safely excluded here: <DragSelectable> reads
+ * the current selection from its props when handling interactions.
+ */
+const FOCUS_STATE_KEYS: Array<keyof TableBodyProps> = ["focusedRegion"];
+
 export interface TableBodyProps extends SelectableProps, TableBodyCellsProps {
     /**
      * An optional callback for displaying a context menu when right-clicking
@@ -77,8 +85,12 @@ export class TableBody extends AbstractComponent<TableBodyProps> {
     private containerRef = createRef<HTMLDivElement>();
 
     public shouldComponentUpdate(nextProps: TableBodyProps) {
+        const exclude =
+            nextProps.focusedCellOverlayEnabled === true
+                ? DEEP_COMPARE_KEYS.concat(FOCUS_STATE_KEYS)
+                : DEEP_COMPARE_KEYS;
         return (
-            !CoreUtils.shallowCompareKeys(this.props, nextProps, { exclude: DEEP_COMPARE_KEYS }) ||
+            !CoreUtils.shallowCompareKeys(this.props, nextProps, { exclude }) ||
             !CoreUtils.deepCompareKeys(this.props, nextProps, DEEP_COMPARE_KEYS)
         );
     }
@@ -117,6 +129,7 @@ export class TableBody extends AbstractComponent<TableBodyProps> {
                     <TableBodyCells
                         cellRenderer={this.props.cellRenderer}
                         focusedRegion={this.props.focusedRegion}
+                        focusedCellOverlayEnabled={this.props.focusedCellOverlayEnabled}
                         grid={grid}
                         loading={this.props.loading}
                         onCompleteRender={this.props.onCompleteRender}

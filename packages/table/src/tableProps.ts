@@ -175,6 +175,24 @@ export interface TableProps extends Props, Partial<RowHeights>, Partial<ColumnWi
     focusMode?: FocusMode;
 
     /**
+     * If `true`, moving the focused cell or row will not re-render the visible
+     * body cells. The focused region is instead highlighted by the existing
+     * focus-region overlay layer, which updates independently of cell
+     * rendering. This avoids re-running the cell renderer for every visible
+     * cell on each focus change, which can be a significant win for large
+     * grids.
+     *
+     * Note that the `isFocused` prop of rendered cells will no longer update
+     * in response to focus movement while this mode is enabled (cells keep
+     * whatever `isFocused` value they were first rendered with), so avoid
+     * enabling it if you rely on per-cell focus state (e.g. `EditableCell`
+     * keyboard focus).
+     *
+     * @default false
+     */
+    enableFocusedCellOverlay?: boolean;
+
+    /**
      * If `true`, selection state changes will cause the component to re-render.
      * If `false`, selection state is ignored when deciding to re-render.
      *
@@ -381,6 +399,7 @@ export type TablePropsDefaults = Required<
         | "defaultRowHeight"
         | "enableColumnInteractionBar"
         | "enableFocusedCell"
+        | "enableFocusedCellOverlay"
         | "enableGhostCells"
         | "enableMultipleSelection"
         | "enableRowHeader"
