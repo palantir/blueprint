@@ -114,6 +114,10 @@
                 "$value": 1.5
             }
         },
+        "link-color": {
+            "$type": "color",
+            "$value": "{typography.color-primary.rest}"
+        },
         "color-muted": {
             "$type": "color",
             "$value": "{palette.gray.1}"
