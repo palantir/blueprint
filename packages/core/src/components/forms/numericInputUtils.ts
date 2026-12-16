@@ -148,15 +148,15 @@ function isFloatingPointNumericCharacter(character: string, locale: string | und
 /**
  * Round the value to have _up to_ the specified maximum precision.
  *
- * This differs from `toFixed(5)` in that trailing zeroes are not added on
- * more precise values, resulting in shorter strings.
+ * Uses exponent decimal shifting to prevent IEEE 754 floating point representation
+ * drift (e.g., 1.005 * 100 evaluating to 100.49999999999999).
  */
-export function toMaxPrecision(value: number, maxPrecision: number) {
-    // round the value to have the specified maximum precision (toFixed is the wrong choice,
-    // because it would show trailing zeros in the decimal part out to the specified precision)
-    // source: http://stackoverflow.com/a/18358056/5199574
-    const scaleFactor = Math.pow(10, maxPrecision);
-    return Math.round(value * scaleFactor) / scaleFactor;
+export function toMaxPrecision(value: number, maxPrecision: number): number {
+    if (!isFinite(value)) {
+        return value;
+    }
+    const exponentialShift = Number(`${value}e+${maxPrecision}`);
+    return Number(`${Math.round(exponentialShift)}e-${maxPrecision}`);
 }
 
 /**
