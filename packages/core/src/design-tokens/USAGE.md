@@ -113,6 +113,14 @@ Use divider colors for separators between content, including CardList items. Bot
 | `--bp-surface-divider-color`       | Black at 15% | White at 20% |
 | `--bp-surface-divider-color-muted` | Black at 10% | White at 10% |
 
+## Link color
+
+Use the link color for anchor text. It aliases the primary text color, so links follow a theme that overrides `--bp-typography-color-primary-rest`. Override `--bp-typography-link-color` to style links separately.
+
+| Token                        | Light mode | Dark mode |
+| ---------------------------- | ---------- | --------- |
+| `--bp-typography-link-color` | Blue 2     | Blue 5    |
+
 ## Example: Button component
 
 The Button component (`src/components/button/`) demonstrates how surface and intent tokens work together. The key files are `_common.scss` (shared mixins) and `_button.scss` (component styles).
