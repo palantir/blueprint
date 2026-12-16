@@ -140,6 +140,39 @@ describe("ThemeProvider", () => {
         expect(result.current).toEqual({ "--bp-surface-border-radius": "8px" });
     });
 
+    it("returns mode-specific overrides for nested sections from one provider", () => {
+        const theme: ThemeAPI = {
+            colors: { primary: { text: { rest: { dark: "navy", light: "blue" } } } },
+            version: 1,
+        };
+        function Section({ mode, children }: React.PropsWithChildren<{ mode: "light" | "dark" }>) {
+            const tokens = useBlueprintThemeTokens(mode);
+            return (
+                <div className={mode === "dark" ? Classes.DARK : undefined} data-testid="section" style={tokens}>
+                    {children}
+                </div>
+            );
+        }
+        render(
+            <ThemeProvider isDarkMode={true} theme={theme}>
+                <Section mode="dark">
+                    <Section mode="light">
+                        <Section mode="dark">Nested dark</Section>
+                    </Section>
+                </Section>
+            </ThemeProvider>,
+        );
+        const sections = screen.getAllByTestId("section");
+        expect(sections.map(section => section.style.getPropertyValue("--bp-typography-color-primary-rest"))).toEqual([
+            "navy",
+            "blue",
+            "navy",
+        ]);
+        expect(sections[0]).toHaveClass(Classes.DARK);
+        expect(sections[1]).not.toHaveClass(Classes.DARK);
+        expect(sections[2]).toHaveClass(Classes.DARK);
+    });
+
     it("exposes v1 tokens without adding a DOM wrapper or inspecting future versions", () => {
         const themes = {
             "1": { borderRadius: "8px", fontFamily: "Arial", futureField: true, version: 1 },
