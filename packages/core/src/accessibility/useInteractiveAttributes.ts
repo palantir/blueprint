@@ -54,7 +54,7 @@ export function useInteractiveAttributes<E extends HTMLElement>(
 
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent<E>) => {
-            if (Utils.isKeyboardClick(e)) {
+            if (Utils.isKeyboardClick(e) && e.target === e.currentTarget) {
                 e.preventDefault();
                 if (e.key !== currentKeyPressed) {
                     setIsActive(true);
@@ -69,7 +69,7 @@ export function useInteractiveAttributes<E extends HTMLElement>(
 
     const handleKeyUp = useCallback(
         (e: React.KeyboardEvent<E>) => {
-            if (Utils.isKeyboardClick(e)) {
+            if (Utils.isKeyboardClick(e) && e.target === e.currentTarget) {
                 setIsActive(false);
                 elementRef.current?.click();
             }
