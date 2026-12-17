@@ -2,9 +2,9 @@
  * (c) Copyright 2026 Palantir Technologies Inc. All rights reserved.
  */
 
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 
-import type { ThemeAPI } from "../../theme/themeApi";
+import { THEME_CHART_POSITIONS, type ThemeAPI } from "../../theme/themeApi";
 
 import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
 import { BlueprintThemeContext } from "./themeContext";
@@ -16,7 +16,7 @@ export interface ThemeProviderProps {
     /**
      * Use when authoring overrides against the ThemeAPI type exported by your installed Blueprint version.
      * When both inputs are present, theme takes precedence over themesByVersion. An invalid theme clears
-     * overrides; themesByVersion is used only when theme is undefined.
+     * this provider's overrides; themesByVersion is used only when theme is undefined.
      */
     theme?: ThemeAPI;
     /**
@@ -24,11 +24,17 @@ export interface ThemeProviderProps {
      * representations keyed by schema version; the receiving provider selects the version it supports.
      */
     themesByVersion?: ThemeRepresentations;
-    /** Selects the `dark` value of each light and dark color pair instead of the `light` value. */
+    /**
+     * Selects the `dark` value of each light and dark color pair instead of the `light` value.
+     * Inherited from the enclosing provider when omitted; otherwise defaults to `false`.
+     */
     isDarkMode?: boolean;
 }
 
 const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
+
+/** The chart map is keyed by position, not by the `ThemeChartColors` list, so `isChartValid` checks the list. */
+const { chart: _chartTokenMap, ...NON_CHART_COLOR_TOKEN_MAP } = THEME_TOKEN_MAP.colors;
 
 /**
  * **Experimental:** the Theme API and `ThemeProvider` may change in upcoming 6.x releases.
@@ -39,26 +45,30 @@ const THEME_API_VERSION = 1 satisfies ThemeAPI["version"];
  * Use `themesByVersion` when the receiving Blueprint instance's supported Theme API version is unknown,
  * such as when a host forwards overrides to an independently deployed widget. Provide representations keyed
  * by schema version; the receiving provider selects the version it supports.
- * When `theme` is defined, it is used exclusively; an invalid value clears overrides. The matching
- * `themesByVersion` entry is used only when `theme` is undefined. Omitting both clears overrides.
+ * When `theme` is defined, it is used exclusively; an invalid value clears this provider's overrides. The matching
+ * `themesByVersion` entry is used only when `theme` is undefined. Omitting both clears this provider's overrides.
+ * Tokens from an enclosing `ThemeProvider` still apply wherever this provider does not override them.
  */
 export function ThemeProvider({
     children,
     theme,
     themesByVersion,
-    isDarkMode = false,
+    isDarkMode: isDarkModeProp,
 }: React.PropsWithChildren<ThemeProviderProps>) {
+    const parent = useContext(BlueprintThemeContext);
+    const parentTokens = parent.tokens;
+    const isDarkMode = isDarkModeProp ?? parent.isDarkMode;
     const contextValue = useMemo(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
         const validTheme = isThemeValid(selectedTheme) ? selectedTheme : undefined;
+        const ownTokens =
+            validTheme == null ? undefined : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light");
         return {
+            isDarkMode,
             theme: validTheme,
-            tokens:
-                validTheme == null
-                    ? undefined
-                    : customThemeToBlueprintTokens(validTheme, isDarkMode ? "dark" : "light"),
+            tokens: ownTokens == null ? parentTokens : { ...parentTokens, ...ownTokens },
         };
-    }, [theme, themesByVersion, isDarkMode]);
+    }, [theme, themesByVersion, isDarkMode, parentTokens]);
 
     return <BlueprintThemeContext.Provider value={contextValue}>{children}</BlueprintThemeContext.Provider>;
 }
@@ -71,7 +81,8 @@ function isThemeValid(value: unknown): value is ThemeAPI {
     const theme = value as Record<string, unknown>;
     return (
         theme.version === THEME_API_VERSION &&
-        areColorsValid(THEME_TOKEN_MAP.colors, theme.colors) &&
+        areColorsValid(NON_CHART_COLOR_TOKEN_MAP, theme.colors) &&
+        isChartValid(isRecord(theme.colors) ? theme.colors.chart : undefined) &&
         (theme.borderRadius === undefined || isPixelString(theme.borderRadius)) &&
         (theme.fontFamily === undefined || typeof theme.fontFamily === "string")
     );
@@ -79,6 +90,23 @@ function isThemeValid(value: unknown): value is ThemeAPI {
 
 function isPixelString(value: unknown): value is string {
     return typeof value === "string" && /^(?:0|[1-9]\d*)(?:\.\d+)?px$/.test(value);
+}
+
+/** A palette longer than the number of positions is invalid rather than truncated, so the author sees the mistake. */
+function isChartValid(chart: unknown): boolean {
+    if (chart === undefined) {
+        return true;
+    }
+    if (!isRecord(chart)) {
+        return false;
+    }
+    const { categorical } = chart;
+    return (
+        categorical === undefined ||
+        (Array.isArray(categorical) &&
+            categorical.length <= THEME_CHART_POSITIONS.length &&
+            categorical.every(isThemeColor))
+    );
 }
 
 /** Requires each known field to be absent or well formed; unknown fields are ignored. */

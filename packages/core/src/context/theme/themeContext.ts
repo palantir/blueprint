@@ -13,6 +13,11 @@ export type BlueprintThemeTokens = Readonly<Record<ThemeToken, string>>;
 export interface BlueprintThemeContextValue {
     tokens: BlueprintThemeTokens | undefined;
     theme: ThemeAPI | undefined;
+    isDarkMode: boolean;
 }
 
-export const BlueprintThemeContext = createContext<BlueprintThemeContextValue>({ theme: undefined, tokens: undefined });
+export const BlueprintThemeContext = createContext<BlueprintThemeContextValue>({
+    isDarkMode: false,
+    theme: undefined,
+    tokens: undefined,
+});

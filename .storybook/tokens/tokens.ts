@@ -4,14 +4,18 @@
 
 import type { ColorProps } from "@storybook/addon-docs/blocks";
 
+import chartTokenSource from "../../packages/core/src/design-tokens/tokens/base/chart.tokens.json";
 import emphasisTokenSource from "../../packages/core/src/design-tokens/tokens/base/emphasis.tokens.json";
 import intentTokenSource from "../../packages/core/src/design-tokens/tokens/base/intent.tokens.json";
 import paletteTokenSource from "../../packages/core/src/design-tokens/tokens/base/palette.tokens.json";
+import surfaceTokenSource from "../../packages/core/src/design-tokens/tokens/base/surface.tokens.json";
 import typographyTokenSource from "../../packages/core/src/design-tokens/tokens/base/typography.tokens.json";
 
+const CHART_TOKENS = chartTokenSource.chart.categorical;
 const EMPHASIS_TOKENS = emphasisTokenSource.emphasis;
 const INTENT_TOKENS = intentTokenSource.intent;
 const PALETTE_TOKENS = paletteTokenSource.palette;
+const SURFACE_TOKENS = surfaceTokenSource.surface;
 const TYPOGRAPHY_TOKENS = typographyTokenSource.typography;
 
 export const BLACK = PALETTE_TOKENS.black.$value;
@@ -29,6 +33,7 @@ const TOKEN_REFERENCE_PATTERN = /^\{([^{}]+)\}$/;
 const TOKEN_GROUP_CONFIG = [
     { initialCollapsed: true, label: "Surface", tokenPrefix: "--bp-surface-" },
     { initialCollapsed: true, label: "Palette", tokenPrefix: "--bp-palette-" },
+    { initialCollapsed: true, label: "Chart", tokenPrefix: "--bp-chart-" },
     { initialCollapsed: false, label: "Intent", tokenPrefix: "--bp-intent-" },
     { initialCollapsed: true, label: "Typography", tokenPrefix: "--bp-typography-" },
     { initialCollapsed: true, label: "Emphasis", tokenPrefix: "--bp-emphasis-" },
@@ -91,6 +96,20 @@ export const TOKEN_CONFIG = {
     "--bp-palette-red-3": colorTokenEditor(PALETTE_TOKENS.red["3"].$value),
     "--bp-palette-red-4": colorTokenEditor(PALETTE_TOKENS.red["4"].$value),
     "--bp-palette-red-5": colorTokenEditor(PALETTE_TOKENS.red["5"].$value),
+    "--bp-surface-app-background-color": sourceColorTokenEditor(SURFACE_TOKENS["app-background-color"]),
+    "--bp-surface-container-background-color": sourceColorTokenEditor(SURFACE_TOKENS["container-background-color"]),
+    "--bp-surface-panel-background-color": sourceColorTokenEditor(SURFACE_TOKENS["panel-background-color"]),
+    "--bp-chart-categorical-1": sourceColorTokenEditor(CHART_TOKENS["1"]),
+    "--bp-chart-categorical-2": sourceColorTokenEditor(CHART_TOKENS["2"]),
+    "--bp-chart-categorical-3": sourceColorTokenEditor(CHART_TOKENS["3"]),
+    "--bp-chart-categorical-4": sourceColorTokenEditor(CHART_TOKENS["4"]),
+    "--bp-chart-categorical-5": sourceColorTokenEditor(CHART_TOKENS["5"]),
+    "--bp-chart-categorical-6": sourceColorTokenEditor(CHART_TOKENS["6"]),
+    "--bp-chart-categorical-7": sourceColorTokenEditor(CHART_TOKENS["7"]),
+    "--bp-chart-categorical-8": sourceColorTokenEditor(CHART_TOKENS["8"]),
+    "--bp-chart-categorical-9": sourceColorTokenEditor(CHART_TOKENS["9"]),
+    "--bp-chart-categorical-10": sourceColorTokenEditor(CHART_TOKENS["10"]),
+    "--bp-chart-categorical-11": sourceColorTokenEditor(CHART_TOKENS["11"]),
     "--bp-intent-default-rest": colorTokenEditor(resolveColorTokenValue(INTENT_TOKENS.default.rest.$value)),
     "--bp-intent-default-hover": colorTokenEditor(resolveColorTokenValue(INTENT_TOKENS.default.hover.$value)),
     "--bp-intent-default-active": colorTokenEditor(resolveColorTokenValue(INTENT_TOKENS.default.active.$value)),

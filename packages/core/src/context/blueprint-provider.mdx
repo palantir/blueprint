@@ -86,7 +86,7 @@ function App() {
 Use `themesByVersion` when the receiving Blueprint instance’s supported Theme API version is unknown, for example,
 when a host forwards theme overrides to an independently deployed widget. Provide the available representations
 keyed by schema version; the receiving provider selects the version it supports. Other versions are ignored.
-Missing or invalid matching entries clear the overrides.
+Missing or invalid matching entries clear this provider’s overrides.
 
 ```tsx
 <BlueprintProvider themesByVersion={themesByVersion}>
@@ -95,13 +95,14 @@ Missing or invalid matching entries clear the overrides.
 ```
 
 When both inputs are present, Blueprint uses `theme` if it is defined, even if it is invalid. An invalid
-`theme` clears overrides; the matching `themesByVersion` entry is used only when `theme` is undefined.
-Omitting both clears overrides. Both inputs convert
+`theme` clears this provider’s overrides; the matching `themesByVersion` entry is used only when `theme` is undefined.
+Omitting both clears this provider’s overrides. A nested provider layers its tokens over those of the enclosing
+provider, so cleared or omitted values fall back to the enclosing theme. Both inputs convert
 `borderRadius`, `fontFamily`, and `colors` to Blueprint CSS tokens and use the same runtime validation.
 
 `colors` sets intent colors for `primary`, `success`, `warning`, `danger`, and `default`: `background` and `text`
 per state (`rest`, `hover`, `active`, `disabled`) and a `foreground` color, plus `text.muted`. Each color is a
-`{ light, dark }` pair; pass `isDarkMode` to select the dark values. A malformed color invalidates the whole theme.
+`{ light, dark }` pair; pass `isDarkMode` to select the dark values. A nested provider inherits `isDarkMode` from its enclosing provider when omitted. A malformed color invalidates the whole theme.
 
 ```tsx
 const theme = {

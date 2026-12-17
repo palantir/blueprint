@@ -34,7 +34,33 @@ export type ThemeIntentColors = {
     text?: ThemeStateColors;
 };
 
+export type ThemeBackgroundColors = {
+    /** The base canvas content sits on, such as the dialog body. */
+    app?: ThemeColor;
+    /** An in-flow surface that groups content, such as a card. */
+    container?: ThemeColor;
+    /** A surface that floats above the canvas, such as a menu or popover. */
+    panel?: ThemeColor;
+};
+
+/** Internal: the chart palette positions, in order. Each sets `--bp-chart-categorical-{position}`. */
+export const THEME_CHART_POSITIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+
+export type ThemeChartPosition = (typeof THEME_CHART_POSITIONS)[number];
+
+export type ThemeChartColors = {
+    /**
+     * Ordered categorical series colors, at most 11. Entry `i` sets `--bp-chart-categorical-{i + 1}`; positions
+     * past the end of the list keep their defaults.
+     */
+    categorical?: readonly ThemeColor[];
+};
+
 export type ThemeColors = Partial<Record<ThemeIntent, ThemeIntentColors>> & {
+    /** Surface backgrounds by role. */
+    background?: ThemeBackgroundColors;
+    /** Chart series colors. */
+    chart?: ThemeChartColors;
     /** Text colors that are not tied to an intent. */
     text?: { muted?: ThemeColor };
 };

@@ -145,6 +145,7 @@ const SUPPORTS_RELATIVE_COLOR = "@supports (color: oklch(from var(--any-color) l
 /** Base token sources in dependency order, from raw values to higher-level semantic tokens. */
 const BASE_TOKEN_SOURCES = [
     "src/design-tokens/tokens/base/palette.tokens.json",
+    "src/design-tokens/tokens/base/chart.tokens.json",
     "src/design-tokens/tokens/base/intent.tokens.json",
     "src/design-tokens/tokens/base/z-index.tokens.json",
     "src/design-tokens/tokens/base/surface.tokens.json",
@@ -168,7 +169,10 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
             "src/design-tokens/tokens/themes/dark/emphasis.tokens.json",
         ],
-        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
+        // Unlike #8553, only the outermost dark element declares the defaults, so nested dark elements such as a
+        // dark popover inherit overrides from their themed ancestors. `:where` keeps the specificity at (0,1,0).
+        selector:
+            ':is([data-bp-color-scheme="dark"], .bp6-dark):not(:where([data-bp-color-scheme="dark"], .bp6-dark) *)',
         destination: "tokens-dark.css",
     },
 ];

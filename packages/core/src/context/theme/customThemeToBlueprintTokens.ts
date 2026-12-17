@@ -2,34 +2,55 @@
  * (c) Copyright 2026 Palantir Technologies Inc. All rights reserved.
  */
 
-import type { ThemeAPI, ThemeColor, ThemeMode } from "../../theme/themeApi";
+import type { ThemeAPI, ThemeChartColors, ThemeColor, ThemeMode } from "../../theme/themeApi";
 
 import type { BlueprintThemeTokens, ThemeToken } from "./themeContext";
-import { THEME_TOKEN_MAP, type TokenMap } from "./themeTokenMap";
+import { THEME_TOKEN_MAP, type ThemeTokenFields, type TokenMap } from "./themeTokenMap";
 
 /** The warning button reads its own token, which `:root` derives once from the warning intent token. */
 const WARNING_BUTTON_REST_TOKEN = "--bp6-button-warning-rest";
 
+/**
+ * The focus color derives from primary text, but the default derivation on `:root` or the outermost dark element
+ * resolves there, ignoring a nested override. Repeating it next to the override resolves it against the local value.
+ * Matches `emphasis.focus-color` in the emphasis token sources.
+ */
+const PRIMARY_TEXT_REST_TOKEN = "--bp-typography-color-primary-rest";
+const FOCUS_COLOR_TOKEN = "--bp-emphasis-focus-color";
+const FOCUS_COLOR = `color-mix(in srgb, var(${PRIMARY_TEXT_REST_TOKEN}) 75.2%, transparent)`;
+
 export function customThemeToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): BlueprintThemeTokens {
-    const { version: _version, ...themeFields } = theme;
+    const { version: _version, colors, ...otherFields } = theme;
+    const themeFields: ThemeTokenFields = {
+        ...otherFields,
+        colors: colors && { ...colors, chart: chartColorsByPosition(colors.chart) },
+    };
     const tokens = collectTokens(THEME_TOKEN_MAP, themeFields, mode);
 
     const warningRestColor = tokens["--bp-intent-warning-rest"];
     if (warningRestColor !== undefined) {
         tokens[WARNING_BUTTON_REST_TOKEN] = warningRestColor;
     }
+    if (tokens[PRIMARY_TEXT_REST_TOKEN] !== undefined) {
+        tokens[FOCUS_COLOR_TOKEN] = FOCUS_COLOR;
+    }
     return tokens;
 }
 
-/** Each value type a theme field can hold, such as a `ThemeColor`, derived from `ThemeAPI`. */
-type ThemeValue<T = Omit<ThemeAPI, "version">> = {
+/** Keys each palette color by its position, starting at 1, so the token map can look it up. */
+function chartColorsByPosition(chart: ThemeChartColors | undefined) {
+    return Object.fromEntries((chart?.categorical ?? []).map((color, index) => [index + 1, color]));
+}
+
+/** Each value type a theme field can hold, such as a `ThemeColor`, derived from `ThemeTokenFields`. */
+type ThemeValue<T = ThemeTokenFields> = {
     [Field in keyof T]-?: NonNullable<T[Field]> extends string | ThemeColor
         ? NonNullable<T[Field]>
         : ThemeValue<NonNullable<T[Field]>>;
 }[keyof T];
 
 /**
- * `ThemeFields` or any part of it, indexed by field name so it can be walked alongside a `TokenMap`.
+ * `ThemeTokenFields` or any part of it, indexed by field name so it can be walked alongside a `TokenMap`.
  *
  * `collectTokens` recurses into the theme one field at a time, so each call receives a different part:
  * ```ts

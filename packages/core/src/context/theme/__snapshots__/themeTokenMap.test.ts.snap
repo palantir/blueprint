@@ -4,6 +4,24 @@ exports[`THEME_TOKEN_MAP > maps each theme field to its Blueprint token 1`] = `
 {
   "borderRadius": "--bp-surface-border-radius",
   "colors": {
+    "background": {
+      "app": "--bp-surface-app-background-color",
+      "container": "--bp-surface-container-background-color",
+      "panel": "--bp-surface-panel-background-color",
+    },
+    "chart": {
+      "1": "--bp-chart-categorical-1",
+      "10": "--bp-chart-categorical-10",
+      "11": "--bp-chart-categorical-11",
+      "2": "--bp-chart-categorical-2",
+      "3": "--bp-chart-categorical-3",
+      "4": "--bp-chart-categorical-4",
+      "5": "--bp-chart-categorical-5",
+      "6": "--bp-chart-categorical-6",
+      "7": "--bp-chart-categorical-7",
+      "8": "--bp-chart-categorical-8",
+      "9": "--bp-chart-categorical-9",
+    },
     "danger": {
       "background": {
         "active": "--bp-intent-danger-active",

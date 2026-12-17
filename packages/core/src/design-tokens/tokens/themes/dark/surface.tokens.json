@@ -273,6 +273,18 @@
                     }
                 }
             }
+        },
+        "app-background-color": {
+            "$type": "color",
+            "$value": "{palette.dark-gray.1}"
+        },
+        "container-background-color": {
+            "$type": "color",
+            "$value": "{palette.dark-gray.2}"
+        },
+        "panel-background-color": {
+            "$type": "color",
+            "$value": "{palette.dark-gray.3}"
         }
     }
 }

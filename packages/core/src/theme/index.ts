@@ -4,6 +4,8 @@
 
 export type {
     ThemeAPI,
+    ThemeBackgroundColors,
+    ThemeChartColors,
     ThemeColor,
     ThemeColors,
     ThemeIntent,

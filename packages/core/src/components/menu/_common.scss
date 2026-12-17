@@ -29,8 +29,8 @@ $menu-item-padding-vertical-small: calc(var(--bp-surface-spacing) * 0.5) !defaul
 $menu-item-selected-icon-spacing: calc(var(--bp-surface-spacing) * 0.5);
 $menu-item-indent: calc($pt-icon-size-standard + $menu-item-selected-icon-spacing * 2);
 
-$menu-background-color: var(--bp-palette-white) !default;
-$dark-menu-background-color: var(--bp-palette-dark-gray-3) !default;
+$menu-background-color: var(--bp-surface-panel-background-color) !default;
+$dark-menu-background-color: var(--bp-surface-panel-background-color) !default;
 
 $menu-item-color-hover: color-mix(in srgb, var(--bp-palette-gray-3) 15%, transparent) !default;
 $menu-item-color-active: color-mix(in srgb, var(--bp-palette-gray-3) 30%, transparent) !default;
