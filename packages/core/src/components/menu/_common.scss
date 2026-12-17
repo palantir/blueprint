@@ -59,30 +59,6 @@ $menu-item-intent-colors: (
   ),
 ) !default;
 
-// same tokens as light; kept so overriding the light map does not change dark
-$dark-menu-item-intent-colors: (
-  "primary": (
-    /* bg */ var(--bp-intent-primary-rest),
-    /* fg */ var(--bp-typography-color-primary-rest),
-    /* fg active */ var(--bp-typography-color-primary-active),
-  ),
-  "success": (
-    /* bg */ var(--bp-intent-success-rest),
-    /* fg */ var(--bp-typography-color-success-rest),
-    /* fg active */ var(--bp-typography-color-success-active),
-  ),
-  "warning": (
-    /* bg */ var(--bp-intent-warning-rest),
-    /* fg */ var(--bp-typography-color-warning-rest),
-    /* fg active */ var(--bp-typography-color-warning-active),
-  ),
-  "danger": (
-    /* bg */ var(--bp-intent-danger-rest),
-    /* fg */ var(--bp-typography-color-danger-rest),
-    /* fg active */ var(--bp-typography-color-danger-active),
-  ),
-) !default;
-
 @mixin menu-item() {
   @include pt-flex-container(row, $menu-item-padding);
   align-items: flex-start;
@@ -234,7 +210,6 @@ $dark-menu-item-intent-colors: (
   $background-percentage: 10%;
 
   @if $is-dark {
-    $intent-colors: $dark-menu-item-intent-colors;
     $background-percentage: 20%;
   }
 
