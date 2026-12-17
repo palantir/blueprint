@@ -89,6 +89,37 @@ describe("<Tag>", () => {
         expect(handleRemove).toHaveBeenCalledOnce();
     });
 
+    it.each(["{Enter}", " "])("pressing %s on close button triggers onRemove", async key => {
+        const user = userEvent.setup();
+        const handleRemove = vi.fn();
+        render(<Tag onRemove={handleRemove}>Hello</Tag>);
+        screen.getByRole("button", { name: "Remove tag Hello" }).focus();
+        await user.keyboard(key);
+        expect(handleRemove).toHaveBeenCalledOnce();
+    });
+
+    it.each(["{Enter}", " "])("pressing %s on close button of an interactive tag triggers onRemove", async key => {
+        const user = userEvent.setup();
+        const handleRemove = vi.fn();
+        render(
+            <Tag onClick={vi.fn()} onRemove={handleRemove}>
+                Hello
+            </Tag>,
+        );
+        screen.getByRole("button", { name: "Remove tag Hello" }).focus();
+        await user.keyboard(key);
+        expect(handleRemove).toHaveBeenCalledOnce();
+    });
+
+    it.each(["{Enter}", " "])("pressing %s on an interactive tag triggers onClick", async key => {
+        const user = userEvent.setup();
+        const handleClick = vi.fn();
+        render(<Tag onClick={handleClick}>Hello</Tag>);
+        screen.getByRole("button", { name: "Hello" }).focus();
+        await user.keyboard(key);
+        expect(handleClick).toHaveBeenCalledOnce();
+    });
+
     it("should be interactive when onClick is provided", () => {
         render(<Tag onClick={vi.fn()}>Hello</Tag>);
         const button = screen.getByRole("button", { name: "Hello" });
