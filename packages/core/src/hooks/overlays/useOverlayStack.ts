@@ -106,11 +106,18 @@ export function useOverlayStack(): UseOverlayStackReturnValue {
             );
 
             const index = stack.current.findIndex(o => o.id === id);
+            const closingOverlay = index > -1 ? stack.current[index] : undefined;
             if (index > -1) {
                 stack.current.splice(index, 1);
             }
 
-            if (otherOverlaysWithBackdrop.length === 0) {
+            // Only an overlay which added the body class (see `openOverlay`) may remove it. Otherwise an overlay
+            // without a backdrop on a separate stack (e.g. a toaster from `OverlayToaster.create()`) would remove
+            // the class while a modal overlay on another stack is still open. An overlay which is not on the stack
+            // has already been closed, so it has nothing to clean up.
+            const closingOverlayHadBackdrop = closingOverlay?.props.usePortal && closingOverlay.props.hasBackdrop;
+
+            if (closingOverlayHadBackdrop && otherOverlaysWithBackdrop.length === 0) {
                 // remove body class which prevents scrolling of content below overlay
                 document.body?.classList.remove(Classes.OVERLAY_OPEN);
             }
