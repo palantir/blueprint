@@ -9,18 +9,19 @@ $toast-min-width: calc(var(--bp-surface-spacing) * 75) !default;
 $toast-max-width: calc(var(--bp-surface-spacing) * 125) !default;
 $toast-margin: calc(var(--bp-surface-spacing) * 5) !default;
 
+// Filled warning is Orange 5/4/3 with dark text, not the --bp-intent-warning-* steps (#8552).
 $toast-intent-colors: (
   "primary": (
-    $pt-intent-primary,
-    var(--bp-palette-white),
-    var(--bp-palette-blue-2),
-    var(--bp-palette-blue-1),
+    var(--bp-intent-primary-rest),
+    var(--bp-intent-primary-foreground),
+    var(--bp-intent-primary-hover),
+    var(--bp-intent-primary-active),
   ),
   "success": (
-    $pt-intent-success,
-    var(--bp-palette-white),
-    var(--bp-palette-green-2),
-    var(--bp-palette-green-1),
+    var(--bp-intent-success-rest),
+    var(--bp-intent-success-foreground),
+    var(--bp-intent-success-hover),
+    var(--bp-intent-success-active),
   ),
   "warning": (
     var(--bp-palette-orange-5),
@@ -29,10 +30,10 @@ $toast-intent-colors: (
     var(--bp-palette-orange-3),
   ),
   "danger": (
-    $pt-intent-danger,
-    var(--bp-palette-white),
-    var(--bp-palette-red-2),
-    var(--bp-palette-red-1),
+    var(--bp-intent-danger-rest),
+    var(--bp-intent-danger-foreground),
+    var(--bp-intent-danger-hover),
+    var(--bp-intent-danger-active),
   ),
 ) !default;
 
@@ -92,16 +93,16 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "enter",
     $enter-translate,
-    $duration: $pt-transition-duration * 3,
-    $easing: $pt-transition-ease-bounce,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-bounce),
     $before: "&"
   );
   @include react-transition-phase(
     "#{$ns}-toast",
     "enter",
     $enter-translate,
-    $duration: $pt-transition-duration * 3,
-    $easing: $pt-transition-ease-bounce,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-bounce),
     $before: "&",
     $after: "~ &"
   );
@@ -110,7 +111,8 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "exit",
     $leave-blur,
-    $duration: $pt-transition-duration * 3,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-default),
     $before: "&"
   );
   // younger siblings of leaving toasts wait a moment before moving to fill gap
@@ -118,13 +120,16 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "exit",
     $enter-translate,
-    $delay: $pt-transition-duration * 0.5,
+    $duration: var(--bp-emphasis-transition-duration),
+    $easing: var(--bp-emphasis-ease-default),
+    $delay: calc(var(--bp-emphasis-transition-duration) * 0.5),
     $before: "&",
     $after: "~ &"
   );
   align-items: flex-start;
-  background-color: var(--bp-palette-white);
+  background-color: var(--bp-surface-panel-background-color);
   border-radius: var(--bp-surface-border-radius);
+  // Light toast shadow is a fork from #5278 that matches no --bp-surface-shadow-* level yet (#8555).
   box-shadow: $pt-toast-box-shadow;
   display: flex;
   margin: $toast-margin 0 0;
@@ -144,6 +149,7 @@ $toast-intent-colors: (
     padding-left: 0;
   }
 
+  // No icon color token yet (#8547).
   > .#{$ns}-icon {
     color: $pt-icon-color;
     margin: ($toast-height - $pt-icon-size-standard) * 0.5;
@@ -152,9 +158,12 @@ $toast-intent-colors: (
 
   &.#{$ns}-dark,
   .#{$ns}-dark & {
+    // Dark toast is one step lighter than the panel surface; no token matches it yet (#8554).
+    // Shadow stays on Sass with the light one (#8555).
     background-color: var(--bp-palette-dark-gray-4);
     box-shadow: $pt-dark-toast-box-shadow;
 
+    // No icon color token yet (#8547).
     > .#{$ns}-icon {
       color: $pt-dark-icon-color;
     }
@@ -165,6 +174,7 @@ $toast-intent-colors: (
     }
   }
 
+  // White is shared by every intent here; it moves to each intent's foreground with the warning fix (#8552).
   &[class*="#{$ns}-intent-"] {
     a {
       color: color-mix(in srgb, var(--bp-palette-white) 70%, transparent);
@@ -213,7 +223,7 @@ $toast-intent-colors: (
   right: 0;
 
   // #975 ensure toasts are on top of everything (esp dialogs)
-  z-index: $pt-z-index-overlay * 2;
+  z-index: var(--bp-z-index-toast);
 
   &.#{$ns}-toast-container-in-portal {
     position: fixed;
