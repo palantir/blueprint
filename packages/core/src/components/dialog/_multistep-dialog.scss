@@ -104,6 +104,7 @@ $step-radius: var(--bp-surface-border-radius) !default;
   flex-direction: column;
 
   .#{$ns}-dark & {
+    background: var(--bp-palette-dark-gray-1);
     border-bottom: 1px solid $pt-dark-divider-white;
     border-bottom-left-radius: $dialog-border-radius;
     border-left: 1px solid $pt-dark-divider-white;
