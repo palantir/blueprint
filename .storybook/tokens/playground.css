@@ -5,6 +5,42 @@
     padding: calc(var(--bp-surface-spacing) * 8);
 }
 
+.playground-nested-example {
+    margin: calc(var(--bp-surface-spacing) * 8) auto;
+    max-width: 600px;
+}
+
+.playground-nested-light,
+.playground-nested-dark {
+    background-color: var(--bp-surface-background-color-default-rest);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--bp-surface-spacing) * 3);
+    padding: calc(var(--bp-surface-spacing) * 4);
+}
+
+.playground-nested-dark {
+    border: 1px solid var(--bp-surface-border-color-default);
+}
+
+.playground-nested-dark p {
+    margin: 0;
+}
+
+.playground-nested-comparison {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--bp-surface-spacing) * 6);
+}
+
+.playground-nested-comparison > div {
+    border: 1px solid var(--bp-surface-border-color-default);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--bp-surface-spacing) * 2);
+    padding: calc(var(--bp-surface-spacing) * 3);
+}
+
 .playground-gallery {
     column-count: 3;
     column-gap: calc(var(--bp-surface-spacing) * 6);

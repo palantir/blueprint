@@ -4,7 +4,14 @@
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { type ChangeEvent, type KeyboardEvent, type ReactNode, useCallback, useState } from "react";
+import {
+    type ChangeEvent,
+    type KeyboardEvent,
+    type PropsWithChildren,
+    type ReactNode,
+    useCallback,
+    useState,
+} from "react";
 
 import {
     Button,
@@ -306,14 +313,24 @@ const Playground = () => {
     );
 };
 
-function ThemedPlayground({ isDarkMode }: { isDarkMode: boolean }) {
+function ThemeRoot({ children, isDarkMode }: PropsWithChildren<{ isDarkMode: boolean }>) {
     const tokens = useBlueprintThemeTokens();
     return (
         <div className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT} style={tokens}>
-            <Playground />
+            {children}
         </div>
     );
 }
+
+const DEFAULT_THEME = {
+    version: 1,
+    colors: {
+        primary: {
+            background: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+            text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+        },
+    },
+} satisfies ThemeAPI;
 
 const meta: Meta<{ theme?: ThemeAPI }> = {
     title: "Theming/Playground",
@@ -330,15 +347,7 @@ export const Default: Story = {};
 
 export const WithThemeProvider: Story = {
     args: {
-        theme: {
-            version: 1,
-            colors: {
-                primary: {
-                    background: { rest: { dark: "#ff9f43", light: "#d036a3" } },
-                    text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
-                },
-            },
-        },
+        theme: DEFAULT_THEME,
     },
     argTypes: {
         theme: { control: "object" },
@@ -347,7 +356,80 @@ export const WithThemeProvider: Story = {
         const isDarkMode = globals.theme === "dark";
         return (
             <ThemeProvider isDarkMode={isDarkMode} theme={args.theme}>
-                <ThemedPlayground isDarkMode={isDarkMode} />
+                <ThemeRoot isDarkMode={isDarkMode}>
+                    <Playground />
+                </ThemeRoot>
+            </ThemeProvider>
+        );
+    },
+};
+
+export const NestedDarkMode: Story = {
+    args: {
+        theme: {
+            version: 1,
+            colors: {
+                primary: {
+                    text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+                },
+            },
+        },
+    },
+    argTypes: {
+        theme: { control: "object" },
+    },
+    globals: { theme: "light" },
+    render: args => {
+        const docsHref = "https://blueprintjs.com/docs/#core/components/link";
+        const expectedDarkColor = args.theme?.colors?.primary?.text?.rest?.dark;
+        return (
+            <ThemeProvider isDarkMode={false} theme={args.theme}>
+                <ThemeRoot isDarkMode={false}>
+                    <div className="playground-nested-example">
+                        <div className="playground-nested-light">
+                            <strong>Light module</strong>
+                            <Link color={Intent.PRIMARY} href={docsHref} rel="noreferrer" target="_blank">
+                                Primary Link with the light override
+                            </Link>
+                        </div>
+                        <ThemeProvider isDarkMode={true} theme={args.theme}>
+                            <ThemeRoot isDarkMode={true}>
+                                <div className="playground-nested-dark">
+                                    <strong>Nested dark module</strong>
+                                    <p>
+                                        Expected dark primary text: <Code>{expectedDarkColor ?? "none"}</Code>. A nested{" "}
+                                        <Code>.bp6-dark</Code> redeclares{" "}
+                                        <Code>--bp-typography-color-primary-rest</Code>.
+                                    </p>
+                                    <div className="playground-nested-comparison">
+                                        <div>
+                                            <span>At the dark ThemeProvider root</span>
+                                            <Link
+                                                color={Intent.PRIMARY}
+                                                href={docsHref}
+                                                rel="noreferrer"
+                                                target="_blank"
+                                            >
+                                                Primary Link
+                                            </Link>
+                                        </div>
+                                        <div className={Classes.DARK}>
+                                            <span>Inside nested .bp6-dark</span>
+                                            <Link
+                                                color={Intent.PRIMARY}
+                                                href={docsHref}
+                                                rel="noreferrer"
+                                                target="_blank"
+                                            >
+                                                Primary Link
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ThemeRoot>
+                        </ThemeProvider>
+                    </div>
+                </ThemeRoot>
             </ThemeProvider>
         );
     },
