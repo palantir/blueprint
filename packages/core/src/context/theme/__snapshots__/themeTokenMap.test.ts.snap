@@ -1,0 +1,88 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`THEME_TOKEN_MAP > maps each theme field to its Blueprint token 1`] = `
+{
+  "borderRadius": "--bp-surface-border-radius",
+  "colors": {
+    "danger": {
+      "background": {
+        "active": "--bp-intent-danger-active",
+        "disabled": "--bp-intent-danger-disabled",
+        "hover": "--bp-intent-danger-hover",
+        "rest": "--bp-intent-danger-rest",
+      },
+      "foreground": "--bp-intent-danger-foreground",
+      "text": {
+        "active": "--bp-typography-color-danger-active",
+        "disabled": "--bp-typography-color-danger-disabled",
+        "hover": "--bp-typography-color-danger-hover",
+        "rest": "--bp-typography-color-danger-rest",
+      },
+    },
+    "default": {
+      "background": {
+        "active": "--bp-intent-default-active",
+        "disabled": "--bp-intent-default-disabled",
+        "hover": "--bp-intent-default-hover",
+        "rest": "--bp-intent-default-rest",
+      },
+      "foreground": "--bp-intent-default-foreground",
+      "text": {
+        "active": "--bp-typography-color-default-active",
+        "disabled": "--bp-typography-color-default-disabled",
+        "hover": "--bp-typography-color-default-hover",
+        "rest": "--bp-typography-color-default-rest",
+      },
+    },
+    "primary": {
+      "background": {
+        "active": "--bp-intent-primary-active",
+        "disabled": "--bp-intent-primary-disabled",
+        "hover": "--bp-intent-primary-hover",
+        "rest": "--bp-intent-primary-rest",
+      },
+      "foreground": "--bp-intent-primary-foreground",
+      "text": {
+        "active": "--bp-typography-color-primary-active",
+        "disabled": "--bp-typography-color-primary-disabled",
+        "hover": "--bp-typography-color-primary-hover",
+        "rest": "--bp-typography-color-primary-rest",
+      },
+    },
+    "success": {
+      "background": {
+        "active": "--bp-intent-success-active",
+        "disabled": "--bp-intent-success-disabled",
+        "hover": "--bp-intent-success-hover",
+        "rest": "--bp-intent-success-rest",
+      },
+      "foreground": "--bp-intent-success-foreground",
+      "text": {
+        "active": "--bp-typography-color-success-active",
+        "disabled": "--bp-typography-color-success-disabled",
+        "hover": "--bp-typography-color-success-hover",
+        "rest": "--bp-typography-color-success-rest",
+      },
+    },
+    "text": {
+      "muted": "--bp-typography-color-muted",
+    },
+    "warning": {
+      "background": {
+        "active": "--bp-intent-warning-active",
+        "disabled": "--bp-intent-warning-disabled",
+        "hover": "--bp-intent-warning-hover",
+        "rest": "--bp-intent-warning-rest",
+      },
+      "foreground": "--bp-intent-warning-foreground",
+      "text": {
+        "active": "--bp-typography-color-warning-active",
+        "disabled": "--bp-typography-color-warning-disabled",
+        "hover": "--bp-typography-color-warning-hover",
+        "rest": "--bp-typography-color-warning-rest",
+      },
+    },
+  },
+  "fontFamily": "--bp-typography-family-default",
+}
+`;

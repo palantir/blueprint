@@ -4,13 +4,14 @@
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { type ChangeEvent, type KeyboardEvent, useCallback, useState } from "react";
+import { type ChangeEvent, type KeyboardEvent, type ReactNode, useCallback, useState } from "react";
 
 import {
     Button,
     ButtonVariant,
     Card,
     Checkbox,
+    Classes,
     Code,
     FormGroup,
     H2,
@@ -23,6 +24,10 @@ import {
     RadioGroup,
     Switch,
     Tag,
+    TagInput,
+    type ThemeAPI,
+    ThemeProvider,
+    useBlueprintThemeTokens,
 } from "@blueprintjs/core";
 import { TagIcon } from "@blueprintjs/icons/next";
 import { Flex } from "@blueprintjs/labs";
@@ -41,6 +46,7 @@ const BUTTON_VARIANTS = [ButtonVariant.SOLID, ButtonVariant.OUTLINED, ButtonVari
 
 const Playground = () => {
     const [name, setName] = useState("");
+    const [tags, setTags] = useState<ReactNode[]>(["Design", "Engineering"]);
     const [delivery, setDelivery] = useState("daily");
     const [cardSelected, setCardSelected] = useState(true);
     const [removedTagIntents, setRemovedTagIntents] = useState<Intent[]>([]);
@@ -248,6 +254,15 @@ const Playground = () => {
                             value={name}
                         />
                     </FormGroup>
+                    <FormGroup label="Tags" labelFor="playground-tags">
+                        <TagInput
+                            fill={true}
+                            inputProps={{ id: "playground-tags", placeholder: "Add tags…" }}
+                            intent={Intent.PRIMARY}
+                            onChange={setTags}
+                            values={tags}
+                        />
+                    </FormGroup>
                     <FormGroup label={<span id="playground-quantity-label">Quantity</span>}>
                         <NumericInput
                             aria-labelledby="playground-quantity-label"
@@ -291,15 +306,49 @@ const Playground = () => {
     );
 };
 
-const meta = {
+function ThemedPlayground({ isDarkMode }: { isDarkMode: boolean }) {
+    const tokens = useBlueprintThemeTokens();
+    return (
+        <div className={isDarkMode ? `${Classes.THEME_ROOT} ${Classes.DARK}` : Classes.THEME_ROOT} style={tokens}>
+            <Playground />
+        </div>
+    );
+}
+
+const meta: Meta<{ theme?: ThemeAPI }> = {
     title: "Theming/Playground",
     parameters: {
         layout: "fullscreen",
     },
     render: () => <Playground />,
-} satisfies Meta;
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const WithThemeProvider: Story = {
+    args: {
+        theme: {
+            version: 1,
+            colors: {
+                primary: {
+                    background: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+                    text: { rest: { dark: "#ff9f43", light: "#d036a3" } },
+                },
+            },
+        },
+    },
+    argTypes: {
+        theme: { control: "object" },
+    },
+    render: (args, { globals }) => {
+        const isDarkMode = globals.theme === "dark";
+        return (
+            <ThemeProvider isDarkMode={isDarkMode} theme={args.theme}>
+                <ThemedPlayground isDarkMode={isDarkMode} />
+            </ThemeProvider>
+        );
+    },
+};

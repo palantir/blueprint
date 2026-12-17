@@ -99,8 +99,9 @@ Styleguide ui-text
   @include base-typography;
 }
 
-// Inherited font-family is computed at body; resolve the token again where scoped overrides are applied.
+// Inherited font-family and color are computed at body; resolve their tokens again where scoped overrides are applied.
 .#{$ns}-theme-root {
+  color: var(--bp-typography-color-default-rest);
   font-family: var(--bp-typography-family-default);
 }
 

@@ -3,8 +3,6 @@
 
 /* stylelint-disable alpha-value-notation */
 
-@use "sass:color";
-
 @import "@blueprintjs/icons/lib/scss/variables";
 @import "../../common/variables";
 @import "../button/common";
@@ -23,7 +21,7 @@ $input-background-color-disabled: color-mix(
   var(--bp-palette-light-gray-1) 50%,
   transparent
 ) !default;
-$input-shadow-color-focus: $pt-focus-indicator-color;
+$input-shadow-color-focus: var(--bp-emphasis-focus-color);
 
 $dark-input-color: $pt-dark-text-color !default;
 $dark-input-color-disabled: $dark-button-color-disabled !default;
@@ -34,7 +32,6 @@ $dark-input-background-color-disabled: color-mix(
   var(--bp-palette-dark-gray-5) 50%,
   transparent
 ) !default;
-$dark-input-shadow-color-focus: $pt-dark-focus-indicator-color;
 
 $control-indicator-size: $pt-icon-size-standard !default;
 $control-indicator-size-large: $pt-icon-size-large !default;
@@ -74,25 +71,8 @@ $control-group-stack: (
   $focus: false,
   $outer-shadow-focus-width: 1px
 ) {
-  // color-mix() scales the input alpha; make it opaque first so 75.2% replaces,
-  // rather than compounds, the existing alpha.
-  $opaque-color: color.change($color, $alpha: 1);
-
-  @if $focus {
-    @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
-      0 0 0 $outer-shadow-focus-width color-mix(in srgb, $opaque-color 75.2%, transparent);
-  } @else {
-    @return 0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent),
-      0 0 0 0 color-mix(in srgb, $opaque-color 0%, transparent);
-  }
-}
-
-@function dark-input-transition-shadow(
-  $color: $dark-input-shadow-color-focus,
-  $focus: false,
-  $outer-shadow-focus-width: 1px
-) {
-  $opaque-color: color.change($color, $alpha: 1);
+  // Remove source alpha before the transition mix reapplies the focus opacity.
+  $opaque-color: rgb(from #{$color} r g b / 1);
 
   @if $focus {
     @return inset 0 0 0 1px color-mix(in srgb, $opaque-color 75.2%, transparent),
