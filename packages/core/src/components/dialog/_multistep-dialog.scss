@@ -104,7 +104,7 @@ $step-radius: var(--bp-surface-border-radius) !default;
   flex-direction: column;
 
   .#{$ns}-dark & {
-    background: var(--bp-palette-dark-gray-2);
+    background: var(--bp-palette-dark-gray-1);
     border-bottom: 1px solid $pt-dark-divider-white;
     border-bottom-left-radius: $dialog-border-radius;
     border-left: 1px solid $pt-dark-divider-white;
@@ -119,7 +119,7 @@ $step-radius: var(--bp-surface-border-radius) !default;
   min-width: 0;
 
   .#{$ns}-dark & {
-    background-color: var(--bp-palette-dark-gray-3);
+    background-color: var(--bp-palette-dark-gray-1);
     border-bottom: 1px solid $pt-dark-divider-white;
     border-bottom-right-radius: $dialog-border-radius;
     border-left: 1px solid $pt-dark-divider-white;
@@ -136,14 +136,14 @@ $step-radius: var(--bp-surface-border-radius) !default;
   border-bottom: 1px solid $pt-divider-black;
 
   .#{$ns}-dark & {
-    background: var(--bp-palette-dark-gray-3);
+    background: var(--bp-palette-dark-gray-1);
     border-bottom: 1px solid $pt-dark-divider-white;
   }
 
   &.#{$ns}-dialog-step-viewed {
     background-color: var(--bp-palette-white);
     .#{$ns}-dark & {
-      background: var(--bp-palette-dark-gray-4);
+      background: var(--bp-palette-dark-gray-3);
     }
   }
 }
@@ -156,17 +156,13 @@ $step-radius: var(--bp-surface-border-radius) !default;
   margin: var(--bp-surface-spacing);
   padding: calc(var(--bp-surface-spacing) * 1.5) calc(var(--bp-surface-spacing) * 3.5);
 
-  .#{$ns}-dark & {
-    background: var(--bp-palette-dark-gray-3);
-  }
-
   // by default, steps are inactive until they are visited
   .#{$ns}-dialog-step-viewed & {
     background-color: var(--bp-palette-white);
     cursor: pointer;
 
     .#{$ns}-dark & {
-      background: var(--bp-palette-dark-gray-4);
+      background: var(--bp-palette-dark-gray-3);
     }
   }
 
@@ -174,7 +170,7 @@ $step-radius: var(--bp-surface-border-radius) !default;
     background-color: var(--bp-palette-light-gray-5);
 
     .#{$ns}-dark & {
-      background: var(--bp-palette-dark-gray-3);
+      background: var(--bp-palette-dark-gray-1);
     }
   }
 }

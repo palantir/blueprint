@@ -22,7 +22,7 @@
     calc(var(--bp-surface-spacing) * 2) $dialog-padding;
 
   .#{$ns}-dark & {
-    background: var(--bp-palette-dark-gray-4);
+    background: var(--bp-palette-dark-gray-3);
     border-top: 1px solid $pt-dark-divider-white;
   }
 }
