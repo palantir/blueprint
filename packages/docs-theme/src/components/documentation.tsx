@@ -439,5 +439,5 @@ type TypeRenderer = (type: string) => React.ReactNode;
  * HACKHACK: workaround for https://github.com/palantir/documentalist/issues/246
  */
 function omitEmptyTypeParamsList(typeRenderer: TypeRenderer): TypeRenderer {
-    return (type: string) => typeRenderer(type.replace("<>", ""));
+    return (type: string) => typeRenderer(type.replace(/<>/g, ""));
 }
