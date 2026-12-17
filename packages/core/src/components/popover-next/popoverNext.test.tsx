@@ -520,6 +520,91 @@ describe("<PopoverNext>", () => {
             expect(screen.queryByText("content")).not.toBeInTheDocument();
         });
 
+        it("closes a hover popover that held focus when the user tabs past its content", async () => {
+            const user = userEvent.setup();
+            render(
+                <>
+                    <PopoverNext
+                        autoFocus={true}
+                        content={<Button text="card action" />}
+                        enforceFocus={false}
+                        hoverOpenDelay={0}
+                        interactionKind="hover"
+                    >
+                        <Button text="target" />
+                    </PopoverNext>
+                    <Button text="after" />
+                </>,
+            );
+            const targetButton = screen.getByRole("button", { name: "target" });
+
+            targetButton.focus();
+            await waitFor(() => expect(document.activeElement).toHaveClass(Classes.OVERLAY_CONTENT));
+
+            // Onto the card's own control, then past it. The popover is rendered at the end of the
+            // document, so tabbing on from there would take focus off the page.
+            await user.tab();
+            await user.tab();
+
+            await waitFor(() => expect(screen.queryByRole("button", { name: "card action" })).not.toBeInTheDocument());
+            expect(targetButton).toBe(document.activeElement);
+        });
+
+        it("closes only the popover when the user tabs past its content inside a dialog", async () => {
+            const user = userEvent.setup();
+            render(
+                <Dialog isOpen={true} title="dialog">
+                    <DialogBody>
+                        <PopoverNext
+                            autoFocus={true}
+                            content={<Button text="card action" />}
+                            enforceFocus={false}
+                            hoverOpenDelay={0}
+                            interactionKind="hover"
+                        >
+                            <Button text="target" />
+                        </PopoverNext>
+                    </DialogBody>
+                </Dialog>,
+            );
+            const targetButton = screen.getByRole("button", { name: "target" });
+
+            targetButton.focus();
+            await waitFor(() => expect(document.activeElement).toHaveClass(Classes.OVERLAY_CONTENT));
+
+            await user.tab();
+            await user.tab();
+
+            // The dialog renders focus traps of its own. Only the ones belonging to this popover
+            // should count as the user tabbing out of it.
+            await waitFor(() => expect(screen.queryByRole("button", { name: "card action" })).not.toBeInTheDocument());
+            expect(targetButton).toBe(document.activeElement);
+            expect(screen.getByRole("dialog")).toBeInTheDocument();
+        });
+
+        it("opens when the surrounding dialog's focus trap sends focus to the target", async () => {
+            render(
+                <Dialog isCloseButtonShown={false} isOpen={true} title="dialog">
+                    <DialogBody>
+                        <PopoverNext content="content" hoverOpenDelay={0} interactionKind="hover">
+                            <Button text="target" />
+                        </PopoverNext>
+                    </DialogBody>
+                </Dialog>,
+            );
+            const targetButton = screen.getByRole("button", { name: "target" });
+            // The dialog is the only open overlay, so this trap is its own.
+            const dialogEndTrap = document.querySelector<HTMLElement>(`.${Classes.OVERLAY_END_FOCUS_TRAP}`);
+
+            // Wrapping around the end of the dialog hands focus to the target. That focus arrives
+            // from a trap carrying the same class as the popover's own, so the popover must tell
+            // them apart or it will never open for a keyboard user inside a dialog.
+            dialogEndTrap!.focus();
+
+            await waitFor(() => expect(targetButton).toBe(document.activeElement));
+            await waitFor(() => expect(screen.getByText("content")).toBeInTheDocument());
+        });
+
         it("still opens on keyboard focus after a pointer-driven open and close", async () => {
             const user = userEvent.setup();
             render(
