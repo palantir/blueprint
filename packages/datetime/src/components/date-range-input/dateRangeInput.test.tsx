@@ -40,6 +40,7 @@ import { ReactDayPickerClasses } from "../../common/classes";
 import { loadDateFnsLocaleFake } from "../../common/loadDateFnsLocaleFake";
 import { DateRangeInput, type DateRangeInputProps } from "../date-range-input/dateRangeInput";
 import { DateRangePicker } from "../date-range-picker/dateRangePicker";
+import { OVERLAPPING_DATES_MESSAGE as OVERLAPPING_DATES_MESSAGE_DEFAULT } from "../dateConstants";
 
 type NullableRange<T> = [T | null, T | null];
 type DateStringRange = NullableRange<string>;
@@ -557,6 +558,164 @@ describe("<DateRangeInput>", () => {
             changeEndInputText(root, "");
             changeEndInputText(root, START_STR);
             assertInputValuesEqual(root, START_STR, START_STR);
+        });
+    });
+
+    describe("allowSingleDayRange with same-day shortcuts (#7030)", () => {
+        // mid-day, so that the shortcut dates carry a clock time later than 00:00
+        const NOW = new Date(2024, Months.JUNE, 15, 13, 45, 30);
+        const TODAY_AT_MIDNIGHT = new Date(2024, Months.JUNE, 15);
+        const YESTERDAY_AT_MIDNIGHT = new Date(2024, Months.JUNE, 14);
+        const MIN_DATE_7030 = new Date(2024, Months.JANUARY, 1);
+        const MAX_DATE_7030 = new Date(2024, Months.DECEMBER, 31);
+        // An initial value that carries a clock time (e.g. built with `new Date()`). The picker keeps this
+        // time of day when a default shortcut is clicked, so "Today" sets both ends to the same mid-day
+        // instant. The range spans two days, so it is valid before the shortcut is clicked.
+        const DEFAULT_VALUE_7030: DateRange = [new Date(NOW), new Date(2024, Months.JUNE, 16, 13, 45, 30)];
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ["Date"] });
+            vi.setSystemTime(NOW);
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        function hasDangerIntent(root: WrappedComponentRoot, boundary: Boundary) {
+            const inputGroup =
+                boundary === Boundary.START ? root.find(InputGroup).first() : root.find(InputGroup).last();
+            return (inputGroup.getDOMNode() as HTMLElement).classList.contains(CoreClasses.INTENT_DANGER);
+        }
+
+        function clickShortcut(root: WrappedComponentRoot, label: string) {
+            act(() => {
+                root.setState({ isOpen: true });
+            });
+            root.update();
+            root.find(DateRangePicker)
+                .find(`.${Classes.DATERANGEPICKER_SHORTCUTS}`)
+                .find("a")
+                .filterWhere(a => a.text() === label)
+                .first()
+                .simulate("click");
+            root.update();
+        }
+
+        function render7030(props: Partial<DateRangeInputProps> = {}) {
+            return wrap(
+                <DateRangeInput
+                    {...DATE_FORMAT}
+                    allowSingleDayRange={true}
+                    minDate={MIN_DATE_7030}
+                    maxDate={MAX_DATE_7030}
+                    defaultValue={DEFAULT_VALUE_7030}
+                    {...props}
+                />,
+            );
+        }
+
+        it("#7030 no error on end input after Today shortcut", () => {
+            const { root } = render7030();
+            clickShortcut(root, "Today");
+            getEndInput(root).simulate("focus");
+            root.update();
+            expect(hasDangerIntent(root, Boundary.END)).toBe(false);
+            expect(hasDangerIntent(root, Boundary.START)).toBe(false);
+        });
+
+        it("#7030 no error on end input after Yesterday shortcut", () => {
+            const { root } = render7030();
+            clickShortcut(root, "Yesterday");
+            getEndInput(root).simulate("focus");
+            root.update();
+            expect(hasDangerIntent(root, Boundary.END)).toBe(false);
+            expect(hasDangerIntent(root, Boundary.START)).toBe(false);
+            expect(getEndInput(root).closest(InputGroup).prop("value")).not.toBe(OVERLAPPING_DATES_MESSAGE_DEFAULT);
+            getEndInput(root).simulate("blur");
+            root.update();
+            assertInputValueEquals(getEndInput(root), DATE_FORMAT.formatDate(YESTERDAY_AT_MIDNIGHT));
+        });
+
+        it("#7030 typing the start day into the end input after Today shortcut is accepted", () => {
+            const onChange = vi.fn<(range: DateRange) => void>();
+            const onError = vi.fn<(range: DateRange) => void>();
+            const { root } = render7030({ onChange, onError });
+            clickShortcut(root, "Today");
+            const todayStr = DATE_FORMAT.formatDate(TODAY_AT_MIDNIGHT);
+
+            getEndInput(root).simulate("focus");
+            changeInputText(getEndInput(root), "");
+            changeInputText(getEndInput(root), todayStr);
+            getEndInput(root).simulate("blur");
+            root.update();
+
+            assertInputValueEquals(getEndInput(root), todayStr);
+            expect(onError).not.toHaveBeenCalled();
+            const [start, end] = onChange.mock.lastCall![0];
+            expect(start?.getTime()).toBe(NOW.getTime());
+            expect(end?.getTime()).toBe(TODAY_AT_MIDNIGHT.getTime());
+        });
+
+        it("#7030 same day still errors when allowSingleDayRange is false", () => {
+            const { root } = wrap(
+                <DateRangeInput {...DATE_FORMAT} allowSingleDayRange={false} defaultValue={[START_DATE, END_DATE]} />,
+            );
+            getEndInput(root).simulate("focus");
+            changeInputText(getEndInput(root), START_STR);
+            root.update();
+            expect(hasDangerIntent(root, Boundary.END)).toBe(true);
+        });
+
+        it("#7030 end day before start day still errors with allowSingleDayRange", () => {
+            const { root } = wrap(
+                <DateRangeInput {...DATE_FORMAT} allowSingleDayRange={true} defaultValue={[START_DATE, END_DATE]} />,
+            );
+            getEndInput(root).simulate("focus");
+            changeInputText(getEndInput(root), DATE_FORMAT.formatDate(new Date(YEAR, Months.JANUARY, START_DAY - 1)));
+            root.update();
+            expect(hasDangerIntent(root, Boundary.END)).toBe(true);
+        });
+
+        it("#7030 same day end time before start time still errors with timePickerProps precision", () => {
+            const { root } = wrap(
+                <DateRangeInput
+                    {...DATETIME_FORMAT}
+                    allowSingleDayRange={true}
+                    defaultValue={DATE_RANGE_3}
+                    overlappingDatesMessage={OVERLAPPING_DATES_MESSAGE}
+                    timePickerProps={{ precision: TimePrecision.MINUTE }}
+                />,
+            );
+            getStartInput(root).simulate("focus");
+            changeInputText(getStartInput(root), OVERLAPPING_START_DT_STR);
+            getStartInput(root).simulate("blur");
+            assertInputValueEquals(getStartInput(root), OVERLAPPING_START_DT_STR);
+            getEndInput(root).simulate("focus");
+            changeInputText(getEndInput(root), OVERLAPPING_END_DT_STR);
+            getEndInput(root).simulate("blur");
+            assertInputValueEquals(getEndInput(root), OVERLAPPING_DATES_MESSAGE);
+        });
+
+        it("#7030 same day end time before start time still errors with a custom formatter that shows time", () => {
+            const onError = vi.fn<(range: DateRange) => void>();
+            const { root } = wrap(
+                <DateRangeInput
+                    {...DATETIME_FORMAT}
+                    allowSingleDayRange={true}
+                    defaultValue={DATE_RANGE_3}
+                    overlappingDatesMessage={OVERLAPPING_DATES_MESSAGE}
+                    onError={onError}
+                />,
+            );
+            getStartInput(root).simulate("focus");
+            changeInputText(getStartInput(root), OVERLAPPING_START_DT_STR);
+            getStartInput(root).simulate("blur");
+            getEndInput(root).simulate("focus");
+            changeInputText(getEndInput(root), OVERLAPPING_END_DT_STR);
+            getEndInput(root).simulate("blur");
+            assertInputValueEquals(getEndInput(root), OVERLAPPING_DATES_MESSAGE);
+            expect(onError).toHaveBeenCalled();
         });
     });
 
