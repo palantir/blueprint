@@ -2,7 +2,7 @@
  * (c) Copyright 2026 Palantir Technologies Inc. All rights reserved.
  */
 
-import { Colors } from "@blueprintjs/core";
+import { Classes, Colors } from "@blueprintjs/core";
 import { Flex } from "@blueprintjs/labs";
 import type { Decorator } from "@storybook/react-vite";
 
@@ -14,7 +14,11 @@ export interface StoryLabelProps {
  * Small, muted label used in Storybook stories to annotate variants, states, etc.
  */
 export function StoryLabel({ title }: StoryLabelProps) {
-    return <div style={{ fontSize: 12, marginBottom: 4, opacity: 0.6, textTransform: "capitalize" }}>{title}</div>;
+    return (
+        <div className={Classes.TEXT_MUTED} style={{ fontSize: 12, marginBottom: 4, textTransform: "capitalize" }}>
+            {title}
+        </div>
+    );
 }
 
 export interface DashedPaddedContainerProps {
