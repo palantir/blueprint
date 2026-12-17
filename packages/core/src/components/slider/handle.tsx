@@ -213,11 +213,23 @@ export class Handle extends AbstractPureComponent<InternalHandleProps, HandleSta
 
     /** Clamp value and invoke callback if it differs from current value */
     private changeValue(newValue: number, callback = this.props.onChange) {
-        newValue = this.clamp(newValue);
+        newValue = this.clamp(this.roundToStepPrecision(newValue));
         if (!isNaN(newValue) && this.props.value !== newValue) {
             callback?.(newValue);
         }
         return newValue;
+    }
+
+    /**
+     * Round away floating-point noise from adding `stepSize` to the current value,
+     * e.g. 0.2 + 0.1 = 0.30000000000000004.
+     */
+    private roundToStepPrecision(value: number) {
+        const precision = Math.max(
+            Utils.countDecimalPlaces(this.props.stepSize),
+            Utils.countDecimalPlaces(this.props.value),
+        );
+        return Number(value.toFixed(Math.min(precision, 100)));
     }
 
     /** Clamp value between min and max props */
