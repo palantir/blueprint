@@ -27,7 +27,7 @@ $dark-popover-arrow-box-shadow:
     $arrow-target-offset: -$pt-spacing
   );
   @include popover-appearance(
-    $pt-popover-background-color,
+    var(--bp-surface-panel-background-color),
     inherit,
     $pt-popover-box-shadow,
     $popover-arrow-box-shadow,
@@ -90,7 +90,7 @@ $dark-popover-arrow-box-shadow:
   &.#{$ns}-dark,
   .#{$ns}-dark & {
     @include popover-appearance(
-      $pt-dark-popover-background-color,
+      var(--bp-surface-panel-background-color),
       inherit,
       $pt-dark-popover-box-shadow,
       $dark-popover-arrow-box-shadow,

@@ -7,7 +7,7 @@
 @import "../../common/react-transition";
 @import "../../common/variables";
 
-$dialog-background-color: var(--bp-palette-light-gray-5) !default;
+$dialog-background-color: var(--bp-surface-app-background-color) !default;
 $dialog-border-radius: var(--bp-surface-border-radius) !default;
 $dialog-margin: calc(var(--bp-surface-spacing) * 8) 0 !default;
 $dialog-padding: calc(var(--bp-surface-spacing) * 4) !default;
@@ -58,7 +58,7 @@ $dialog-padding: calc(var(--bp-surface-spacing) * 4) !default;
 
   &.#{$ns}-dark,
   .#{$ns}-dark & {
-    background: $pt-dark-app-background-color;
+    background: var(--bp-surface-app-background-color);
     box-shadow: $pt-dark-dialog-box-shadow;
     color: $pt-dark-text-color;
   }

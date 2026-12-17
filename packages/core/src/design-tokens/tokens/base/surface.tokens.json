@@ -319,6 +319,18 @@
                 "active": { "$value": "{intent.danger.active}" },
                 "disabled": { "$value": "{intent.danger.disabled}" }
             }
+        },
+        "app-background-color": {
+            "$type": "color",
+            "$value": "{palette.light-gray.5}"
+        },
+        "container-background-color": {
+            "$type": "color",
+            "$value": "{palette.white}"
+        },
+        "panel-background-color": {
+            "$type": "color",
+            "$value": "{palette.white}"
         }
     }
 }

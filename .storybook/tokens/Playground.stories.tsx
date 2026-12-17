@@ -34,6 +34,9 @@ import { Flex } from "@blueprintjs/labs";
 
 import "./playground.css";
 
+// One swatch per `--bp-chart-categorical-*` position.
+const CHART_POSITIONS = Array.from({ length: 11 }, (_, index) => index + 1);
+
 const INTENT_EXAMPLES = [
     { intent: Intent.NONE, label: "Default" },
     { intent: Intent.PRIMARY, label: "Primary" },
@@ -301,6 +304,19 @@ const Playground = () => {
                         </RadioGroup>
                     </Flex>
                 </Card>
+                <Card aria-label="Chart palette" className="playground-card" compact={true} role="region">
+                    <ol className="playground-chart-palette">
+                        {CHART_POSITIONS.map(position => (
+                            <li key={position}>
+                                <span
+                                    className="playground-chart-swatch"
+                                    style={{ backgroundColor: `var(--bp-chart-categorical-${position})` }}
+                                />
+                                {position}
+                            </li>
+                        ))}
+                    </ol>
+                </Card>
             </div>
         </div>
     );
@@ -350,5 +366,20 @@ export const WithThemeProvider: Story = {
                 <ThemedPlayground isDarkMode={isDarkMode} />
             </ThemeProvider>
         );
+    },
+};
+
+// Seven colors set positions 1 to 7; positions 8 to 11 keep their defaults.
+const SEVEN_COLOR_PALETTE = ["#0070F7", "#9F00F4", "#F22782", "#FC0035", "#A64F00", "#28A948", "#00A694"];
+
+export const WithSevenColorChartPalette: Story = {
+    ...WithThemeProvider,
+    args: {
+        theme: {
+            version: 1,
+            colors: {
+                chart: { categorical: SEVEN_COLOR_PALETTE.map(color => ({ dark: color, light: color })) },
+            },
+        },
     },
 };

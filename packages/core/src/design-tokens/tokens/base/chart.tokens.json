@@ -1,0 +1,19 @@
+{
+    "chart": {
+        "categorical": {
+            "$type": "color",
+            "$description": "Ordered categorical series colors, numbered rather than named by hue because themes may replace any position.",
+            "1": { "$value": "{palette.blue.3}" },
+            "2": { "$value": "{palette.rose.3}" },
+            "3": { "$value": "{palette.lime.3}" },
+            "4": { "$value": "{palette.violet.3}" },
+            "5": { "$value": "{palette.turquoise.3}" },
+            "6": { "$value": "{palette.gold.3}" },
+            "7": { "$value": "{palette.vermilion.3}" },
+            "8": { "$value": "{palette.indigo.3}" },
+            "9": { "$value": "{palette.forest.3}" },
+            "10": { "$value": "{palette.sepia.3}" },
+            "11": { "$value": "{palette.cerulean.3}" }
+        }
+    }
+}

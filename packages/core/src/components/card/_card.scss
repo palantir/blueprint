@@ -6,7 +6,7 @@
 @import "./card-variables";
 
 .#{$ns}-card {
-  background-color: var(--bp-surface-background-color-default-rest);
+  background-color: var(--bp-surface-container-background-color);
   border-radius: var(--bp-surface-border-radius);
   box-shadow: var(--bp-surface-shadow-0);
   padding: calc(var(--bp-surface-spacing) * 5);
@@ -16,8 +16,7 @@
 
   &.#{$ns}-dark,
   .#{$ns}-dark & {
-    // stylelint-disable-next-line function-no-unknown
-    background-color: oklch(from var(--bp-intent-default-rest) calc(l * 0.54) calc(c * 0.481) h);
+    background-color: var(--bp-surface-container-background-color);
     box-shadow: var(--bp-surface-shadow-0);
   }
 

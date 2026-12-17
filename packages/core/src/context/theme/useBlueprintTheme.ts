@@ -8,7 +8,7 @@ import type { ThemeAPI } from "../../theme/themeApi";
 
 import { BlueprintThemeContext, type BlueprintThemeTokens } from "./themeContext";
 
-/** Returns overrides for the current subtree, or undefined when no valid theme is active. */
+/** Returns overrides for the current subtree, layered over enclosing providers, or undefined when none are active. */
 export function useBlueprintThemeTokens(): BlueprintThemeTokens | undefined {
     return useContext(BlueprintThemeContext).tokens;
 }

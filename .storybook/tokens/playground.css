@@ -142,3 +142,26 @@
         grid-column: 1 / -1;
     }
 }
+
+.playground-chart-palette {
+    display: grid;
+    gap: calc(var(--bp-surface-spacing) * 2);
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--bp-surface-spacing) * 10), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.playground-chart-palette li {
+    color: var(--bp-typography-color-muted);
+    display: flex;
+    flex-direction: column;
+    font-size: var(--bp-typography-size-body-small);
+    gap: var(--bp-surface-spacing);
+    text-align: center;
+}
+
+.playground-chart-swatch {
+    aspect-ratio: 1;
+    border-radius: var(--bp-surface-border-radius);
+}
