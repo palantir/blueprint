@@ -4,18 +4,21 @@
 # External contributors are stricter: approvals are invalidated on push.
 
 policy:
-  approval:
-    - or:
-        - blueprint team member authored
-        - external contributor authored
-        - changelog only and contributor approval
-        - fixing excavator
-        - excavator only touched changelog or circle files
-        - excavator only touched config files
-        - bots updated package.json and lock files
+  approval_extends:
+    remote: palantir/.github
+    path: policy.yml
+    ref: develop
+
   disapproval:
     requires:
       organizations: ["palantir"]
+
+slots:
+  alternative-rules:
+    - or:
+        - blueprint team member authored
+        - excavator only touched changelog or circle files
+        - excavator only touched config files
 
 approval_rules:
   - name: blueprint team member authored
@@ -32,43 +35,6 @@ approval_rules:
     requires:
       count: 1
       permissions: ["admin", "maintain"]
-
-  - name: external contributor authored
-    description: >
-      PRs from external contributors. Approvals are invalidated on push.
-    options:
-      allow_contributor: false
-      invalidate_on_push: true
-      ignore_update_merges: false
-      ignore_edited_comments: true
-    requires:
-      count: 1
-      permissions: ["admin", "maintain"]
-
-  # Special cases (all authors)
-
-  - name: changelog only and contributor approval
-    options:
-      allow_contributor: true
-      ignore_edited_comments: true
-    requires:
-      count: 1
-      permissions: ["admin", "maintain"]
-    if:
-      only_changed_files:
-        paths:
-          - "changelog/@unreleased/.*\\.yml"
-
-  - name: fixing excavator
-    options:
-      allow_contributor: true
-      ignore_edited_comments: true
-    requires:
-      count: 1
-      permissions: ["admin", "maintain"]
-    if:
-      has_author_in:
-        users: ["svc-excavator-bot", "dependabot[bot]"]
 
   - name: excavator only touched changelog or circle files
     requires:
@@ -93,20 +59,5 @@ approval_rules:
         paths:
           - "^\\..*.yml$"
           - "^\\.github/.*$"
-      has_valid_signatures_by_keys:
-        key_ids: ["C9AF124A484882E0"]
-
-  - name: bots updated package.json and lock files
-    requires:
-      count: 0
-    if:
-      has_author_in:
-        users:
-          - "svc-excavator-bot"
-          - "dependabot[bot]"
-      only_changed_files:
-        paths:
-          - "^.*package.json$"
-          - "^.*pnpm-lock.yaml$"
       has_valid_signatures_by_keys:
         key_ids: ["C9AF124A484882E0"]
