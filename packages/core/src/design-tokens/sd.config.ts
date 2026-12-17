@@ -157,7 +157,7 @@ const THEMES: readonly ThemeConfig[] = [
     {
         name: "light",
         sources: BASE_TOKEN_SOURCES,
-        selector: ":root,\n.bp6-theme-root",
+        selector: ":root",
         destination: "tokens.css",
     },
     {
@@ -168,12 +168,7 @@ const THEMES: readonly ThemeConfig[] = [
             "src/design-tokens/tokens/themes/dark/typography.tokens.json",
             "src/design-tokens/tokens/themes/dark/emphasis.tokens.json",
         ],
-        // A nested theme root declares its own light defaults, so it needs dark defaults here too.
-        selector: [
-            '[data-bp-color-scheme="dark"]',
-            ".bp6-dark",
-            ':where(.bp6-dark, [data-bp-color-scheme="dark"]) .bp6-theme-root',
-        ].join(",\n"),
+        selector: '[data-bp-color-scheme=\"dark\"],\n.bp6-dark',
         destination: "tokens-dark.css",
     },
 ];
