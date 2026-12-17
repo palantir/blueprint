@@ -157,7 +157,7 @@ Styleguide running-text
 
   hr {
     border: none;
-    border-bottom: 1px solid $pt-divider-black;
+    border-bottom: 1px solid var(--bp-surface-divider-color);
     margin: calc(var(--bp-surface-spacing) * 5) 0;
   }
 
@@ -194,12 +194,12 @@ Styleguide running-text
 
 // NOTE: these must be defined after .@ns-running-text in order to override font-size.
 .#{$ns}-text-large {
-  font-size: $pt-font-size-large;
+  font-size: var(--bp-typography-size-body-large);
   // line-height comes from .@ns-(ui|running)-text
 }
 
 .#{$ns}-text-small {
-  font-size: $pt-font-size-small;
+  font-size: var(--bp-typography-size-body-small);
   // line-height comes from .@ns-(ui|running)-text
 }
 
@@ -256,7 +256,7 @@ Styleguide preformatted
   @include monospace-typography;
   border-radius: var(--bp-surface-border-radius);
   display: block;
-  font-size: $pt-font-size - 1px;
+  font-size: var(--bp-typography-size-code-medium);
   line-height: 1.4;
   margin: calc(var(--bp-surface-spacing) * 2) 0;
   padding: calc(var(--bp-surface-spacing) * 3) calc(var(--bp-surface-spacing) * 4);
@@ -282,7 +282,7 @@ Styleguide preformatted
   border-radius: var(--bp-surface-border-radius);
   display: inline-flex;
   font-family: inherit;
-  font-size: $pt-font-size-small;
+  font-size: var(--bp-typography-size-body-small);
   height: $pt-button-height-small;
   justify-content: center;
   line-height: $pt-button-height-small;
