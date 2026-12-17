@@ -9,6 +9,7 @@ import { Flex } from "@blueprintjs/labs";
 import { Label } from "../html/html";
 
 import { InputGroup } from "./inputGroup";
+import { NumericInput } from "./numericInput";
 
 const meta: Meta<typeof Label> = {
     title: "Core/Form/Label",
@@ -48,6 +49,24 @@ export const WithInput: Story = {
             <Label {...args}>
                 {children}
                 <InputGroup placeholder="Placeholder..." />
+            </Label>
+        </Flex>
+    ),
+};
+
+/**
+ * Labels can also wrap a NumericInput; the text field and stepper buttons stay aligned.
+ */
+export const WithNumericInput: Story = {
+    name: "With NumericInput",
+    args: {
+        children: "Label text",
+    },
+    render: ({ children, ...args }) => (
+        <Flex flexDirection="column" gap={4} style={{ width: "100%" }}>
+            <Label {...args}>
+                {children}
+                <NumericInput placeholder="Enter a number..." />
             </Label>
         </Flex>
     ),

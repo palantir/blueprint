@@ -40,6 +40,11 @@ label.#{$ns}-label {
     > .#{$ns}-popover-wrapper {
       margin-top: 0;
     }
+
+    // the control group already has the label spacing, so an input inside an input group needs none
+    > .#{$ns}-input-group > .#{$ns}-input {
+      margin-top: 0;
+    }
   }
 
   &.#{$ns}-disabled {
