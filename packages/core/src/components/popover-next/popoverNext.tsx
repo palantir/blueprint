@@ -276,15 +276,7 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         (event: React.FocusEvent<HTMLElement>) => {
             if (openOnTargetFocus && isHoverInteractionKind) {
                 const relatedTarget = event.relatedTarget;
-                // The focus trap markers sit beside the popover rather than inside it, so check them
-                // separately
-                const isOwnFocusTrap =
-                    relatedTarget?.parentElement != null &&
-                    relatedTarget.parentElement === popoverElement?.parentElement &&
-                    (relatedTarget.classList.contains(Classes.OVERLAY_START_FOCUS_TRAP) ||
-                        relatedTarget.classList.contains(Classes.OVERLAY_END_FOCUS_TRAP));
-                const isFocusFromPopover =
-                    relatedTarget != null && ((popoverElement?.contains(relatedTarget) ?? false) || isOwnFocusTrap);
+                const isFocusFromPopover = relatedTarget != null && (popoverElement?.contains(relatedTarget) ?? false);
 
                 if (isFocusFromPopover) {
                     // ignore this focus event -- focus came from inside the popover, otherwise the

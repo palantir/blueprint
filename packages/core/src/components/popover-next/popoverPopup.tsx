@@ -4,9 +4,10 @@
 
 import { useMergeRefs } from "@floating-ui/react";
 import classNames from "classnames";
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 
 import { Classes, type HTMLDivProps, Utils } from "../../common";
+import { getKeyboardFocusableElements } from "../overlay/overlayUtils";
 import { Overlay2 } from "../overlay2/overlay2";
 import { PopoverArrow } from "../popover/popoverArrow";
 import { PopoverAnimation, PopoverInteractionKind } from "../popover/popoverProps";
@@ -74,11 +75,68 @@ export function PopoverPopup(props: PopoverPopupProps) {
             : undefined,
     );
 
+    // A hover popover takes neither focus nor focus enforcement by default: tabbing past the trigger
+    // would otherwise pull focus off the next element, close the popover, and leave focus on nothing.
+    // Every other interaction kind keeps Overlay2's defaults, which are `true` for both.
+    const resolvedAutoFocus = autoFocus ?? !isHoverInteractionKind;
+    const resolvedEnforceFocus = enforceFocus ?? !isHoverInteractionKind;
+
+    // `handleOpening` handles `autoFocus` instead of Overlay2, honouring `resolvedAutoFocus` by
+    // focusing the popover content itself. Overlay2 would focus its start focus trap, which sits
+    // outside the popover, so PopoverNext reads that as the user moving away and closes.
+    const selfFocus = {
+        // Overlay2 never focuses a popover, whatever the consumer asked for.
+        autoFocus: false,
+        // Overlay2 would normally assign the content a `0` tabIndex when it is the one putting
+        // focus onto it, so supply our own. `-1` is focusable by `handleOpening` but not a stop
+        // in the tab order.
+        tabIndex: resolvedAutoFocus ? -1 : undefined,
+    };
+
+    const handleOpening = useCallback(
+        (node: HTMLElement) => {
+            if (resolvedAutoFocus) {
+                // Defer so Overlay2 records the trigger as the element to return focus to first.
+                requestAnimationFrame(() => transitionContainerElement.current?.focus({ preventScroll: true }));
+            }
+            onOpening?.(node);
+        },
+        [onOpening, resolvedAutoFocus],
+    );
+
+    // A hover popover renders in a portal and is at the end of the document, tabbing past its content
+    // would drop focus off the page. Close it and hand focus back to trigger instead.
+    // If `enforceFocus=true`, Overlay2's traps wrap focus back inside, so Tab never leaves.
+    const canTabAwayClose = isHoverInteractionKind && resolvedAutoFocus && !resolvedEnforceFocus;
+
+    const handleTabAway = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const container = event.currentTarget;
+        // React bubbles events through portals, so ignore Tab from an overlay rendered inside this one.
+        if (event.key !== "Tab" || !container.contains(event.target as Node)) {
+            return;
+        }
+        const focusables = getKeyboardFocusableElements(container);
+        const isLeaving = event.shiftKey
+            ? event.target === container || event.target === focusables[0]
+            : focusables.length === 0 || event.target === focusables[focusables.length - 1];
+
+        if (isLeaving) {
+            event.preventDefault();
+            handleFocusLeave();
+        }
+    };
+
     const popoverHandlers: HTMLDivProps = {
         // always check popover clicks for dismiss class
         onClick: handlePopoverClick,
-        // treat ENTER/SPACE keys the same as a click for accessibility
-        onKeyDown: event => Utils.isKeyboardClick(event) && handlePopoverClick(event),
+        onKeyDown: event => {
+            // treat ENTER/SPACE keys the same as a click for accessibility
+            if (Utils.isKeyboardClick(event)) {
+                handlePopoverClick(event);
+            } else if (canTabAwayClose) {
+                handleTabAway(event);
+            }
+        },
     };
     if (
         interactionKind === PopoverInteractionKind.HOVER ||
@@ -113,25 +171,6 @@ export function PopoverPopup(props: PopoverPopupProps) {
         popoverClassName,
     );
 
-    const defaultAutoFocus = isHoverInteractionKind ? false : undefined;
-
-    // A hover popover by default should not keep keyboard focus given `autoFocus` defaults to false for hover;
-    // so popover doesn't auto receive focus, causing tabbing past the trigger to pull focus off the next element,
-    // close the popover, and leave focus on nothing.
-    const defaultEnforceFocus = isHoverInteractionKind ? false : undefined;
-
-    const resolvedAutoFocus = autoFocus ?? defaultAutoFocus;
-    const resolvedEnforceFocus = enforceFocus ?? defaultEnforceFocus;
-
-    // A hover popover rendered in a portal is at the end of the document, it has nothing after its content
-    // for the user to tab onto: continuing would drop focus off the page. `onFocusLeave` catches that and
-    // closes the popover, moving focus to whatever follows the trigger instead.
-    //
-    // Only a hover popover overriding `autoFocus` to `true` AND `enforceFocus=false`requires this. Without
-    // `autoFocus` the popover never receives focus, and with `enforceFocus` focus cannot leave the popover.
-    const onFocusLeave =
-        isHoverInteractionKind && resolvedAutoFocus && !resolvedEnforceFocus ? handleFocusLeave : undefined;
-
     // Override shouldReturnFocusOnClose based on interaction type:
     // - Hover interactions: only once the popover has actually taken focus. One opened by the
     //   pointer never held focus, so there is nothing to hand back, and restoring would send the
@@ -147,8 +186,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
     return (
         <Overlay2
             // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus={resolvedAutoFocus}
-            autoFocusContent={true}
+            autoFocus={selfFocus.autoFocus}
             backdropClassName={Classes.POPOVER_BACKDROP}
             backdropProps={backdropProps}
             canEscapeKeyClose={canEscapeKeyClose}
@@ -161,9 +199,8 @@ export function PopoverPopup(props: PopoverPopupProps) {
             onClose={handleOverlayClose}
             onClosed={onClosed}
             onClosing={onClosing}
-            onFocusLeave={onFocusLeave}
             onOpened={onOpened}
-            onOpening={onOpening}
+            onOpening={handleOpening}
             portalClassName={portalClassName}
             portalContainer={portalContainer}
             shouldReturnFocusOnClose={shouldReturnFocusOnClose}
@@ -175,6 +212,7 @@ export function PopoverPopup(props: PopoverPopupProps) {
                 className={Classes.POPOVER_TRANSITION_CONTAINER}
                 style={floatingData.floatingStyles}
                 ref={ref}
+                tabIndex={selfFocus.tabIndex}
                 {...popoverHandlers}
             >
                 <div className={popoverClasses} ref={popoverRef} style={{ transformOrigin }}>
