@@ -74,8 +74,8 @@ button.#{$ns}-menu-item {
   .#{$ns}-menu-item {
     @include dark-menu-item;
 
-    // dark tints are 20% hover and 30% active (light: 10% and 20%); the intent colors repeat
-    // to outrank `.#{$ns}-dark .#{$ns}-menu-item { color: inherit }`
+    // emits the stronger dark tints from menu-item-intent; the intent colors repeat to outrank
+    // `.#{$ns}-dark .#{$ns}-menu-item { color: inherit }`
     @each $intent, $colors in $menu-item-intent-colors {
       @include menu-item-intent($intent, true, $colors...);
     }
