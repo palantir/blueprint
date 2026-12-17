@@ -203,13 +203,18 @@ export const DateInput: React.FC<DateInputProps> = memo(function DateInput(props
             // (note: spelling out the ternary explicitly reads more clearly.)
             const newIsInputFocused = didSubmitWithEnter ? true : false;
 
+            // a date change may close the popover, but it should never reopen it. the time picker
+            // commits typed text on blur, which can fire after the popover was already dismissed
+            // by a click outside (see https://github.com/palantir/blueprint/issues/7465).
+            if (!newIsOpen) {
+                setIsOpen(false);
+            }
+
             if (isControlled) {
                 setIsInputFocused(newIsInputFocused);
-                setIsOpen(newIsOpen);
             } else {
                 const newFormattedDateString = formatDateString(newDate);
                 setIsInputFocused(newIsInputFocused);
-                setIsOpen(newIsOpen);
                 setValue(newDate);
                 setInputValue(newFormattedDateString);
             }
