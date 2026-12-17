@@ -93,16 +93,16 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "enter",
     $enter-translate,
-    $duration: $pt-transition-duration * 3,
-    $easing: $pt-transition-ease-bounce,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-bounce),
     $before: "&"
   );
   @include react-transition-phase(
     "#{$ns}-toast",
     "enter",
     $enter-translate,
-    $duration: $pt-transition-duration * 3,
-    $easing: $pt-transition-ease-bounce,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-bounce),
     $before: "&",
     $after: "~ &"
   );
@@ -111,7 +111,8 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "exit",
     $leave-blur,
-    $duration: $pt-transition-duration * 3,
+    $duration: calc(var(--bp-emphasis-transition-duration) * 3),
+    $easing: var(--bp-emphasis-ease-default),
     $before: "&"
   );
   // younger siblings of leaving toasts wait a moment before moving to fill gap
@@ -119,7 +120,9 @@ $toast-intent-colors: (
     "#{$ns}-toast",
     "exit",
     $enter-translate,
-    $delay: $pt-transition-duration * 0.5,
+    $duration: var(--bp-emphasis-transition-duration),
+    $easing: var(--bp-emphasis-ease-default),
+    $delay: calc(var(--bp-emphasis-transition-duration) * 0.5),
     $before: "&",
     $after: "~ &"
   );
