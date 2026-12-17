@@ -29,6 +29,7 @@ $menu-item-padding-vertical-small: calc(var(--bp-surface-spacing) * 0.5) !defaul
 $menu-item-selected-icon-spacing: calc(var(--bp-surface-spacing) * 0.5);
 $menu-item-indent: calc($pt-icon-size-standard + $menu-item-selected-icon-spacing * 2);
 
+// panel background moves to --bp-surface-panel-background-color once #8513 lands
 $menu-background-color: var(--bp-palette-white) !default;
 $dark-menu-background-color: var(--bp-palette-dark-gray-3) !default;
 
@@ -37,47 +38,24 @@ $menu-item-color-active: color-mix(in srgb, var(--bp-palette-gray-3) 30%, transp
 
 $menu-item-intent-colors: (
   "primary": (
-    /* bg */ var(--bp-palette-blue-3),
-    /* fg */ var(--bp-palette-blue-2),
-    /* fg active */ var(--bp-palette-blue-1),
+    /* bg */ var(--bp-intent-primary-rest),
+    /* fg */ var(--bp-typography-color-primary-rest),
+    /* fg active */ var(--bp-typography-color-primary-active),
   ),
   "success": (
-    /* bg */ var(--bp-palette-green-3),
-    /* fg */ var(--bp-palette-green-2),
-    /* fg active */ var(--bp-palette-green-1),
+    /* bg */ var(--bp-intent-success-rest),
+    /* fg */ var(--bp-typography-color-success-rest),
+    /* fg active */ var(--bp-typography-color-success-active),
   ),
   "warning": (
-    /* bg */ var(--bp-palette-orange-3),
-    /* fg */ var(--bp-palette-orange-2),
-    /* fg active */ var(--bp-palette-orange-1),
+    /* bg */ var(--bp-intent-warning-rest),
+    /* fg */ var(--bp-typography-color-warning-rest),
+    /* fg active */ var(--bp-typography-color-warning-active),
   ),
   "danger": (
-    /* bg */ var(--bp-palette-red-3),
-    /* fg */ var(--bp-palette-red-2),
-    /* fg active */ var(--bp-palette-red-1),
-  ),
-) !default;
-
-$dark-menu-item-intent-colors: (
-  "primary": (
-    /* bg */ var(--bp-palette-blue-3),
-    /* fg */ var(--bp-palette-blue-5),
-    /* fg active */ var(--bp-palette-blue-6),
-  ),
-  "success": (
-    /* bg */ var(--bp-palette-green-3),
-    /* fg */ var(--bp-palette-green-5),
-    /* fg active */ var(--bp-palette-green-6),
-  ),
-  "warning": (
-    /* bg */ var(--bp-palette-orange-3),
-    /* fg */ var(--bp-palette-orange-5),
-    /* fg active */ var(--bp-palette-orange-6),
-  ),
-  "danger": (
-    /* bg */ var(--bp-palette-red-3),
-    /* fg */ var(--bp-palette-red-5),
-    /* fg active */ var(--bp-palette-red-6),
+    /* bg */ var(--bp-intent-danger-rest),
+    /* fg */ var(--bp-typography-color-danger-rest),
+    /* fg active */ var(--bp-typography-color-danger-active),
   ),
 ) !default;
 
@@ -103,9 +81,10 @@ $dark-menu-item-intent-colors: (
   }
 
   .#{$ns}-menu-item-label {
-    color: $pt-text-color-muted;
+    color: var(--bp-typography-color-muted);
   }
 
+  // icon colors stay on Sass until the icon tokens in #8547 land
   &::before,
   .#{$ns}-menu-item-icon,
   .#{$ns}-menu-item-selected-icon,
@@ -129,7 +108,7 @@ $dark-menu-item-intent-colors: (
     background-color: $menu-item-color-active;
 
     .#{$ns}-menu-item-label {
-      color: $pt-text-color;
+      color: var(--bp-typography-color-default-rest);
     }
   }
 
@@ -154,7 +133,7 @@ $dark-menu-item-intent-colors: (
   /* stylelint-disable declaration-no-important */
   &.#{$ns}-disabled {
     background-color: inherit !important;
-    color: $pt-text-color-disabled !important;
+    color: var(--bp-typography-color-default-disabled) !important;
     cursor: not-allowed !important;
     // override global a:focus styles
     outline: none !important;
@@ -166,7 +145,7 @@ $dark-menu-item-intent-colors: (
     }
 
     .#{$ns}-menu-item-label {
-      color: $pt-text-color-disabled !important;
+      color: var(--bp-typography-color-default-disabled) !important;
     }
   }
   /* stylelint-enable declaration-no-important */
@@ -175,10 +154,7 @@ $dark-menu-item-intent-colors: (
 @mixin dark-menu-item() {
   color: inherit;
 
-  .#{$ns}-menu-item-label {
-    color: $pt-dark-text-color-muted;
-  }
-
+  // dark icon colors stay on Sass until the icon tokens in #8547 land
   &::before,
   .#{$ns}-menu-item-icon,
   .#{$ns}-menu-item-selected-icon,
@@ -194,29 +170,19 @@ $dark-menu-item-intent-colors: (
   &:active {
     // we can use the same color as light theme due to transparency
     background-color: $menu-item-color-active;
-
-    .#{$ns}-menu-item-label {
-      color: $pt-dark-text-color;
-    }
   }
 
   &.#{$ns}-active {
     @include menu-item-active(true);
   }
 
-  // pt-disable always overrides over styles
+  // dark disabled icon colors stay on Sass until the icon tokens in #8547 land
   /* stylelint-disable declaration-no-important */
   &.#{$ns}-disabled {
-    color: $pt-dark-text-color-disabled !important;
-
     &::before,
     .#{$ns}-menu-item-icon,
     .#{$ns}-submenu-icon {
       color: $pt-dark-icon-color-disabled !important;
-    }
-
-    .#{$ns}-menu-item-label {
-      color: $pt-dark-text-color-disabled !important;
     }
   }
   /* stylelint-enable declaration-no-important */
@@ -232,7 +198,7 @@ $dark-menu-item-intent-colors: (
 @mixin dark-menu-item-hover() {
   color: inherit;
 
-  // need to override typography styles here
+  // dark icon colors stay on Sass until the icon tokens in #8547 land
   .#{$ns}-menu-item-icon,
   .#{$ns}-submenu-icon {
     color: $pt-dark-icon-color;
@@ -244,7 +210,6 @@ $dark-menu-item-intent-colors: (
   $background-percentage: 10%;
 
   @if $is-dark {
-    $intent-colors: $dark-menu-item-intent-colors;
     $background-percentage: 20%;
   }
 
@@ -350,14 +315,10 @@ $dark-menu-item-intent-colors: (
 }
 
 @mixin menu-divider() {
-  border-top: 1px solid $pt-divider-black;
+  border-top: 1px solid var(--bp-surface-divider-color);
   display: block;
   // use negative margin to make dividers take up full menu width
   margin: var(--bp-surface-spacing) calc(var(--bp-surface-spacing) * -1);
-
-  .#{$ns}-dark & {
-    border-top-color: $pt-dark-divider-white;
-  }
 }
 
 @mixin menu-header($heading-selector: null) {
