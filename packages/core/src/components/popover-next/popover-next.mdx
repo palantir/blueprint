@@ -414,10 +414,14 @@ focus returns to the trigger element when a popover closes.
 
 When migrating, if you need to preserve the previous behavior, explicitly set `shouldReturnFocusOnClose={false}`.
 
-**Note:** Regardless of the prop value, **PopoverNext** will:
+**Note:** **PopoverNext** adjusts this behavior per interaction kind:
 
-- Always force `shouldReturnFocusOnClose` to `false` for hover interaction popovers
-- Always force `shouldReturnFocusOnClose` to `true` when the popover closes via the Escape key
+- **Hover interactions** move focus back to the trigger only when focus had gone inside the popover.
+- **All other interactions** always return focus when the popover closes via the Escape key,
+  regardless of the prop value.
+
+Hover popovers also default `autoFocus` and `enforceFocus` to `false`, since pointing at or tabbing
+to a trigger is not a request to move into the popover. Pass either prop explicitly to override.
 
 ### Positioning
 

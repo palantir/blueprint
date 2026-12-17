@@ -469,7 +469,9 @@ export const Overlay2 = forwardRef<OverlayInstance, Overlay2Props>((props, forwa
                 // IMPORTANT: only inject our ref if the user didn't specify childRef or childRefs already. Otherwise,
                 // we risk clobbering the user's ref (which we cannot inspect here while cloning/decorating the child).
                 ref: userChildRef === undefined ? localChildRef : undefined,
-                tabIndex: enforceFocus || autoFocus ? 0 : undefined,
+                // Keep the child's own tabIndex when we are not focusing the overlay ourselves, so a
+                // consumer can still make its content focusable (cloning with `undefined` would drop it).
+                tabIndex: enforceFocus || autoFocus ? 0 : childProps.tabIndex,
             });
             const resolvedChildRef = userChildRef ?? localChildRef;
 
