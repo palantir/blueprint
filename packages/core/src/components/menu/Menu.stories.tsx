@@ -186,21 +186,32 @@ export const StateExample: Story = {
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="States" />
                     <Menu {...menuProps}>
-                        <MenuItem icon="home" text="Default" />
-                        <MenuItem active={true} icon="walk" text="Active" />
-                        <MenuItem icon="ban-circle" text="Disabled" disabled={true} />
-                        <MenuItem icon="tick-circle" text="Selected" roleStructure="listoption" selected={true} />
+                        <MenuItem icon="home" text="Default" label="⌘K" />
+                        <MenuItem active={true} icon="walk" text="Active" label="⌘K" />
+                        <MenuItem icon="ban-circle" text="Disabled" disabled={true} label="⌘K" />
+                    </Menu>
+                    <Menu {...menuProps} role="listbox" aria-label="States">
+                        <MenuItem
+                            icon="tick-circle"
+                            text="Selected"
+                            label="⌘K"
+                            roleStructure="listoption"
+                            selected={true}
+                        />
                     </Menu>
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="Active Combinations" />
                     <Menu {...menuProps}>
-                        <MenuItem active={true} icon="walk" text="Active" />
-                        <MenuItem active={true} icon="ban-circle" text="Disabled" disabled={true} />
+                        <MenuItem active={true} icon="walk" text="Active" label="⌘K" />
+                        <MenuItem active={true} icon="ban-circle" text="Disabled" disabled={true} label="⌘K" />
+                    </Menu>
+                    <Menu {...menuProps} role="listbox" aria-label="Active Combinations">
                         <MenuItem
                             active={true}
                             icon="tick-circle"
                             text="Selected"
+                            label="⌘K"
                             roleStructure="listoption"
                             selected={true}
                         />
@@ -209,12 +220,15 @@ export const StateExample: Story = {
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="Disabled Combinations" />
                     <Menu {...menuProps}>
-                        <MenuItem disabled={true} icon="ban-circle" text="Disabled" />
-                        <MenuItem disabled={true} active={true} icon="walk" text="Active" />
+                        <MenuItem disabled={true} icon="ban-circle" text="Disabled" label="⌘K" />
+                        <MenuItem disabled={true} active={true} icon="walk" text="Active" label="⌘K" />
+                    </Menu>
+                    <Menu {...menuProps} role="listbox" aria-label="Disabled Combinations">
                         <MenuItem
                             disabled={true}
                             icon="tick-circle"
                             text="Selected"
+                            label="⌘K"
                             roleStructure="listoption"
                             selected={true}
                         />
@@ -335,19 +349,19 @@ export const RoleStructureExample: Story = {
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="listoption (selected)" />
-                    <Menu {...menuProps}>
+                    <Menu {...menuProps} role="listbox" aria-label="listoption (selected)">
                         <MenuItem icon="home" text="Home" roleStructure="listoption" selected={true} />
                     </Menu>
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="listoption (unselected)" />
-                    <Menu {...menuProps}>
+                    <Menu {...menuProps} role="listbox" aria-label="listoption (unselected)">
                         <MenuItem icon="home" text="Home" roleStructure="listoption" selected={false} />
                     </Menu>
                 </Flex>
                 <Flex flexDirection="column" gap={1} alignItems="center">
                     <StoryLabel title="listitem" />
-                    <Menu {...menuProps}>
+                    <Menu {...menuProps} role="list">
                         <MenuItem icon="home" text="Home" roleStructure="listitem" />
                     </Menu>
                 </Flex>

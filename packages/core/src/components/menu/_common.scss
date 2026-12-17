@@ -246,10 +246,6 @@ $dark-menu-item-intent-colors: (
   @if $is-dark {
     $intent-colors: $dark-menu-item-intent-colors;
     $background-percentage: 20%;
-  } @else {
-    .#{$ns}-menu-item-label {
-      color: inherit;
-    }
   }
 
   $primary-background-color: list.nth(map.get($intent-colors, "primary"), 1);
@@ -259,6 +255,10 @@ $dark-menu-item-intent-colors: (
     transparent
   );
   color: list.nth(map.get($intent-colors, "primary"), 2);
+
+  .#{$ns}-menu-item-label {
+    color: inherit;
+  }
 
   &::before,
   .#{$ns}-menu-item-icon,
