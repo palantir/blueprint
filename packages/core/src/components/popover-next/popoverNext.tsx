@@ -276,14 +276,15 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         (event: React.FocusEvent<HTMLElement>) => {
             if (openOnTargetFocus && isHoverInteractionKind) {
                 const relatedTarget = event.relatedTarget;
-                // The focus markers sit beside the popover rather than inside it, so check them
-                // separately: focus arriving from one is `handleFocusLeave` closing the popover,
-                // not the user reaching the trigger.
-                const isFocusFromPopover =
-                    relatedTarget != null &&
-                    ((popoverElement?.contains(relatedTarget) ?? false) ||
-                        relatedTarget.classList.contains(Classes.OVERLAY_START_FOCUS_TRAP) ||
+                // The focus trap markers sit beside the popover rather than inside it, so check them
+                // separately
+                const isOwnFocusTrap =
+                    relatedTarget?.parentElement != null &&
+                    relatedTarget.parentElement === popoverElement?.parentElement &&
+                    (relatedTarget.classList.contains(Classes.OVERLAY_START_FOCUS_TRAP) ||
                         relatedTarget.classList.contains(Classes.OVERLAY_END_FOCUS_TRAP));
+                const isFocusFromPopover =
+                    relatedTarget != null && ((popoverElement?.contains(relatedTarget) ?? false) || isOwnFocusTrap);
 
                 if (isFocusFromPopover) {
                     // ignore this focus event -- focus came from inside the popover, otherwise the
@@ -374,8 +375,8 @@ export const PopoverNext = forwardRef<PopoverNextRef, PopoverNextProps>((props, 
         if (target == null) {
             return;
         }
-        // `targetRef` is the wrapper, popover target is first element inside it.
-        Utils.getFocusableElements(target)[0]?.focus();
+        const focusTarget = target.tabIndex >= 0 ? target : Utils.getFocusableElements(target)[0];
+        focusTarget?.focus();
     }, [setOpenState, targetRef]);
 
     const handleClosed = useCallback(
