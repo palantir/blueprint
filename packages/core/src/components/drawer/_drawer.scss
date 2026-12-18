@@ -11,12 +11,15 @@ $drawer-padding: calc(var(--bp-surface-spacing) * 5) !default;
 
 $drawer-default-size: 50%;
 
+// waits for the app/panel background tokens in #8513
 $drawer-background-color: var(--bp-palette-white) !default;
+// waits for the app/panel background tokens in #8513
 $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
 
 .#{$ns}-drawer {
   background: $drawer-background-color;
-  box-shadow: $pt-elevation-shadow-3;
+  box-shadow: var(--bp-surface-shadow-3);
+  color: var(--bp-typography-color-default-rest);
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -36,8 +39,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateY(0),
         ),
       ),
-      $pt-transition-duration * 2,
-      $pt-transition-ease,
+      calc(var(--bp-emphasis-transition-duration) * 2),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     @include react-transition-phase(
@@ -49,7 +52,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateY(0),
         ),
       ),
-      $pt-transition-duration,
+      var(--bp-emphasis-transition-duration),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     height: $drawer-default-size;
@@ -73,8 +77,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateY(0),
         ),
       ),
-      $pt-transition-duration * 2,
-      $pt-transition-ease,
+      calc(var(--bp-emphasis-transition-duration) * 2),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     @include react-transition-phase(
@@ -86,7 +90,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateY(0),
         ),
       ),
-      $pt-transition-duration,
+      var(--bp-emphasis-transition-duration),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     bottom: 0;
@@ -110,8 +115,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateX(0),
         ),
       ),
-      $pt-transition-duration * 2,
-      $pt-transition-ease,
+      calc(var(--bp-emphasis-transition-duration) * 2),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     @include react-transition-phase(
@@ -123,7 +128,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateX(0),
         ),
       ),
-      $pt-transition-duration,
+      var(--bp-emphasis-transition-duration),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     bottom: 0;
@@ -147,8 +153,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateX(0),
         ),
       ),
-      $pt-transition-duration * 2,
-      $pt-transition-ease,
+      calc(var(--bp-emphasis-transition-duration) * 2),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     @include react-transition-phase(
@@ -160,7 +166,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
           translateX(0),
         ),
       ),
-      $pt-transition-duration,
+      var(--bp-emphasis-transition-duration),
+      var(--bp-emphasis-ease-default),
       $before: "&"
     );
     bottom: 0;
@@ -174,18 +181,17 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
     }
   }
 
+  // waits for the app/panel background tokens in #8513
   &.#{$ns}-dark,
   .#{$ns}-dark & {
     background: $dark-drawer-background-color;
-    box-shadow: $pt-dark-dialog-box-shadow;
-    color: $pt-dark-text-color;
   }
 }
 
 .#{$ns}-drawer-header {
   align-items: center;
   border-radius: 0;
-  box-shadow: 0 1px 0 $pt-divider-black;
+  box-shadow: 0 1px 0 var(--bp-surface-divider-color);
   display: flex;
   flex: 0 0 auto;
   min-height: calc($pt-icon-size-large + $drawer-padding);
@@ -199,6 +205,7 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
 
   .#{$ns}-icon-large,
   .#{$ns}-icon {
+    // waits for an icon color token in #8547
     color: $pt-icon-color;
     flex: 0 0 auto;
     margin-right: calc($drawer-padding * 0.5);
@@ -216,10 +223,9 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
   }
 
   .#{$ns}-dark & {
-    box-shadow: 0 1px 0 $pt-dark-divider-white;
-
     .#{$ns}-icon-large,
     .#{$ns}-icon {
+      // waits for an icon color token in #8547
       color: $pt-dark-icon-color;
     }
   }
@@ -232,12 +238,8 @@ $dark-drawer-background-color: var(--bp-palette-dark-gray-3) !default;
 }
 
 .#{$ns}-drawer-footer {
-  box-shadow: inset 0 1px 0 $pt-divider-black;
+  box-shadow: inset 0 1px 0 var(--bp-surface-divider-color);
   flex: 0 0 auto;
   padding: calc($drawer-padding * 0.5) $drawer-padding;
   position: relative;
-
-  .#{$ns}-dark & {
-    box-shadow: inset 0 1px 0 $pt-dark-divider-white;
-  }
 }
