@@ -19,7 +19,7 @@ import { createPortal } from "react-dom";
 
 import { Classes, DISPLAYNAME_PREFIX, type Props } from "../../common";
 import { PortalContext } from "../../context/portal/portalProvider";
-import { useBlueprintThemeTokens } from "../../context/theme/useBlueprintTheme";
+import { useBlueprintThemeClassName, useBlueprintThemeTokens } from "../../context/theme/useBlueprintTheme";
 import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect";
 
 export interface PortalProps extends Props {
@@ -64,7 +64,11 @@ export function Portal(
 ) {
     const context = useContext(PortalContext);
     // Fall back to the PortalContext value so a context bridged into another React root keeps its theme.
-    const themeTokens = useBlueprintThemeTokens() ?? context.portalTheme;
+    const ownThemeTokens = useBlueprintThemeTokens();
+    const ownThemeClassName = useBlueprintThemeClassName();
+    const themeTokens = ownThemeTokens ?? context.portalTheme;
+    const themeClassName =
+        ownThemeTokens == null ? (context.portalThemeClassName ?? ownThemeClassName) : ownThemeClassName;
 
     const portalContainer =
         container ?? context.portalContainer ?? (typeof document !== "undefined" ? document.body : undefined);
@@ -91,6 +95,14 @@ export function Portal(
             });
         };
     }, [themeTokens, portalElement]);
+
+    useIsomorphicLayoutEffect(() => {
+        if (portalElement == null) {
+            return;
+        }
+        maybeAddClass(portalElement.classList, themeClassName);
+        return () => maybeRemoveClass(portalElement.classList, themeClassName);
+    }, [themeClassName, portalElement]);
 
     const createPortalElement = useCallback(() => {
         const newPortalElement = document.createElement("div");

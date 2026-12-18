@@ -1,0 +1,81 @@
+// Copyright 2026 Palantir Technologies, Inc. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+@import "./common";
+
+// Redefines the button shadow mixins for `.bp-next` theme roots. Each emits only `box-shadow`, so re-emitting a rule
+// does not reorder any other property against later stylesheets. Each shadow is a ring followed by a drop shadow, and
+// each part reads a token that the theme's `components.button` sets, falling back to the default rendering.
+
+$pt-button-default-ring: inset 0 0 0 var(--bp-surface-border-width)
+  color-mix(in oklch, var(--bp-surface-border-color-strong) 90%, var(--bp-palette-black));
+$pt-dark-button-default-ring: inset 0 0 0 var(--bp-surface-border-width)
+  color-mix(in srgb, var(--bp-surface-border-color-default) 50%, transparent);
+
+// `bordered: false` sets `--bp-button-ring` to the default border color and `--bp-button-intent-ring` to nothing.
+$pt-button-ring: var(--bp-button-ring, #{$pt-button-default-ring});
+$pt-button-intent-ring: var(--bp-button-intent-ring, #{$pt-button-default-ring});
+$pt-dark-button-ring: var(--bp-button-ring, #{$pt-dark-button-default-ring});
+$pt-dark-button-intent-ring: var(--bp-button-intent-ring, #{$pt-dark-button-default-ring});
+
+// `shadow` sets the rest and hover drop shadows. Unset, hovered buttons show the `xs` level at double opacity, and
+// hovered dark intent buttons keep the rest shadow.
+$pt-button-rest-drop: var(--bp-button-shadow-rest, var(--bp-surface-shadow-xs));
+$pt-button-hover-drop: var(
+  --bp-button-shadow-hover,
+  0 1px 2px color-mix(in srgb, var(--bp-palette-black) 20%, transparent)
+);
+$pt-dark-button-hover-drop: var(
+  --bp-button-shadow-hover,
+  0 1px 2px color-mix(in srgb, var(--bp-palette-black) 40%, transparent)
+);
+$pt-dark-intent-button-hover-drop: var(
+  --bp-button-shadow-hover-dark-intent,
+  #{$pt-button-rest-drop}
+);
+
+@mixin pt-button-default-colors($ring: $pt-button-ring) {
+  box-shadow: $ring, $pt-button-rest-drop;
+}
+
+@mixin pt-button-hover($ring: $pt-button-ring) {
+  box-shadow: $ring, $pt-button-hover-drop;
+}
+
+@mixin pt-button-active($ring: $pt-button-ring) {
+  box-shadow: $ring, $pt-button-hover-drop;
+}
+
+@mixin pt-button-intent($colors...) {
+  @include pt-button-default-colors($pt-button-intent-ring);
+
+  &:hover {
+    @include pt-button-hover($pt-button-intent-ring);
+  }
+
+  &:active,
+  &.#{$ns}-active {
+    @include pt-button-active($pt-button-intent-ring);
+  }
+
+  &:disabled,
+  &.#{$ns}-disabled {
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    box-shadow: none;
+  }
+}
+
+@mixin pt-dark-button-default-colors($ring: $pt-dark-button-ring) {
+  box-shadow: $ring, $pt-button-rest-drop;
+}
+
+@mixin pt-dark-button-hover($ring: $pt-dark-button-ring) {
+  box-shadow: $ring, $pt-dark-button-hover-drop;
+}
+
+@mixin pt-dark-button-active($ring: $pt-dark-button-ring) {
+  box-shadow: $ring, $pt-dark-button-hover-drop;
+}

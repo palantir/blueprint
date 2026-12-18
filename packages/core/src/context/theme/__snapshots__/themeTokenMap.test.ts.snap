@@ -83,6 +83,7 @@ exports[`THEME_TOKEN_MAP > maps each theme field to its Blueprint token 1`] = `
       },
     },
     "text": {
+      "link": "--bp-typography-color-link",
       "muted": "--bp-typography-color-muted",
     },
     "warning": {

@@ -1,0 +1,80 @@
+// Copyright 2026 Palantir Technologies, Inc. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+@use "sass:map";
+@import "../../common/variables";
+
+// Elevation 0 has a stronger ring and, in dark mode, no inner highlights.
+$card-next-ring-0: 0 0 0 var(--bp-surface-border-width) var(--bp-surface-divider-color);
+$dark-card-next-ring-0: inset 0 0 0 var(--bp-surface-border-width)
+  var(--bp-surface-border-color-default);
+// The drop shadow level of each elevation.
+$card-next-levels: (
+  0: "2xs",
+  1: "sm",
+  2: "md",
+  3: "lg",
+  4: "xl",
+);
+// `--bp-surface-shadow-{elevation}` switches with the dark color-scheme tokens, so the dark ring matches the same
+// elements. `:where` keeps these rules at the specificity of the originals.
+$card-next-dark-scheme: ":where(.#{$ns}-dark, [data-bp-color-scheme='dark'])";
+
+@function card-next-shadow($elevation, $is-dark) {
+  $level-name: map.get($card-next-levels, $elevation);
+  $level: var(--bp-surface-shadow-#{$level-name});
+
+  @if $elevation == 0 and $is-dark {
+    @return $dark-card-next-ring-0, $level;
+  }
+
+  @if $elevation == 0 {
+    @return $card-next-ring-0, $level;
+  }
+
+  @if $is-dark {
+    @return $pt-dark-elevation-ring, $level;
+  }
+
+  @return $pt-elevation-ring, $level;
+}
+
+@mixin card-next-elevation($elevation) {
+  box-shadow: card-next-shadow($elevation, false);
+
+  #{$card-next-dark-scheme} &,
+  &#{$card-next-dark-scheme} {
+    box-shadow: card-next-shadow($elevation, true);
+  }
+}
+
+// Re-emits the `box-shadow` rules of `_card.scss` in order.
+.#{$ns}-card#{$pt-next} {
+  @include card-next-elevation(0);
+
+  &.#{$ns}-dark,
+  .#{$ns}-dark & {
+    box-shadow: card-next-shadow(0, true);
+  }
+
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    box-shadow: none;
+  }
+}
+
+@each $elevation in map.keys($card-next-levels) {
+  .#{$ns}-elevation-#{$elevation}#{$pt-next} {
+    @include card-next-elevation($elevation);
+  }
+}
+
+.#{$ns}-card.#{$ns}-interactive#{$pt-next} {
+  // Selected cards keep their own shadow, which follows the hover rule in `_card.scss`.
+  &:hover:not(:where(.#{$ns}-selected)) {
+    @include card-next-elevation(3);
+  }
+
+  &:active {
+    @include card-next-elevation(1);
+  }
+}

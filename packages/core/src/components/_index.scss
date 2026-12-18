@@ -1,22 +1,28 @@
 // Copyright 2015 Palantir Technologies, Inc. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 
+// Each `-next` stylesheet follows its original so its `.bp-next` rules win by order alone.
+
 @import "alert/alert";
 @import "breadcrumbs/breadcrumbs";
 @import "button/button";
+@import "button/button-next";
 @import "button/button-group";
 @import "callout/callout";
 @import "card/card";
+@import "card/card-next";
 @import "card-list/card-list";
 @import "collapse/collapse";
 @import "context-menu/context-menu";
 @import "control-card/control-card";
 @import "divider/divider";
 @import "dialog/dialog";
+@import "dialog/dialog-next";
 @import "dialog/dialog-body";
 @import "dialog/dialog-footer";
 @import "dialog/multistep-dialog";
 @import "drawer/drawer";
+@import "drawer/drawer-next";
 @import "editable-text/editable-text";
 @import "entity-title/entity-title";
 @import "forms/index";
@@ -32,6 +38,7 @@
 @import "overlay/overlay";
 @import "panel-stack/panel-stack";
 @import "popover/popover";
+@import "popover/popover-next";
 @import "portal/portal";
 @import "progress-bar/progress-bar";
 @import "section/section";

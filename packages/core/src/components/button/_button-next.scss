@@ -1,0 +1,92 @@
+// Copyright 2026 Palantir Technologies, Inc. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+@import "../../common/variables";
+@import "./common-next";
+
+// Re-emits the `box-shadow` rules of `_button.scss` in the same order and with the same specificity, using the
+// redefined mixins, so later stylesheets such as button groups still override them as before.
+.#{$ns}-button#{$pt-next} {
+  &:not([class*="#{$ns}-intent-"]) {
+    @include pt-button-default-colors;
+
+    &:hover {
+      @include pt-button-hover;
+    }
+
+    &:active,
+    &.#{$ns}-active {
+      @include pt-button-active;
+    }
+
+    &:disabled,
+    &.#{$ns}-disabled {
+      box-shadow: none;
+    }
+  }
+
+  @each $intent, $colors in $button-intent-states {
+    &.#{$ns}-intent-#{$intent} {
+      @include pt-button-intent($colors...);
+    }
+  }
+
+  .#{$ns}-dark &,
+  [data-bp-color-scheme="dark"] & {
+    &:not([class*="#{$ns}-intent-"]) {
+      @include pt-dark-button-default-colors;
+
+      &:hover {
+        @include pt-dark-button-hover;
+      }
+
+      &:active,
+      &.#{$ns}-active {
+        @include pt-dark-button-active;
+      }
+
+      &:disabled,
+      &.#{$ns}-disabled {
+        box-shadow: none;
+      }
+    }
+
+    &[class*="#{$ns}-intent-"] {
+      @include pt-dark-button-default-colors($pt-dark-button-intent-ring);
+
+      &:hover {
+        box-shadow: $pt-dark-button-intent-ring, $pt-dark-intent-button-hover-drop;
+      }
+
+      &:active,
+      &.#{$ns}-active {
+        @include pt-dark-button-active($pt-dark-button-intent-ring);
+      }
+
+      &:disabled,
+      &.#{$ns}-disabled {
+        box-shadow: none;
+      }
+    }
+  }
+
+  &.#{$ns}-minimal,
+  &.#{$ns}-outlined {
+    &,
+    &:hover,
+    &:active,
+    &.#{$ns}-active {
+      box-shadow: none;
+    }
+
+    .#{$ns}-dark &,
+    [data-bp-color-scheme="dark"] & {
+      &,
+      &:hover,
+      &:active,
+      &.#{$ns}-active {
+        box-shadow: none;
+      }
+    }
+  }
+}

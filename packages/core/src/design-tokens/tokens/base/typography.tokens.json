@@ -118,6 +118,16 @@
             "$type": "color",
             "$value": "{palette.gray.1}"
         },
+        "color-link": {
+            "$type": "color",
+            "$value": "{palette.blue.2}",
+            "$description": "Text links, including hovered links"
+        },
+        "color-link-code": {
+            "$type": "color",
+            "$value": "{palette.blue.3}",
+            "$description": "Code elements styled as Classes.CODE inside text links"
+        },
         "color-default": {
             "$type": "color",
             "rest": {

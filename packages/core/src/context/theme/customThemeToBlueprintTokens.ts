@@ -5,6 +5,7 @@
 import type { ThemeAPI, ThemeChartColors, ThemeColor, ThemeMode } from "../../theme/themeApi";
 
 import type { BlueprintThemeTokens, ThemeToken } from "./themeContext";
+import { shadowTokens } from "./themeShadowTokens";
 import { THEME_TOKEN_MAP, type ThemeTokenFields, type TokenMap } from "./themeTokenMap";
 
 /** The warning button reads its own token, which `:root` derives once from the warning intent token. */
@@ -19,17 +20,27 @@ const PRIMARY_TEXT_REST_TOKEN = "--bp-typography-color-primary-rest";
 const FOCUS_COLOR_TOKEN = "--bp-emphasis-focus-color";
 const FOCUS_COLOR = `color-mix(in srgb, var(${PRIMARY_TEXT_REST_TOKEN}) 75.2%, transparent)`;
 
+/**
+ * Code chips inside links default to their own color, but follow a themed link color so the link reads as one color.
+ */
+const LINK_TOKEN = "--bp-typography-color-link";
+const LINK_CODE_TOKEN = "--bp-typography-color-link-code";
+
 export function customThemeToBlueprintTokens(theme: ThemeAPI, mode: ThemeMode): BlueprintThemeTokens {
-    const { version: _version, colors, ...otherFields } = theme;
+    const { version: _version, colors, components: _components, shadow: _shadow, ...otherFields } = theme;
     const themeFields: ThemeTokenFields = {
         ...otherFields,
         colors: colors && { ...colors, chart: chartColorsByPosition(colors.chart) },
     };
-    const tokens = collectTokens(THEME_TOKEN_MAP, themeFields, mode);
+    const tokens = { ...collectTokens(THEME_TOKEN_MAP, themeFields, mode), ...shadowTokens(theme, mode) };
 
     const warningRestColor = tokens["--bp-intent-warning-rest"];
     if (warningRestColor !== undefined) {
         tokens[WARNING_BUTTON_REST_TOKEN] = warningRestColor;
+    }
+    const linkColor = tokens[LINK_TOKEN];
+    if (linkColor !== undefined) {
+        tokens[LINK_CODE_TOKEN] = linkColor;
     }
     if (tokens[PRIMARY_TEXT_REST_TOKEN] !== undefined) {
         tokens[FOCUS_COLOR_TOKEN] = FOCUS_COLOR;

@@ -33,6 +33,8 @@ Key surface tokens used throughout components:
 | `--bp-surface-border-color-strong`                      | `intent.default.rest` at 25% alpha                          | More prominent border for outlined elements.                                                              |
 | `--bp-surface-border-color-primary`                     | `--bp-palette-blue-3` (light), `--bp-palette-blue-4` (dark) | Primary selection borders and matching tint source.                                                       |
 | `--bp-surface-shadow-0` through `--bp-surface-shadow-4` | Multi-layer box shadows                                     | Five elevation levels, from flat (0) to maximum depth (4).                                                |
+| `--bp-surface-shadow-{2xs,xs,sm,md,lg,xl}`              | Drop shadows without a ring, lightest to heaviest           | `.bp-next` levels: elevations 0-4 drops (`xs` is buttons). Tooltips and arrows don't use them.            |
+| `--bp-button-*`                                         | Set by `components.button`                                  | Button rings and drop shadows inside `.bp-next`; unset, buttons render as by default.                     |
 
 Surface tokens adapt automatically by theme. Default and strong borders derive from the default intent color with low opacity in light mode and switch to white-based borders in dark mode. The primary selection border uses the palette blue shades shown above; override `--bp-surface-border-color-primary` to customize it.
 
@@ -124,6 +126,10 @@ Use divider colors for separators between content, including CardList items. Bot
 | ---------------------------------- | ------------ | ------------ |
 | `--bp-surface-divider-color`       | Black at 15% | White at 20% |
 | `--bp-surface-divider-color-muted` | Black at 10% | White at 10% |
+
+## Link color
+
+`--bp-typography-color-link` colors text links at rest and on hover: `--bp-palette-blue-2` in light mode and `--bp-palette-blue-5` in dark mode. The Theme API sets it from `colors.text.link`. Tooltips invert their colors and keep the default link colors. A `<code>` element styled with `Classes.CODE` inside a link reads `--bp-typography-color-link-code`, which defaults to its own color (`--bp-palette-blue-3` in light mode, `--bp-palette-gray-4` in dark mode) and follows `colors.text.link` when a theme sets it.
 
 ## Example: Button component
 

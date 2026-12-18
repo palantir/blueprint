@@ -1,0 +1,16 @@
+// Copyright 2026 Palantir Technologies, Inc. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+@import "../../common/variables";
+
+// Light drawers use elevation 4 (`xl`); dark drawers use the dark dialog shadow, elevation 3 (`lg`).
+.#{$ns}-drawer#{$pt-next} {
+  &#{$pt-next-light-only} {
+    box-shadow: $pt-elevation-ring, var(--bp-surface-shadow-xl);
+  }
+
+  &.#{$ns}-dark,
+  .#{$ns}-dark & {
+    box-shadow: $pt-dark-elevation-ring, var(--bp-surface-shadow-lg);
+  }
+}
