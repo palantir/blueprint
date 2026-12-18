@@ -361,9 +361,10 @@ export class TagInput extends AbstractPureComponent<TagInputProps, TagInputState
         // eslint-disable-next-line @typescript-eslint/no-deprecated
         const { large, size, tagProps } = this.props;
         const props = Utils.isFunction(tagProps) ? tagProps(tag, index) : tagProps;
+        const isActive = index === this.state.activeIndex;
         return (
             <Tag
-                active={index === this.state.activeIndex}
+                active={isActive}
                 data-tag-index={index}
                 key={tag + "__" + index}
                 // eslint-disable-next-line @typescript-eslint/no-deprecated
@@ -371,6 +372,8 @@ export class TagInput extends AbstractPureComponent<TagInputProps, TagInputState
                 onRemove={this.props.disabled ? undefined : this.handleRemoveTag}
                 size={size}
                 {...props}
+                // Tag only applies its active class to interactive tags, so add it here to show which tag is selected
+                className={classNames(props?.className, { [Classes.ACTIVE]: isActive })}
             >
                 {tag}
             </Tag>
