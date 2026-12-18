@@ -4,7 +4,7 @@
 
 import { useContext, useMemo } from "react";
 
-import { THEME_CHART_POSITIONS, type ThemeAPI } from "../../theme/themeApi";
+import { THEME_CHART_POSITIONS, THEME_SHADOW_LEVELS, type ThemeAPI } from "../../theme/themeApi";
 
 import { customThemeToBlueprintTokens, isRecord, isThemeColor } from "./customThemeToBlueprintTokens";
 import { BlueprintThemeContext } from "./themeContext";
@@ -57,6 +57,7 @@ export function ThemeProvider({
 }: React.PropsWithChildren<ThemeProviderProps>) {
     const parent = useContext(BlueprintThemeContext);
     const parentTokens = parent.tokens;
+    const parentUsesNextStyles = parent.usesNextStyles;
     const isDarkMode = isDarkModeProp ?? parent.isDarkMode;
     const contextValue = useMemo(() => {
         const selectedTheme = theme === undefined ? themesByVersion?.[THEME_API_VERSION] : theme;
@@ -67,8 +68,10 @@ export function ThemeProvider({
             isDarkMode,
             theme: validTheme,
             tokens: ownTokens == null ? parentTokens : { ...parentTokens, ...ownTokens },
+            usesNextStyles:
+                validTheme?.shadow !== undefined || validTheme?.components !== undefined || parentUsesNextStyles,
         };
-    }, [theme, themesByVersion, isDarkMode, parentTokens]);
+    }, [theme, themesByVersion, isDarkMode, parentTokens, parentUsesNextStyles]);
 
     return <BlueprintThemeContext.Provider value={contextValue}>{children}</BlueprintThemeContext.Provider>;
 }
@@ -84,8 +87,53 @@ function isThemeValid(value: unknown): value is ThemeAPI {
         areColorsValid(NON_CHART_COLOR_TOKEN_MAP, theme.colors) &&
         isChartValid(isRecord(theme.colors) ? theme.colors.chart : undefined) &&
         (theme.borderRadius === undefined || isPixelString(theme.borderRadius)) &&
-        (theme.fontFamily === undefined || typeof theme.fontFamily === "string")
+        (theme.fontFamily === undefined || typeof theme.fontFamily === "string") &&
+        isShadowValid(theme.shadow) &&
+        areComponentsValid(theme.components)
     );
+}
+
+function isShadowValid(shadow: unknown): boolean {
+    if (shadow === undefined) {
+        return true;
+    }
+    if (!isRecord(shadow)) {
+        return false;
+    }
+    const { color, levels, opacity, size } = shadow;
+    return (
+        (color === undefined || isThemeColor(color)) &&
+        (opacity === undefined || isNonNegativeNumber(opacity)) &&
+        (size === undefined || isNonNegativeNumber(size)) &&
+        (levels === undefined ||
+            (isRecord(levels) &&
+                THEME_SHADOW_LEVELS.every(level => levels[level] === undefined || isThemeColor(levels[level]))))
+    );
+}
+
+function areComponentsValid(components: unknown): boolean {
+    if (components === undefined) {
+        return true;
+    }
+    if (!isRecord(components)) {
+        return false;
+    }
+    const { button } = components;
+    if (button === undefined) {
+        return true;
+    }
+    if (!isRecord(button)) {
+        return false;
+    }
+    const { bordered, shadow } = button;
+    return (
+        (bordered === undefined || typeof bordered === "boolean") &&
+        (shadow === undefined || shadow === "none" || THEME_SHADOW_LEVELS.some(level => level === shadow))
+    );
+}
+
+function isNonNegativeNumber(value: unknown): value is number {
+    return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
 function isPixelString(value: unknown): value is string {

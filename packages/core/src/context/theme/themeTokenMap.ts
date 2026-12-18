@@ -6,6 +6,7 @@ import {
     THEME_CHART_POSITIONS,
     THEME_INTENT_STATES,
     THEME_INTENTS,
+    THEME_SHADOW_LEVELS,
     type ThemeAPI,
     type ThemeChartPosition,
     type ThemeColor,
@@ -22,8 +23,11 @@ type ThemeTokenMap<T> = {
         : ThemeTokenMap<NonNullable<T[Key]>>;
 };
 
-/** The `ThemeAPI` fields that set tokens, with the chart palette keyed by position instead of listed in order. */
-export type ThemeTokenFields = Omit<ThemeAPI, "version" | "colors"> & {
+/**
+ * The `ThemeAPI` color and string fields, with the chart palette keyed by position instead of listed in order.
+ * `shadow` and `components` compute their tokens instead, from `THEME_SHADOW_TOKEN_MAP` and `THEME_BUTTON_TOKEN_MAP`.
+ */
+export type ThemeTokenFields = Omit<ThemeAPI, "version" | "colors" | "shadow" | "components"> & {
     colors?: Omit<ThemeColors, "chart"> & { chart?: Partial<Record<ThemeChartPosition, ThemeColor>> };
 };
 
@@ -50,10 +54,36 @@ export const THEME_TOKEN_MAP = {
             panel: "--bp-surface-panel-background-color",
         },
         chart: fromKeys(THEME_CHART_POSITIONS, position => `--bp-chart-categorical-${position}` as const),
-        text: { muted: "--bp-typography-color-muted" },
+        text: { link: "--bp-typography-color-link", muted: "--bp-typography-color-muted" },
     },
     fontFamily: "--bp-typography-family-default",
 } as const satisfies ThemeTokenMap<ThemeTokenFields>;
+
+/** The tokens the `ThemeAPI` `shadow` field sets. */
+export const THEME_SHADOW_TOKEN_MAP = {
+    levels: fromKeys(THEME_SHADOW_LEVELS, level => `--bp-surface-shadow-${level}` as const),
+} as const satisfies { levels: Record<string, ThemeToken> };
+
+/**
+ * The tokens `components.button` sets. Buttons inside a `Classes.NEXT` root fall back to their default ring and drop
+ * shadow for each unset token.
+ */
+export const THEME_BUTTON_TOKEN_MAP = {
+    bordered: {
+        /** The ring of default buttons. */
+        default: "--bp-button-ring",
+        /** The ring of solid intent buttons. */
+        intent: "--bp-button-intent-ring",
+    },
+    shadow: {
+        /** The drop shadow of hovered dark intent buttons, which otherwise keep their rest shadow. */
+        darkIntentHover: "--bp-button-shadow-hover-dark-intent",
+        /** The drop shadow when hovered or pressed. Also set when the `shadow` field changes the `xs` level. */
+        hover: "--bp-button-shadow-hover",
+        /** The drop shadow at rest. */
+        rest: "--bp-button-shadow-rest",
+    },
+} as const satisfies Record<string, Record<string, ThemeToken>>;
 
 function fromKeys<Key extends PropertyKey, T>(keys: readonly Key[], createValue: (key: Key) => T): Record<Key, T> {
     // Every key receives a value, so the record is complete.

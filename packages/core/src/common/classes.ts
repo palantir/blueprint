@@ -40,6 +40,8 @@ export const ALIGN_RIGHT = `${NS}-align-right`;
 export const COMPACT = `${NS}-compact`;
 export const DARK = `${NS}-dark`;
 export const THEME_ROOT = `${NS}-theme-root`;
+/** Opts a theme root into the theme-aware component styles, such as customizable shadows. */
+export const NEXT = "bp-next";
 export const DISABLED = `${NS}-disabled`;
 export const FILL = `${NS}-fill`;
 export const FIXED = `${NS}-fixed`;

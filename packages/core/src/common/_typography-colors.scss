@@ -5,7 +5,38 @@
 @import "variables-extended";
 @import "mixins";
 
-@mixin pt-typography-colors() {
+// Links read `--bp-typography-color-link` unless `$link-color` is given, as tooltips do to invert their colors.
+@mixin pt-typography-links($link-color, $dark-scheme-link-color: null) {
+  a {
+    color: $link-color;
+
+    &:hover {
+      color: $link-color;
+    }
+
+    @if $dark-scheme-link-color {
+      // Dark links come only from `.#{$ns}-dark`, so a `[data-bp-color-scheme="dark"]` element keeps the light link
+      // color, as it always has, although the token holds the dark value there.
+      :where([data-bp-color-scheme="dark"]) &,
+      &:where([data-bp-color-scheme="dark"]) {
+        &,
+        &:hover {
+          color: $dark-scheme-link-color;
+        }
+      }
+    }
+
+    #{$icon-classes} {
+      color: inherit;
+    }
+
+    code {
+      color: inherit;
+    }
+  }
+}
+
+@mixin pt-typography-colors($link-color: null) {
   // N.B. we can't declare any global colors here because this mixin is @included at
   // the root, outside of any selector, but _reset.scss sets the body text color for us.
 
@@ -23,20 +54,10 @@
     }
   }
 
-  a {
-    color: $pt-link-color;
-
-    &:hover {
-      color: $pt-link-color;
-    }
-
-    #{$icon-classes} {
-      color: inherit;
-    }
-
-    code {
-      color: inherit;
-    }
+  @if $link-color {
+    @include pt-typography-links($link-color);
+  } @else {
+    @include pt-typography-links(var(--bp-typography-color-link), $pt-link-color);
   }
 
   .#{$ns}-code,
@@ -48,7 +69,16 @@
     a > & {
       // <code> in links. markdown: [`code`](http://url)
       // $pt-link-color does not have good contrast with non-link <code>'s in light theme, so we use a brighter hue
-      color: $pt-intent-primary;
+      @if $link-color {
+        color: $pt-intent-primary;
+      } @else {
+        color: var(--bp-typography-color-link-code);
+
+        // Like links, a `[data-bp-color-scheme="dark"]` element keeps the light color
+        :where([data-bp-color-scheme="dark"]) & {
+          color: $pt-intent-primary;
+        }
+      }
     }
   }
 
@@ -87,7 +117,7 @@
   }
 }
 
-@mixin pt-dark-typography-colors() {
+@mixin pt-dark-typography-colors($link-color: null) {
   color: var(--bp-typography-color-default-rest);
 
   .#{$ns}-text-muted {
@@ -104,20 +134,12 @@
     }
   }
 
-  a {
-    color: $pt-dark-link-color;
-
-    &:hover {
-      color: $pt-dark-link-color;
-    }
-
-    #{$icon-classes} {
-      color: inherit;
-    }
-
-    code {
-      color: inherit;
-    }
+  // Keeps the link rules where they were, ahead of the code rules below
+  /* stylelint-disable-next-line order/order */
+  @if $link-color {
+    @include pt-typography-links($link-color);
+  } @else {
+    @include pt-typography-links(var(--bp-typography-color-link));
   }
 
   .#{$ns}-code,
@@ -128,6 +150,14 @@
 
     a > & {
       color: inherit;
+    }
+  }
+
+  @if not $link-color {
+    // `a > &` above compiles to `a > .#{$ns}-dark .#{$ns}-code`, which can't match code in a dark link, so code chips in
+    // dark links read the link code color here. Its dark default is the code text color they already show.
+    a > .#{$ns}-code {
+      color: var(--bp-typography-color-link-code);
     }
   }
 

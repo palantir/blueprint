@@ -1,0 +1,40 @@
+// Copyright 2026 Palantir Technologies, Inc. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+@import "../../common/variables";
+
+// Elevation level 3 splits into its ring and the `lg` drop shadow level. The arrow keeps its shadow.
+$popover-next-shadow: $pt-elevation-ring, var(--bp-surface-shadow-lg);
+$dark-popover-next-shadow:
+  0 0 0 var(--bp-surface-border-width) $pt-dark-popover-border-color,
+  $pt-dark-elevation-ring,
+  var(--bp-surface-shadow-lg);
+
+.#{$ns}-popover#{$pt-next} {
+  &#{$pt-next-light-only} {
+    box-shadow: $popover-next-shadow;
+  }
+
+  &.#{$ns}-dark,
+  .#{$ns}-dark & {
+    box-shadow: $dark-popover-next-shadow;
+  }
+
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    box-shadow: none;
+  }
+}
+
+// Submenus draw the popover shadow on their content (`_popover-in-submenu.scss` and `menu/_submenu.scss`).
+.#{$ns}-submenu.#{$ns}-popover#{$pt-next} {
+  &#{$pt-next-light-only} > .#{$ns}-popover-content {
+    box-shadow: $popover-next-shadow;
+  }
+
+  .#{$ns}-dark &,
+  &.#{$ns}-dark {
+    > .#{$ns}-popover-content {
+      box-shadow: $dark-popover-next-shadow;
+    }
+  }
+}

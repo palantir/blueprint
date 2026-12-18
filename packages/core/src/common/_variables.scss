@@ -145,6 +145,19 @@ $pt-dark-elevation-shadow-4:
   inset 0 0 0.5px 0 rgba($white, 30%),
   inset 0 0.5px 0 0 rgba($white, 8%) !default;
 
+// Theme roots with shadow overrides carry `.bp-next`. Appended to a selector, `$pt-next` scopes it to those roots
+// without changing its specificity, so a `-next` stylesheet imported right after its original wins only by order.
+$pt-next: ":where(.bp-next, .bp-next *)";
+// Components that style dark mode only through `.#{$ns}-dark` keep their light values inside a
+// `[data-bp-color-scheme="dark"]` element, where the shadow levels hold dark values. Their light `-next` rules skip it.
+$pt-next-light-only: ":not(:where([data-bp-color-scheme='dark'], [data-bp-color-scheme='dark'] *))";
+// The rings of elevation levels 1-4, drawn apart from the drop shadow levels (`--bp-surface-shadow-{level}`).
+$pt-elevation-ring: 0 0 0 var(--bp-surface-border-width) var(--bp-surface-divider-color-muted);
+$pt-dark-elevation-ring:
+  inset 0 0 0 var(--bp-surface-border-width) var(--bp-surface-border-color-default),
+  inset 0 0 0.5px 0 rgba($white, 30%),
+  inset 0 0.5px 0 0 rgba($white, 8%);
+
 // Transitions
 $pt-transition-ease: cubic-bezier(0.4, 1, 0.75, 0.9) !default;
 $pt-transition-ease-bounce: cubic-bezier(0.54, 1.12, 0.38, 1.11) !default;

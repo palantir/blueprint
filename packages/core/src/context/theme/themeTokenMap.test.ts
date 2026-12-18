@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "@blueprintjs/test-commons/vitest";
 
-import { THEME_TOKEN_MAP } from "./themeTokenMap";
+import { THEME_SHADOW_TOKEN_MAP, THEME_TOKEN_MAP } from "./themeTokenMap";
 
 describe("THEME_TOKEN_MAP", () => {
     it("maps each theme field to its Blueprint token", () => {
@@ -29,4 +29,29 @@ describe("THEME_TOKEN_MAP", () => {
         expect(Object.values(THEME_TOKEN_MAP.colors.chart)).toEqual(generatedTokens);
         expect(new Set(generatedTokens).size).toBe(11);
     });
+
+    it.each(["base", "themes/dark"])(
+        "maps each shadow level to a level the %s surface token source declares",
+        source => {
+            const tokens = JSON.parse(readFileSync(`src/design-tokens/tokens/${source}/surface.tokens.json`, "utf8"));
+            expect(Object.entries(THEME_SHADOW_TOKEN_MAP.levels)).toEqual(
+                ["2xs", "xs", "sm", "md", "lg", "xl"].map(level => {
+                    expect(tokens.surface.shadow).toHaveProperty(level);
+                    return [level, `--bp-surface-shadow-${level}`];
+                }),
+            );
+        },
+    );
+
+    it.each(["base", "themes/dark"])(
+        "maps the link color to the link token the %s typography source declares",
+        source => {
+            const tokens = JSON.parse(
+                readFileSync(`src/design-tokens/tokens/${source}/typography.tokens.json`, "utf8"),
+            );
+            expect(THEME_TOKEN_MAP.colors.text.link).toBe("--bp-typography-color-link");
+            expect(tokens.typography["color-link"].$type).toBe("color");
+            expect(tokens.typography["color-link-code"].$type).toBe("color");
+        },
+    );
 });

@@ -62,7 +62,70 @@ export type ThemeColors = Partial<Record<ThemeIntent, ThemeIntentColors>> & {
     /** Chart series colors. */
     chart?: ThemeChartColors;
     /** Text colors that are not tied to an intent. */
-    text?: { muted?: ThemeColor };
+    text?: {
+        muted?: ThemeColor;
+        /** Text links, at rest and hovered. */
+        link?: ThemeColor;
+    };
+};
+
+/** Internal: the provider builds its shadow tokens from this list. Each sets `--bp-surface-shadow-{level}`. */
+export const THEME_SHADOW_LEVELS = ["2xs", "xs", "sm", "md", "lg", "xl"] as const;
+
+/**
+ * A drop shadow level, from lightest to heaviest, without the 1px ring that components draw from the border tokens:
+ *
+ * - `2xs`: elevation 0, such as a default card
+ * - `xs`: buttons at rest by default; hovered and pressed buttons double its opacity
+ * - `sm`: elevation 1, such as a pressed interactive card
+ * - `md`: elevation 2
+ * - `lg`: elevation 3, such as dialogs, popovers, menus, dark drawers and hovered interactive cards
+ * - `xl`: elevation 4, such as light drawers
+ */
+export type ThemeShadowLevel = (typeof THEME_SHADOW_LEVELS)[number];
+
+/** A complete CSS `box-shadow` value for each mode, such as `0 2px 2px #0000000a`. */
+export type ThemeShadowValue = {
+    light: string;
+    dark: string;
+};
+
+/**
+ * Shadows apply to components inside a theme root that carries the class from `useBlueprintThemeClassName()`, which
+ * includes `Classes.NEXT` whenever a theme sets this field or `components`. Without `color`, `opacity`, `size` and `levels`, every
+ * level keeps Blueprint's default.
+ */
+export type ThemeShadow = {
+    /** Replaces the color of every default shadow layer. The color's own alpha multiplies each layer's opacity. */
+    color?: ThemeColor;
+    /** Multiplies the opacity of every default shadow layer. `1` keeps it unchanged. */
+    opacity?: number;
+    /** Multiplies the offsets, blur and spread of every default shadow layer. `1` keeps it unchanged. */
+    size?: number;
+    /**
+     * Replaces a level's value outright, ignoring `color`, `opacity` and `size` for that level. Unless
+     * `components.button.shadow` is set, hovered and pressed buttons repeat an `xs` override twice, since its opacity
+     * can't be doubled.
+     */
+    levels?: Partial<Record<ThemeShadowLevel, ThemeShadowValue>>;
+};
+
+export type ThemeButton = {
+    /**
+     * The shadow level of a button at rest; hovered and pressed buttons use the next level up, up to `xl`. `"none"`
+     * removes the drop shadow in every state. Unset, buttons use `xs` at rest and `xs` at double opacity when hovered.
+     */
+    shadow?: "none" | ThemeShadowLevel;
+    /**
+     * `false` removes the inset ring of solid intent buttons and draws default buttons with the lighter default border
+     * color. Defaults to `true`.
+     */
+    bordered?: boolean;
+};
+
+/** Per-component options. They apply inside a theme root with `Classes.NEXT`, which setting this field adds. */
+export type ThemeComponents = {
+    button?: ThemeButton;
 };
 
 /**
@@ -76,4 +139,6 @@ export interface ThemeAPI {
     borderRadius?: string;
     fontFamily?: string;
     colors?: ThemeColors;
+    shadow?: ThemeShadow;
+    components?: ThemeComponents;
 }

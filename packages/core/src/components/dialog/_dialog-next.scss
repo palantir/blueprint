@@ -1,0 +1,16 @@
+// Copyright 2026 Palantir Technologies, Inc. All rights reserved.
+// Licensed under the Apache License, Version 2.0.
+
+@import "../../common/variables";
+
+// Elevation level 3 splits into its ring and the `lg` drop shadow level.
+.#{$ns}-dialog#{$pt-next} {
+  &#{$pt-next-light-only} {
+    box-shadow: $pt-elevation-ring, var(--bp-surface-shadow-lg);
+  }
+
+  &.#{$ns}-dark,
+  .#{$ns}-dark & {
+    box-shadow: $pt-dark-elevation-ring, var(--bp-surface-shadow-lg);
+  }
+}

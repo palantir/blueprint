@@ -49,7 +49,9 @@ accepted fields and its required literal `version` value. The schema version cha
 only for breaking Theme API changes, independently of the Blueprint package version.
 
 `BlueprintProvider` supplies these tokens to portals automatically. It does not add a DOM wrapper or
-style ordinary children; use `useBlueprintThemeTokens()` to apply tokens and `Classes.THEME_ROOT` on your existing content root.
+style ordinary children; use `useBlueprintThemeTokens()` to apply tokens and `useBlueprintThemeClassName()` for the
+class names on your existing content root. The class names are `Classes.THEME_ROOT`, plus `Classes.NEXT` when the theme
+sets `shadow`, which turns on the shadow-aware component styles.
 The styles require Blueprint's token-based component styles.
 
 The theme-root class resolves `font-family` from the font token at the boundary. Descendants otherwise inherit
@@ -57,7 +59,12 @@ the font already computed on `body`, which does not reevaluate when a nested ele
 Portal roots apply this class automatically, so dialog content resolves the same scoped font override.
 
 ```tsx
-import { BlueprintProvider, Classes, type ThemeAPI, useBlueprintThemeTokens } from "@blueprintjs/core";
+import {
+    BlueprintProvider,
+    type ThemeAPI,
+    useBlueprintThemeClassName,
+    useBlueprintThemeTokens,
+} from "@blueprintjs/core";
 
 const theme = {
     version: 1,
@@ -66,9 +73,10 @@ const theme = {
 } satisfies ThemeAPI;
 
 function Content() {
+    const className = useBlueprintThemeClassName();
     const tokens = useBlueprintThemeTokens();
     return (
-        <main className={Classes.THEME_ROOT} style={tokens}>
+        <main className={className} style={tokens}>
             Application content
         </main>
     );
@@ -98,10 +106,10 @@ When both inputs are present, Blueprint uses `theme` if it is defined, even if i
 `theme` clears this provider’s overrides; the matching `themesByVersion` entry is used only when `theme` is undefined.
 Omitting both clears this provider’s overrides. A nested provider layers its tokens over those of the enclosing
 provider, so cleared or omitted values fall back to the enclosing theme. Both inputs convert
-`borderRadius`, `fontFamily`, and `colors` to Blueprint CSS tokens and use the same runtime validation.
+`borderRadius`, `fontFamily`, `colors`, `shadow`, and `components` to Blueprint CSS tokens and use the same runtime validation.
 
 `colors` sets intent colors for `primary`, `success`, `warning`, `danger`, and `default`: `background` and `text`
-per state (`rest`, `hover`, `active`, `disabled`) and a `foreground` color, plus `text.muted`. Each color is a
+per state (`rest`, `hover`, `active`, `disabled`) and a `foreground` color, plus `text.muted` and `text.link` (text links, at rest and hovered). Each color is a
 `{ light, dark }` pair; pass `isDarkMode` to select the dark values. A nested provider inherits `isDarkMode` from its enclosing provider when omitted. A malformed color invalidates the whole theme.
 
 ```tsx
@@ -121,8 +129,38 @@ const theme = {
 </BlueprintProvider>;
 ```
 
+`shadow` customizes component shadows through six drop shadow levels, from lightest to heaviest, set as
+`--bp-surface-shadow-{level}`: `2xs` (elevation 0, such as a default card), `xs` (buttons at rest), `sm`
+(elevation 1), `md` (elevation 2), `lg` (elevation 3: dialogs, popovers, menus, dark drawers, hovered interactive
+cards) and `xl` (elevation 4: light drawers). Hovered and pressed buttons use `xs` at double opacity. Rings stay on
+the border tokens, so lowering the shadows keeps each outline. Tooltips and popover arrows keep their current shadows.
+`color`, `opacity` and `size` scale every default level, and `levels` replaces a level's `{ light, dark }`
+`box-shadow` value outright.
+
+`components.button` restyles buttons. `shadow` picks the level of the drop shadow at rest; hovered and pressed
+buttons use the next level up, up to `xl`, and `"none"` removes the drop shadow in every state. `bordered: false`
+removes the inset ring of solid intent buttons and draws default buttons with the lighter
+`--bp-surface-border-color-default` ring. The ring and the drop shadow are independent.
+
+Setting `shadow` or `components`, even to `{}`, adds `Classes.NEXT` to the theme root class names; without other
+values every shadow keeps its default. A malformed `shadow` or `components` invalidates the whole theme.
+
+```tsx
+const theme = {
+    version: 1,
+    components: { button: { bordered: false, shadow: "none" } },
+    shadow: {
+        levels: {
+            sm: { light: "0 2px 2px #0000000a", dark: "0 2px 2px #00000029" },
+        },
+        opacity: 0.5,
+        size: 1.2,
+    },
+} satisfies ThemeAPI;
+```
+
 `ThemeProvider` can also be used independently. Place `PortalProvider` below it to propagate
-the tokens to portals. A nested theme provider replaces the theme for its consumers; clearing context
+the tokens and theme class names to portals. A nested theme provider replaces the theme for its consumers; clearing context
 does not reset CSS variables inherited from a themed DOM ancestor.
 
 ## Usage with other providers
