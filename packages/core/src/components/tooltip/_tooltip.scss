@@ -89,7 +89,7 @@ $tooltip-padding-compact-horizontal: calc(var(--bp-surface-spacing) * 2) !defaul
     &.#{$ns}-intent-#{$intent} {
       .#{$ns}-popover-content {
         background: $color;
-        color: var(--bp-palette-white);
+        color: var(--bp-intent-#{$intent}-foreground);
       }
 
       .#{$ns}-popover-arrow-fill {
