@@ -36,6 +36,18 @@ Key surface tokens used throughout components:
 
 Surface tokens adapt automatically by theme. Default and strong borders derive from the default intent color with low opacity in light mode and switch to white-based borders in dark mode. The primary selection border uses the palette blue shades shown above; override `--bp-surface-border-color-primary` to customize it.
 
+### Surface role backgrounds
+
+`--bp-surface-{role}-background-color`
+
+These name the background of a surface by its role, so every component that shares a role can be themed together:
+
+| Token                                     | Role                                                                          | Light mode                  | Dark mode                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------- | --------------------------- | -------------------------- |
+| `--bp-surface-app-background-color`       | The base canvas content sits on                                               | `--bp-palette-light-gray-5` | `--bp-palette-dark-gray-1` |
+| `--bp-surface-container-background-color` | An in-flow surface that groups content on the canvas, such as Card and Navbar | `--bp-palette-white`        | `--bp-palette-dark-gray-2` |
+| `--bp-surface-panel-background-color`     | A surface that floats or overlays above the canvas, such as Popover and Menu  | `--bp-palette-white`        | `--bp-palette-dark-gray-3` |
+
 ### Surface background colors, layers, and layer overrides
 
 Beyond structural properties, surface tokens provide a three-tier system for background color and compositing. Each tier builds on the one below it.
