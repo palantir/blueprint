@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: "[core] fix(hotkeys): deduplicate modifier bits in parseKeyCombo"
+  links:
+    - https://github.com/palantir/blueprint/pull/8485

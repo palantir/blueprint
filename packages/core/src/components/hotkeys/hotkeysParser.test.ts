@@ -231,6 +231,23 @@ describe("HotkeysParser", () => {
             // regression test for https://github.com/palantir/blueprint/issues/6471
             expect(comboMatches(parseKeyCombo("esc"), parseKeyCombo("escape"))).to.be.true;
         });
+
+        it("does not double-count shift modifier when combined with SHIFT_KEYS symbols", () => {
+            expect(comboMatches(parseKeyCombo("shift + ?"), parseKeyCombo("?"))).to.be.true;
+            expect(
+                comboMatches(
+                    parseKeyCombo("shift + ?"),
+                    getKeyCombo({ code: "Slash", key: "?", shiftKey: true } as KeyboardEvent),
+                ),
+            ).to.be.true;
+            expect(comboMatches(parseKeyCombo("shift + :"), parseKeyCombo(":"))).to.be.true;
+            expect(comboMatches(parseKeyCombo("ctrl + shift + {"), parseKeyCombo("ctrl + {"))).to.be.true;
+        });
+
+        it("deduplicates repeated modifier keys in a combo string", () => {
+            expect(comboMatches(parseKeyCombo("cmd + cmd + a"), parseKeyCombo("cmd + a"))).to.be.true;
+            expect(comboMatches(parseKeyCombo("shift + shift + a"), parseKeyCombo("shift + a"))).to.be.true;
+        });
     });
 
     describe("normalizeKeyCombo", () => {

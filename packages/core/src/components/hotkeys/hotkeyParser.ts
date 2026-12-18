@@ -103,7 +103,7 @@ export function comboMatches(a: KeyCombo, b: KeyCombo) {
  */
 export const parseKeyCombo = (combo: string): KeyCombo => {
     const pieces = combo.replace(/\s/g, "").toLowerCase().split("+");
-    let modifiers = 0;
+    const seenModifiers = new Set<string>();
     let key: string | undefined;
     for (let piece of pieces) {
         if (piece === "") {
@@ -116,13 +116,17 @@ export const parseKeyCombo = (combo: string): KeyCombo => {
         }
 
         if (MODIFIER_BIT_MASKS[piece] !== undefined) {
-            modifiers += MODIFIER_BIT_MASKS[piece];
+            seenModifiers.add(piece);
         } else if (SHIFT_KEYS[piece] !== undefined) {
-            modifiers += MODIFIER_BIT_MASKS.shift;
+            seenModifiers.add("shift");
             key = SHIFT_KEYS[piece];
         } else {
             key = piece.toLowerCase();
         }
+    }
+    let modifiers = 0;
+    for (const modifier of seenModifiers) {
+        modifiers += MODIFIER_BIT_MASKS[modifier];
     }
     return { modifiers, key };
 };
