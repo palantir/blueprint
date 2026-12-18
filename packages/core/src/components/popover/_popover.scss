@@ -87,6 +87,7 @@ $dark-popover-arrow-box-shadow:
     width: 100%;
   }
 
+  // stays for the dark shadows and border opacity; the background token already follows the theme
   &.#{$ns}-dark,
   .#{$ns}-dark & {
     @include popover-appearance(
