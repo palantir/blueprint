@@ -65,6 +65,10 @@ $omnibar-input-height: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 10) !def
   &.#{$ns}-dark {
     background-color: $dark-gray3;
     box-shadow: $pt-dark-elevation-shadow-4;
+
+    .#{$ns}-menu {
+      box-shadow: inset 0 1px 0 $pt-dark-divider-white;
+    }
   }
 }
 
