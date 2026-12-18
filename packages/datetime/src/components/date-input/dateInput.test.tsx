@@ -118,6 +118,13 @@ describe("<DateInput>", () => {
             expect(inputElement.tabIndex).toBe(4);
         });
 
+        it("should call inputProps.onBlur when blurring an empty input", () => {
+            const onBlur = vi.fn();
+            const wrapper = mount(<DateInput {...DEFAULT_PROPS} inputProps={{ onBlur }} />);
+            wrapper.find("input").simulate("blur");
+            expect(onBlur).toHaveBeenCalledTimes(1);
+        });
+
         it("should support inputProps.inputRef", () => {
             const inputRef = createRef<HTMLInputElement>();
             mount(<DateInput {...DEFAULT_PROPS} inputProps={{ inputRef }} />);
