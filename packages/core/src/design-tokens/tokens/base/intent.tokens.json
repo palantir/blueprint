@@ -13,28 +13,40 @@
             "rest": { "$value": "{palette.blue.3}" },
             "hover": { "$value": "{palette.blue.2}" },
             "active": { "$value": "{palette.blue.1}" },
-            "disabled": { "$value": "{palette.blue.4}" },
+            "disabled": {
+                "$value": "{intent.primary.rest}",
+                "$extensions": { "com.blueprint.derive": { "alpha": 0.5 } }
+            },
             "foreground": { "$value": "{palette.white}" }
         },
         "success": {
             "rest": { "$value": "{palette.green.3}" },
             "hover": { "$value": "{palette.green.2}" },
             "active": { "$value": "{palette.green.1}" },
-            "disabled": { "$value": "{palette.green.4}" },
+            "disabled": {
+                "$value": "{intent.success.rest}",
+                "$extensions": { "com.blueprint.derive": { "alpha": 0.5 } }
+            },
             "foreground": { "$value": "{palette.white}" }
         },
         "warning": {
             "rest": { "$value": "{palette.orange.3}" },
             "hover": { "$value": "{palette.orange.2}" },
             "active": { "$value": "{palette.orange.1}" },
-            "disabled": { "$value": "{palette.orange.4}" },
+            "disabled": {
+                "$value": "{intent.warning.rest}",
+                "$extensions": { "com.blueprint.derive": { "alpha": 0.4 } }
+            },
             "foreground": { "$value": "{palette.black}" }
         },
         "danger": {
             "rest": { "$value": "{palette.red.3}" },
             "hover": { "$value": "{palette.red.2}" },
             "active": { "$value": "{palette.red.1}" },
-            "disabled": { "$value": "{palette.red.4}" },
+            "disabled": {
+                "$value": "{intent.danger.rest}",
+                "$extensions": { "com.blueprint.derive": { "alpha": 0.5 } }
+            },
             "foreground": { "$value": "{palette.white}" }
         }
     }
