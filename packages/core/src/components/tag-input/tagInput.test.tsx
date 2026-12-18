@@ -15,7 +15,7 @@
  */
 
 import { waitFor } from "@testing-library/dom";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { type MountRendererProps, type ReactWrapper, mount as untypedMount } from "enzyme";
 import { act } from "react";
 
@@ -620,6 +620,36 @@ describe("<TagInput>", () => {
             },
         };
     }
+
+    describe("selected tag", () => {
+        it(`marks the tag selected with the keyboard with .${Classes.ACTIVE}`, () => {
+            const { container } = render(<TagInput values={VALUES} />);
+            const input = screen.getByRole("textbox");
+            const getActiveTags = () => container.querySelectorAll(`.${Classes.TAG}.${Classes.ACTIVE}`);
+            expect(getActiveTags()).toHaveLength(0);
+
+            fireEvent.keyDown(input, { key: "ArrowLeft" });
+            expect(getActiveTags()).toHaveLength(1);
+            expect(getActiveTags()[0]).toHaveTextContent(VALUES[VALUES.length - 1]);
+
+            fireEvent.keyDown(input, { key: "ArrowLeft" });
+            expect(getActiveTags()).toHaveLength(1);
+            expect(getActiveTags()[0]).toHaveTextContent(VALUES[VALUES.length - 2]);
+
+            fireEvent.keyDown(input, { key: "ArrowRight" });
+            fireEvent.keyDown(input, { key: "ArrowRight" });
+            expect(getActiveTags()).toHaveLength(0);
+        });
+
+        it(`keeps tagProps.className on the tag selected with the keyboard`, () => {
+            const { container } = render(<TagInput tagProps={{ className: "custom-tag" }} values={VALUES} />);
+            fireEvent.keyDown(screen.getByRole("textbox"), { key: "ArrowLeft" });
+            const activeTags = container.querySelectorAll(`.${Classes.TAG}.${Classes.ACTIVE}`);
+            expect(activeTags).toHaveLength(1);
+            expect(activeTags[0]).toHaveClass("custom-tag");
+            expect(container.querySelectorAll(".custom-tag")).toHaveLength(VALUES.length);
+        });
+    });
 });
 
 function runKeyPressTest(callbackName: "onKeyDown" | "onKeyUp", startIndex: number, expectedIndex: number | undefined) {
