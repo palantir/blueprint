@@ -220,6 +220,7 @@ export interface TagInputState {
     inputValue: string;
     isInputFocused: boolean;
     prevInputValueProp?: string;
+    prevValuesProp?: readonly React.ReactNode[];
 }
 
 /** special value for absence of active tag */
@@ -246,13 +247,23 @@ export class TagInput extends AbstractPureComponent<TagInputProps, TagInputState
         props: Readonly<TagInputProps>,
         state: Readonly<TagInputState>,
     ): Partial<TagInputState> | null {
+        let nextState: Partial<TagInputState> | null = null;
         if (props.inputValue !== state.prevInputValueProp) {
-            return {
+            nextState = {
                 inputValue: props.inputValue,
                 prevInputValueProp: props.inputValue,
             };
         }
-        return null;
+        if (props.values !== state.prevValuesProp) {
+            nextState = { ...nextState, prevValuesProp: props.values };
+            // an active index past the end of the old or new values (e.g. the last tag was removed, or focus
+            // moved off the last tag) would otherwise make the next tag added at that position active.
+            const prevLength = state.prevValuesProp?.length ?? 0;
+            if (state.activeIndex >= Math.min(prevLength, props.values.length)) {
+                nextState.activeIndex = NONE;
+            }
+        }
+        return nextState;
     }
 
     public state: TagInputState = {

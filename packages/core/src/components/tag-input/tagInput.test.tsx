@@ -15,9 +15,9 @@
  */
 
 import { waitFor } from "@testing-library/dom";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { type MountRendererProps, type ReactWrapper, mount as untypedMount } from "enzyme";
-import { act } from "react";
+import { act, useState } from "react";
 
 import { assert, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
 
@@ -349,6 +349,73 @@ describe("<TagInput>", () => {
             const wrapper = mount(<TagInput values={VALUES} />);
             wrapper.find("input").simulate("keydown", { key: "ArrowRight" });
             assert.equal(wrapper.state("activeIndex"), -1);
+        });
+
+        // https://github.com/palantir/blueprint/issues/5412
+        describe("when tags are added after the active index moved past the last tag", () => {
+            // tags added from outside the input, like MultiSelect adding an item picked from its menu
+            function ControlledTagInput({
+                initialValues,
+                onRemove,
+            }: {
+                initialValues: string[];
+                onRemove: TagInputProps["onRemove"];
+            }) {
+                const [values, setValues] = useState(initialValues);
+                return (
+                    <>
+                        <TagInput onChange={v => setValues(v as string[])} onRemove={onRemove} values={values} />
+                        <Button onClick={() => setValues(prev => [...prev, `added${prev.length}`])} text="add" />
+                    </>
+                );
+            }
+
+            it("backspace focuses and removes the last tag first after all tags were removed", () => {
+                const onRemove = vi.fn();
+                render(<ControlledTagInput initialValues={["one"]} onRemove={onRemove} />);
+                const input = screen.getByRole("textbox");
+
+                fireEvent.keyDown(input, { key: "Backspace" });
+                fireEvent.keyDown(input, { key: "Backspace" });
+                expect(onRemove).toHaveBeenLastCalledWith("one", 0);
+
+                fireEvent.click(screen.getByRole("button", { name: "add" }));
+                fireEvent.click(screen.getByRole("button", { name: "add" }));
+
+                // first backspace only focuses the last tag
+                fireEvent.keyDown(input, { key: "Backspace" });
+                expect(onRemove).toHaveBeenCalledOnce();
+                fireEvent.keyDown(input, { key: "Backspace" });
+                expect(onRemove).toHaveBeenLastCalledWith("added1", 1);
+            });
+
+            it("delete does not remove a newly added tag", () => {
+                const onRemove = vi.fn();
+                render(<ControlledTagInput initialValues={["one", "two"]} onRemove={onRemove} />);
+                const input = screen.getByRole("textbox");
+
+                fireEvent.keyDown(input, { key: "ArrowLeft" });
+                fireEvent.keyDown(input, { key: "Delete" });
+                expect(onRemove).toHaveBeenLastCalledWith("two", 1);
+
+                fireEvent.click(screen.getByRole("button", { name: "add" }));
+
+                fireEvent.keyDown(input, { key: "Delete" });
+                expect(onRemove).toHaveBeenCalledOnce();
+            });
+
+            it("delete does not remove a tag added after moving right off the last tag", () => {
+                const onRemove = vi.fn();
+                render(<ControlledTagInput initialValues={["one"]} onRemove={onRemove} />);
+                const input = screen.getByRole("textbox");
+
+                fireEvent.keyDown(input, { key: "ArrowLeft" });
+                fireEvent.keyDown(input, { key: "ArrowRight" });
+                fireEvent.click(screen.getByRole("button", { name: "add" }));
+
+                fireEvent.keyDown(input, { key: "Delete" });
+                expect(onRemove).not.toHaveBeenCalled();
+            });
         });
     });
 
