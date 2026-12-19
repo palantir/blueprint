@@ -35,6 +35,13 @@ export interface DialogProps extends OverlayableProps, BackdropProps, Props {
     children?: React.ReactNode;
 
     /**
+     * Accessible label for the close button in the dialog's header.
+     *
+     * @default "Close"
+     */
+    closeButtonAriaLabel?: string;
+
+    /**
      * Ref attached to the `Classes.DIALOG_CONTAINER` element.
      */
     containerRef?: React.Ref<HTMLDivElement>;
@@ -124,6 +131,7 @@ export const Dialog: React.FC<DialogProps> & { displayName?: string } = props =>
         canOutsideClickClose = true,
         children,
         className,
+        closeButtonAriaLabel = "Close",
         containerRef,
         icon,
         isCloseButtonShown,
@@ -174,7 +182,7 @@ export const Dialog: React.FC<DialogProps> & { displayName?: string } = props =>
                             <TitleTagName id={titleId}>{title}</TitleTagName>
                             {isCloseButtonShown !== false && (
                                 <Button
-                                    aria-label="Close"
+                                    aria-label={closeButtonAriaLabel}
                                     className={Classes.DIALOG_CLOSE_BUTTON}
                                     icon={<XIcon size={IconSize.STANDARD} />}
                                     onClick={onClose}
