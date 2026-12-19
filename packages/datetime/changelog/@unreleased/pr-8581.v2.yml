@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: DateInput now calls inputProps.onBlur when an empty input loses focus
+  links:
+  - https://github.com/palantir/blueprint/pull/8581

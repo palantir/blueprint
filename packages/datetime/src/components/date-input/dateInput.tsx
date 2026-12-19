@@ -364,6 +364,7 @@ export const DateInput: React.FC<DateInputProps> = memo(function DateInput(props
         (e: React.FocusEvent<HTMLInputElement>) => {
             if (inputValue == null || valueAsDate == null) {
                 setIsInputFocused(false);
+                inputProps?.onBlur?.(e);
                 return;
             }
 
