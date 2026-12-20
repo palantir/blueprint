@@ -115,8 +115,14 @@ $step-radius: var(--bp-surface-border-radius) !default;
   background-color: var(--bp-palette-light-gray-5);
   border-left: 1px solid $pt-divider-black;
   border-radius: 0 0 $dialog-border-radius;
+  display: flex;
   flex: 3;
+  flex-direction: column;
   min-width: 0;
+
+  > .#{$ns}-dialog-footer-fixed {
+    margin-top: auto;
+  }
 
   .#{$ns}-dark & {
     background-color: var(--bp-palette-dark-gray-3);
