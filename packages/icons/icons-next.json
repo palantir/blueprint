@@ -1437,6 +1437,24 @@
         ]
     },
     {
+        "name": "arrows-in-list",
+        "hasFilled": false,
+        "tags": [
+            "collapse",
+            "compress",
+            "compact",
+            "decrease",
+            "rows",
+            "spacing",
+            "density",
+            "vertical",
+            "shrink",
+            "reduce",
+            "layout",
+            "interface"
+        ]
+    },
+    {
         "name": "arrows-left-right",
         "hasFilled": false,
         "tags": [
@@ -1656,6 +1674,24 @@
             "or",
             "collapse",
             "open",
+            "interface"
+        ]
+    },
+    {
+        "name": "arrows-out-list",
+        "hasFilled": false,
+        "tags": [
+            "resize",
+            "vertical",
+            "expand",
+            "rows",
+            "spacing",
+            "height",
+            "up",
+            "down",
+            "stretch",
+            "density",
+            "layout",
             "interface"
         ]
     },
@@ -4252,6 +4288,24 @@
         ]
     },
     {
+        "name": "cloud-layers",
+        "hasFilled": true,
+        "tags": [
+            "stack",
+            "layer",
+            "storage",
+            "server",
+            "data",
+            "hosting",
+            "infrastructure",
+            "network",
+            "platform",
+            "sync",
+            "levels",
+            "interface"
+        ]
+    },
+    {
         "name": "cloud-rain",
         "hasFilled": true,
         "tags": ["rain", "weather", "cloud", "storm", "precipitation", "shower", "forecast", "miscellaneous"]
@@ -4680,6 +4734,25 @@
             "depth",
             "order",
             "action"
+        ]
+    },
+    {
+        "name": "crane",
+        "hasFilled": true,
+        "tags": [
+            "construction",
+            "building",
+            "hoist",
+            "lift",
+            "hook",
+            "tower",
+            "machine",
+            "equipment",
+            "industrial",
+            "engineering",
+            "cargo",
+            "load",
+            "worksite"
         ]
     },
     {
@@ -5217,6 +5290,24 @@
         "name": "dot",
         "hasFilled": true,
         "tags": ["circle", "ring", "dot", "donut", "annulus", "hollow", "outline", "point", "small", "miscellaneous"]
+    },
+    {
+        "name": "dot-waves",
+        "hasFilled": true,
+        "tags": [
+            "signal",
+            "live",
+            "broadcast",
+            "wireless",
+            "radio",
+            "transmit",
+            "network",
+            "communication",
+            "antenna",
+            "beacon",
+            "radar",
+            "miscellaneous"
+        ]
     },
     {
         "name": "dots-arrow-down-line",
@@ -6096,6 +6187,25 @@
             "size",
             "alphabet",
             "editor"
+        ]
+    },
+    {
+        "name": "fork-knife",
+        "hasFilled": true,
+        "tags": [
+            "food",
+            "dining",
+            "restaurant",
+            "utensils",
+            "cutlery",
+            "silverware",
+            "eat",
+            "meal",
+            "kitchen",
+            "dinner",
+            "lunch",
+            "breakfast",
+            "hospitality"
         ]
     },
     {
@@ -7388,6 +7498,24 @@
         ]
     },
     {
+        "name": "image-crop",
+        "hasFilled": false,
+        "tags": [
+            "photo",
+            "picture",
+            "trim",
+            "resize",
+            "frame",
+            "cut",
+            "edit",
+            "landscape",
+            "media",
+            "gallery",
+            "clip",
+            "action"
+        ]
+    },
+    {
         "name": "image-rotate-left",
         "hasFilled": false,
         "tags": [
@@ -8127,6 +8255,26 @@
         ]
     },
     {
+        "name": "line-width",
+        "hasFilled": true,
+        "tags": [
+            "stroke",
+            "thickness",
+            "weight",
+            "size",
+            "thin",
+            "medium",
+            "thick",
+            "bold",
+            "border",
+            "outline",
+            "format",
+            "style",
+            "drawing",
+            "editor"
+        ]
+    },
+    {
         "name": "link",
         "hasFilled": false,
         "tags": ["chain", "connect", "url", "hyperlink", "attach", "link", "connection", "network", "interface"]
@@ -8499,6 +8647,27 @@
             "line",
             "end",
             "point"
+        ]
+    },
+    {
+        "name": "lng-tanker",
+        "hasFilled": true,
+        "tags": [
+            "ship",
+            "boat",
+            "carrier",
+            "vessel",
+            "cargo",
+            "gas",
+            "natural-gas",
+            "liquefied",
+            "fuel",
+            "energy",
+            "storage",
+            "marine",
+            "maritime",
+            "transport",
+            "shipping"
         ]
     },
     {
@@ -9475,6 +9644,24 @@
         ]
     },
     {
+        "name": "octagon-slash",
+        "hasFilled": true,
+        "tags": [
+            "deprecated",
+            "ban",
+            "block",
+            "prohibited",
+            "disable",
+            "no",
+            "cancel",
+            "forbid",
+            "off",
+            "remove",
+            "stop",
+            "action"
+        ]
+    },
+    {
         "name": "oil-rig",
         "hasFilled": false,
         "tags": [
@@ -9753,6 +9940,24 @@
         ]
     },
     {
+        "name": "panel-left",
+        "hasFilled": false,
+        "tags": [
+            "sidebar",
+            "layout",
+            "column",
+            "window",
+            "pane",
+            "side",
+            "bar",
+            "drawer",
+            "menu",
+            "website",
+            "dashboard",
+            "table"
+        ]
+    },
+    {
         "name": "panel-list",
         "hasFilled": false,
         "tags": [
@@ -9835,7 +10040,7 @@
     },
     {
         "name": "paragraph",
-        "hasFilled": false,
+        "hasFilled": true,
         "tags": [
             "pilcrow",
             "text",
@@ -10236,6 +10441,25 @@
         "tags": ["print", "document", "paper", "office", "output", "publish", "printer", "send", "to", "action"]
     },
     {
+        "name": "propeller",
+        "hasFilled": true,
+        "tags": [
+            "fan",
+            "rotor",
+            "blade",
+            "spin",
+            "rotate",
+            "engine",
+            "aircraft",
+            "airplane",
+            "boat",
+            "ship",
+            "propulsion",
+            "turbine",
+            "aviation"
+        ]
+    },
+    {
         "name": "pumpjack",
         "hasFilled": false,
         "tags": [
@@ -10317,6 +10541,25 @@
             "end",
             "grammar",
             "editor"
+        ]
+    },
+    {
+        "name": "radioactive",
+        "hasFilled": true,
+        "tags": [
+            "radiation",
+            "nuclear",
+            "hazard",
+            "warning",
+            "danger",
+            "contamination",
+            "atomic",
+            "energy",
+            "symbol",
+            "safety",
+            "alert",
+            "ionizing",
+            "trefoil"
         ]
     },
     {
@@ -10581,7 +10824,7 @@
     },
     {
         "name": "regex",
-        "hasFilled": false,
+        "hasFilled": true,
         "tags": [
             "regular-expression",
             "pattern",
@@ -10845,6 +11088,25 @@
         ]
     },
     {
+        "name": "ruler",
+        "hasFilled": true,
+        "tags": [
+            "measure",
+            "measurement",
+            "length",
+            "distance",
+            "scale",
+            "size",
+            "dimension",
+            "tool",
+            "units",
+            "precision",
+            "straightedge",
+            "geometry",
+            "editor"
+        ]
+    },
+    {
         "name": "satellite",
         "hasFilled": false,
         "tags": [
@@ -10871,6 +11133,25 @@
         "name": "scissors",
         "hasFilled": true,
         "tags": ["cut", "trim", "clip", "snip", "edit", "remove", "scissors", "action"]
+    },
+    {
+        "name": "scroll",
+        "hasFilled": true,
+        "tags": [
+            "skill",
+            "ai",
+            "document",
+            "paper",
+            "page",
+            "text",
+            "instructions",
+            "prompt",
+            "agent",
+            "assistant",
+            "automation",
+            "workflow",
+            "action"
+        ]
     },
     {
         "name": "segmented-control",
@@ -11375,6 +11656,26 @@
         ]
     },
     {
+        "name": "speedboat",
+        "hasFilled": true,
+        "tags": [
+            "boat",
+            "motorboat",
+            "powerboat",
+            "watercraft",
+            "vessel",
+            "marine",
+            "maritime",
+            "ocean",
+            "sea",
+            "travel",
+            "transport",
+            "fast",
+            "racing",
+            "recreation"
+        ]
+    },
+    {
         "name": "square",
         "hasFilled": true,
         "tags": ["box", "shape", "checkbox", "empty", "outline", "rectangle", "square", "miscellaneous"]
@@ -11500,7 +11801,7 @@
     },
     {
         "name": "square-rotate-left",
-        "hasFilled": false,
+        "hasFilled": true,
         "tags": [
             "rotate",
             "ccw",
@@ -11521,7 +11822,7 @@
     },
     {
         "name": "square-rotate-right",
-        "hasFilled": false,
+        "hasFilled": true,
         "tags": [
             "turn",
             "rotate",
@@ -12127,6 +12428,24 @@
             "lift",
             "open",
             "lever"
+        ]
+    },
+    {
+        "name": "table-play",
+        "hasFilled": false,
+        "tags": [
+            "stream",
+            "video",
+            "media",
+            "screen",
+            "player",
+            "watch",
+            "broadcast",
+            "browser",
+            "window",
+            "application",
+            "webpage",
+            "interface"
         ]
     },
     {

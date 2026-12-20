@@ -15,13 +15,13 @@
  */
 
 import classNames from "classnames";
-import { createElement, forwardRef, useCallback, useState } from "react";
+import { createElement, forwardRef, useCallback, useId, useState } from "react";
 
 import { ChevronDownIcon, ChevronUpIcon, type IconName } from "@blueprintjs/icons";
 
 import { Classes, Elevation, Utils } from "../../common";
 import { DISPLAYNAME_PREFIX, type HTMLDivProps, type MaybeElement, type Props } from "../../common/props";
-import { clickElementOnKeyPress, uniqueId } from "../../common/utils";
+import { clickElementOnKeyPress } from "../../common/utils";
 import { Card } from "../card/card";
 import { Collapse, type CollapseProps } from "../collapse/collapse";
 import { H6 } from "../html/html";
@@ -160,8 +160,11 @@ export const Section: React.FC<SectionProps> = forwardRef((props, ref) => {
 
     const isHeaderRightContainerVisible = rightElement != null || collapsible;
 
-    const sectionId = uniqueId("section");
-    const sectionTitleId = title ? uniqueId("section-title") : undefined;
+    const id = useId();
+    const sectionId = `section-${id}`;
+    const sectionTitleId = title ? `section-title-${id}` : undefined;
+    const collapseButtonId = `section-collapse-button-${id}`;
+    const collapseContentId = `section-collapse-content-${id}`;
 
     return (
         <Card
@@ -171,6 +174,7 @@ export const Section: React.FC<SectionProps> = forwardRef((props, ref) => {
             })}
             elevation={elevation}
             ref={ref}
+            role={title ? "group" : undefined}
             aria-labelledby={sectionTitleId}
             {...htmlProps}
             id={sectionId}
@@ -206,10 +210,11 @@ export const Section: React.FC<SectionProps> = forwardRef((props, ref) => {
                                 <span
                                     role="button"
                                     tabIndex={0}
-                                    aria-pressed={isCollapsed}
-                                    aria-expanded={isCollapsed}
-                                    aria-controls={sectionId}
+                                    id={collapseButtonId}
+                                    aria-expanded={!isCollapsed}
+                                    aria-controls={collapseContentId}
                                     aria-label={isCollapsed ? "expand section" : "collapse section"}
+                                    aria-labelledby={`${collapseButtonId} ${sectionTitleId}`}
                                     // no OnClick, click event triggers header below
                                     onKeyDown={clickElementOnKeyPress(["Enter", " "])}
                                     className={classNames(Classes.TEXT_MUTED, Classes.SECTION_HEADER_COLLAPSE_CARET)}
@@ -223,7 +228,7 @@ export const Section: React.FC<SectionProps> = forwardRef((props, ref) => {
             )}
 
             {collapsible ? (
-                <Collapse {...collapseProps} isOpen={!isCollapsed}>
+                <Collapse {...collapseProps} id={collapseContentId} isOpen={!isCollapsed}>
                     {children}
                 </Collapse>
             ) : (

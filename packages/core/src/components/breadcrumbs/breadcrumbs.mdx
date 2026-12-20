@@ -69,8 +69,8 @@ Set `disabled: true` on individual breadcrumb items to render them as non-intera
 
 ## Breadcrumb
 
-An individual breadcrumb item. Renders as an anchor if `href` or `onClick` is
-provided, otherwise as a span. Typically, breadcrumbs are supplied as an array
+An individual breadcrumb item. Renders as an anchor if `href` is provided, as a
+button if only `onClick` is provided, and as a span if neither is provided. Typically, breadcrumbs are supplied as an array
 of `BreadcrumbProps` to the `items` prop of **Breadcrumbs**, but the component can
 also be used directly when implementing a custom `breadcrumbRenderer`.
 

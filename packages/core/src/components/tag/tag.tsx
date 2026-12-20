@@ -15,7 +15,7 @@
  */
 
 import classNames from "classnames";
-import { forwardRef } from "react";
+import { forwardRef, useId } from "react";
 
 import type { IconName } from "@blueprintjs/icons";
 
@@ -113,6 +113,8 @@ export const Tag: React.FC<TagProps> = forwardRef((props, ref) => {
     } = props;
 
     const isRemovable = Utils.isFunction(onRemove);
+    const hasContent = !isReactNodeEmpty(children);
+    const contentId = useId();
     const isInteractive = interactive ?? htmlProps.onClick != null;
     const hasSeparateAction = isRemovable && isInteractive;
 
@@ -138,8 +140,8 @@ export const Tag: React.FC<TagProps> = forwardRef((props, ref) => {
     const content = (
         <>
             <Icon icon={icon} />
-            {!isReactNodeEmpty(children) && (
-                <Text className={Classes.FILL} ellipsize={!multiline} tagName="span" title={htmlTitle}>
+            {hasContent && (
+                <Text className={Classes.FILL} ellipsize={!multiline} id={contentId} tagName="span" title={htmlTitle}>
                     {children}
                 </Text>
             )}
@@ -166,7 +168,7 @@ export const Tag: React.FC<TagProps> = forwardRef((props, ref) => {
                 <span {...ariaProps} {...interactiveProps} className={Classes.TAG_CONTENT} role="button">
                     {content}
                 </span>
-                <TagRemoveButton {...props} />
+                <TagRemoveButton {...props} contentIds={hasContent ? contentId : ""} />
             </span>
         );
     }
@@ -179,7 +181,7 @@ export const Tag: React.FC<TagProps> = forwardRef((props, ref) => {
             role={isInteractive ? "button" : undefined}
         >
             {content}
-            {isRemovable && <TagRemoveButton {...props} />}
+            {isRemovable && <TagRemoveButton {...props} contentIds={hasContent ? contentId : ""} />}
         </span>
     );
 });
