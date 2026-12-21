@@ -1,5 +1,0 @@
-type: fix
-fix:
-  description: "[core] Fix TagInput keeping a stale active tag after the last tag is removed"
-  links:
-  - https://github.com/palantir/blueprint/pull/8565
