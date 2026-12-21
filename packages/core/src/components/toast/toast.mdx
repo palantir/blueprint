@@ -23,6 +23,11 @@ example, by hitting the `tab` key) halts the timeout, and blurring restarts the 
 You may add one additional action button to a toast. You might use this to provide an undo button,
 for example.
 
+Like operating system notifications, a toast can also initiate a primary action when the user clicks
+its body. Provide an `onClick` callback to enable this behavior; the toast is dismissed after the
+callback runs. Clicks on the action button, the close button, or other interactive elements inside
+the message do not trigger `onClick`.
+
 You may also apply the same visual intents to **Toasts** as other core components like
 [**Buttons**](#core/components/button.css).
 

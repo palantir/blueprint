@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
+import { fireEvent, render, screen } from "@testing-library/react";
 import { mount, shallow } from "enzyme";
+import { createPortal } from "react-dom";
 
 import { assert, beforeEach, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
 
@@ -55,6 +57,115 @@ describe("<Toast>", () => {
         wrap(<Toast action={{ text: "Undo" }} message="Hello" onDismiss={handleDismiss} />).action.simulate("click");
         expect(handleDismiss).toHaveBeenCalledOnce();
         expect(handleDismiss).toHaveBeenCalledWith(false);
+    });
+
+    describe("onClick", () => {
+        it("clicking the toast body triggers onClick and onDismiss with `false`", () => {
+            const onClick = vi.fn();
+            const onDismiss = vi.fn();
+            render(<Toast message="Hello" onClick={onClick} onDismiss={onDismiss} />);
+            fireEvent.click(screen.getByText("Hello"));
+            expect(onClick).toHaveBeenCalledOnce();
+            expect(onDismiss).toHaveBeenCalledOnce();
+            expect(onDismiss).toHaveBeenCalledWith(false);
+        });
+
+        it("clicking the toast body does nothing when onClick is not provided", () => {
+            const onDismiss = vi.fn();
+            render(<Toast message="Hello" onDismiss={onDismiss} />);
+            fireEvent.click(screen.getByText("Hello"));
+            expect(onDismiss).not.toHaveBeenCalled();
+        });
+
+        it("clicking the close button does not trigger onClick", () => {
+            const onClick = vi.fn();
+            const onDismiss = vi.fn();
+            render(<Toast message="Hello" onClick={onClick} onDismiss={onDismiss} />);
+            fireEvent.click(screen.getByRole("button", { name: "Close" }));
+            expect(onClick).not.toHaveBeenCalled();
+            expect(onDismiss).toHaveBeenCalledOnce();
+        });
+
+        it("clicking the action button does not trigger onClick", () => {
+            const onClick = vi.fn();
+            const onActionClick = vi.fn();
+            render(<Toast action={{ onClick: onActionClick, text: "Undo" }} message="Hello" onClick={onClick} />);
+            fireEvent.click(screen.getByText("Undo"));
+            expect(onActionClick).toHaveBeenCalledOnce();
+            expect(onClick).not.toHaveBeenCalled();
+        });
+
+        it("clicking a link inside the message does not trigger onClick", () => {
+            const onClick = vi.fn();
+            render(
+                <Toast
+                    message={
+                        <span>
+                            See <a href="#details">details</a>
+                        </span>
+                    }
+                    onClick={onClick}
+                />,
+            );
+            fireEvent.click(screen.getByText("details"));
+            expect(onClick).not.toHaveBeenCalled();
+        });
+
+        it("clicking focusable ARIA widgets or <summary> inside the message does not trigger onClick", () => {
+            const onClick = vi.fn();
+            render(
+                <Toast
+                    message={
+                        <span>
+                            <span role="slider" aria-valuenow={0} tabIndex={0}>
+                                handle
+                            </span>
+                            <details>
+                                <summary>more</summary>
+                            </details>
+                            <span contentEditable={true} suppressContentEditableWarning={true}>
+                                editable
+                            </span>
+                        </span>
+                    }
+                    onClick={onClick}
+                />,
+            );
+            fireEvent.click(screen.getByText("handle"));
+            fireEvent.click(screen.getByText("more"));
+            fireEvent.click(screen.getByText("editable"));
+            expect(onClick).not.toHaveBeenCalled();
+        });
+
+        it("clicking portaled content rendered inside the message does not trigger onClick", () => {
+            const onClick = vi.fn();
+            const onDismiss = vi.fn();
+            const portalContainer = document.createElement("div");
+            document.body.appendChild(portalContainer);
+            try {
+                render(
+                    <Toast
+                        message={<span>Hello{createPortal(<span>portaled</span>, portalContainer)}</span>}
+                        onClick={onClick}
+                        onDismiss={onDismiss}
+                    />,
+                );
+                fireEvent.click(screen.getByText("portaled"));
+                expect(onClick).not.toHaveBeenCalled();
+                expect(onDismiss).not.toHaveBeenCalled();
+            } finally {
+                portalContainer.remove();
+            }
+        });
+
+        it("pressing Enter on the focused toast triggers onClick", () => {
+            const onClick = vi.fn();
+            const onDismiss = vi.fn();
+            const { container } = render(<Toast message="Hello" onClick={onClick} onDismiss={onDismiss} />);
+            fireEvent.keyDown(container.firstChild as HTMLElement, { key: "Enter" });
+            expect(onClick).toHaveBeenCalledOnce();
+            expect(onDismiss).toHaveBeenCalledWith(false);
+        });
     });
 
     function wrap(toast: React.JSX.Element) {
