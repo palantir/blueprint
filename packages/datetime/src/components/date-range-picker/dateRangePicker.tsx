@@ -243,6 +243,8 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             timePickerProps?.useAmPm ||
             timePrecision === TimePrecision.SECOND ||
             timePrecision === TimePrecision.MILLISECOND;
+        // on a single-day range, neither time picker can go past the other's time
+        const sameDayTimes = this.getSameDayTimes();
 
         return (
             <div
@@ -253,12 +255,14 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
                 <TimePicker
                     precision={timePrecision}
                     {...timePickerProps}
+                    maxTime={sameDayTimes?.[1] ?? timePickerProps?.maxTime}
                     onChange={this.handleTimeChangeLeftCalendar}
                     value={this.state.time[0]}
                 />
                 <TimePicker
                     precision={timePrecision}
                     {...timePickerProps}
+                    minTime={sameDayTimes?.[0] ?? timePickerProps?.minTime}
                     onChange={this.handleTimeChangeRightCalendar}
                     value={this.state.time[1]}
                 />
@@ -267,6 +271,15 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
     }
 
     private handleTimeChange = (newTime: Date, dateIndex: number) => {
+        const sameDayTimes = this.getSameDayTimes();
+        if (sameDayTimes != null) {
+            // TimePicker treats equal minTime and maxTime as no bounds, so check the order here too
+            sameDayTimes[dateIndex] = newTime;
+            if (!DateUtils.isTimeSameOrAfter(sameDayTimes[1], sameDayTimes[0])) {
+                return;
+            }
+        }
+
         this.props.timePickerProps?.onChange?.(newTime);
 
         const { value, time } = this.state;
@@ -455,16 +468,34 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             return null;
         }
 
+        const [startTime, endTime] = this.getDisplayedTimes(timeRange);
+        return DateUtils.isTimeSameOrAfter(startTime, endTime)
+            ? null
+            : [DateUtils.getDateTime(date, startTime), DateUtils.getDateTime(date, endTime)];
+    }
+
+    // with both ends of the range on the same day, the displayed start and end times, if they're in order
+    private getSameDayTimes(): [Date, Date] | null {
+        const [start, end] = this.state.value;
+        if (start == null || end == null || !DateUtils.isSameDay(start, end)) {
+            return null;
+        }
+
+        const [startTime, endTime] = this.getDisplayedTimes(this.state.time);
+        return DateUtils.isTimeSameOrAfter(endTime, startTime) ? [startTime, endTime] : null;
+    }
+
+    // the times the time pickers display, which fall back to the default time and stay within the time bounds
+    private getDisplayedTimes(timeRange: DateRange): [Date, Date] {
         const {
             defaultValue,
             minTime = getDefaultMinTime(),
             maxTime = getDefaultMaxTime(),
         } = this.props.timePickerProps ?? {};
-        const startTime = DateUtils.getTimeInRange(timeRange[0] ?? defaultValue ?? minTime, minTime, maxTime);
-        const endTime = DateUtils.getTimeInRange(timeRange[1] ?? defaultValue ?? minTime, minTime, maxTime);
-        return DateUtils.isTimeSameOrAfter(startTime, endTime)
-            ? null
-            : [DateUtils.getDateTime(date, startTime), DateUtils.getDateTime(date, endTime)];
+        return [
+            DateUtils.getTimeInRange(timeRange[0] ?? defaultValue ?? minTime, minTime, maxTime),
+            DateUtils.getTimeInRange(timeRange[1] ?? defaultValue ?? minTime, minTime, maxTime),
+        ];
     }
 }
 

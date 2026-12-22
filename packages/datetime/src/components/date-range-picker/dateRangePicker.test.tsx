@@ -1604,6 +1604,57 @@ describe("<DateRangePicker> single-day time selection", () => {
         expect(onChange).toHaveBeenLastCalledWith(expectedRange);
     });
 
+    it.each<{ description: string; hour: number; index: number; range: DateRange }>([
+        {
+            description: "an end time before the start time",
+            hour: 8,
+            index: 1,
+            range: [new Date(2024, 0, 10, 9), new Date(2024, 0, 10, 17)],
+        },
+        {
+            description: "a start time after the end time",
+            hour: 18,
+            index: 0,
+            range: [new Date(2024, 0, 10, 9), new Date(2024, 0, 10, 17)],
+        },
+        {
+            description: "a start time after an equal end time",
+            hour: 10,
+            index: 0,
+            range: [selectedDate, selectedDate],
+        },
+    ])("doesn't accept $description on a single-day range", ({ hour, index, range }) => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderWithTestingLibrary(<DateRangePicker {...pickerProps} defaultValue={range} onChange={onChange} />);
+
+        changeHour(index, hour);
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.getAllByLabelText("hours (24hr clock)")[index]).toHaveValue(range[index]!.getHours());
+    });
+
+    it.each<{ hour: number; index: number; expectedRange: DateRange; range: DateRange }>([
+        {
+            expectedRange: [new Date(2024, 0, 10, 9), new Date(2024, 0, 10, 18)],
+            hour: 18,
+            index: 1,
+            range: [new Date(2024, 0, 10, 9), new Date(2024, 0, 10, 17)],
+        },
+        {
+            expectedRange: [new Date(2024, 0, 10, 9), new Date(2024, 0, 12, 8)],
+            hour: 8,
+            index: 1,
+            range: multiDayRange,
+        },
+    ])("accepts hour $hour in time picker $index of $range", ({ expectedRange, hour, index, range }) => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderWithTestingLibrary(<DateRangePicker {...pickerProps} defaultValue={range} onChange={onChange} />);
+
+        changeHour(index, hour);
+
+        expect(onChange).toHaveBeenLastCalledWith(expectedRange);
+    });
+
     it("keeps a clicked date partial when the clocks aren't shown", () => {
         const onChange = vi.fn<(range: DateRange) => void>();
         renderWithTestingLibrary(
