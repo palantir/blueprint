@@ -206,7 +206,11 @@ export class Select<T> extends AbstractPureComponent<SelectProps<T>, SelectState
                 {...popoverPropsToNextProps(popoverProps)}
                 className={classNames(listProps.className, popoverProps.className)}
                 content={
-                    <div {...popoverContentProps} onKeyDown={handleKeyDown} onKeyUp={handleKeyUp}>
+                    <div
+                        {...popoverContentProps}
+                        onKeyDown={this.getPopoverContentKeyDownHandler(handleKeyDown)}
+                        onKeyUp={handleKeyUp}
+                    >
                         {filterable ? input : undefined}
                         {listProps.itemList}
                     </div>
@@ -307,6 +311,25 @@ export class Select<T> extends AbstractPureComponent<SelectProps<T>, SelectState
             this.setState({ isOpen: true });
         }
     };
+
+    /**
+     * Popover content "keydown" handler. The popover is portaled to the end of the document, so pressing Tab on its
+     * last focusable element would move focus out of the page. Instead, close the popover, which returns focus to
+     * the target (see `handlePopoverClosing`).
+     */
+    private getPopoverContentKeyDownHandler =
+        (handleQueryListKeyDown: React.KeyboardEventHandler<HTMLElement>) =>
+        (event: React.KeyboardEvent<HTMLElement>) => {
+            if (
+                event.key === "Tab" &&
+                !event.shiftKey &&
+                event.target === Utils.getFocusableElements(event.currentTarget).pop()
+            ) {
+                event.preventDefault();
+                this.setState({ isOpen: false });
+            }
+            handleQueryListKeyDown(event);
+        };
 
     private handleItemSelect = (item: T, event?: React.SyntheticEvent<HTMLElement>) => {
         const target = event?.target as HTMLElement;
