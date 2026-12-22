@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { Button, MenuItem } from "@blueprintjs/core";
@@ -64,6 +64,41 @@ describe("<Select> focus", () => {
 
         expect(trigger).toHaveFocus();
         expect(inputFocusSpy).not.toHaveBeenCalled();
+    });
+
+    it("closes the popover and returns focus to the target when tabbing past the last focusable element", async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <Button text="Before" />
+                <Select<string>
+                    itemPredicate={filterItem}
+                    itemRenderer={renderItem}
+                    items={ITEMS}
+                    onItemSelect={vi.fn()}
+                    popoverProps={{ transitionDuration: 0 }}
+                >
+                    <Button text="Open select" />
+                </Select>
+                <Button text="After" />
+            </>,
+        );
+
+        const trigger = screen.getByRole("button", { name: "Open select" });
+        await user.click(trigger);
+        // filter out every item so the clear button is the last focusable element in the popover
+        await user.keyboard("xyz");
+        await user.tab();
+        expect(screen.getByRole("button", { name: "Clear filter query" })).toHaveFocus();
+
+        await user.tab();
+        await waitFor(() => {
+            expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+            expect(trigger).toHaveFocus();
+        });
+
+        await user.tab();
+        expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
     });
 });
 
