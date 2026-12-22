@@ -237,7 +237,8 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             return null;
         }
 
-        const { timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
+        const { maxDate, minDate, timePickerProps, timePrecision = timePickerProps?.precision } = this.props;
+        const [startDate, endDate] = this.state.value;
 
         const isLongTimePicker =
             timePickerProps?.useAmPm ||
@@ -252,12 +253,16 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             >
                 <TimePicker
                     precision={timePrecision}
+                    minTime={isSameDayAs(startDate, minDate) ? minDate : undefined}
+                    maxTime={isSameDayAs(startDate, maxDate) ? maxDate : undefined}
                     {...timePickerProps}
                     onChange={this.handleTimeChangeLeftCalendar}
                     value={this.state.time[0]}
                 />
                 <TimePicker
                     precision={timePrecision}
+                    minTime={isSameDayAs(endDate, minDate) ? minDate : undefined}
+                    maxTime={isSameDayAs(endDate, maxDate) ? maxDate : undefined}
                     {...timePickerProps}
                     onChange={this.handleTimeChangeRightCalendar}
                     value={this.state.time[1]}
@@ -466,6 +471,11 @@ export class DateRangePicker extends DateFnsLocalizedComponent<DateRangePickerPr
             ? null
             : [DateUtils.getDateTime(date, startTime), DateUtils.getDateTime(date, endTime)];
     }
+}
+
+// on the minDate or maxDate day, the time pickers keep within that date's time, as in DatePicker
+function isSameDayAs(date: Date | null, boundary: Date | undefined) {
+    return date != null && boundary != null && DateUtils.isSameDay(date, boundary);
 }
 
 function isSameDateTimeRange([start1, end1]: DateRange, [start2, end2]: DateRange) {

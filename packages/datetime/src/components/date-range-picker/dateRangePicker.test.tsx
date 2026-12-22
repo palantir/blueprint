@@ -1653,6 +1653,76 @@ describe("<DateRangePicker> single-day time selection", () => {
     }
 });
 
+describe("<DateRangePicker> time selection on the minDate and maxDate days", () => {
+    const minDate = new Date(2024, 0, 10, 9, 30);
+    const maxDate = new Date(2024, 0, 20, 17, 0);
+
+    it.each<{ description: string; hour: number; index: number; range: DateRange }>([
+        {
+            description: "a start time before minDate",
+            hour: 8,
+            index: 0,
+            range: [new Date(2024, 0, 10, 10), new Date(2024, 0, 15, 12)],
+        },
+        {
+            description: "an end time before minDate",
+            hour: 8,
+            index: 1,
+            range: [new Date(2024, 0, 10, 10), new Date(2024, 0, 10, 12)],
+        },
+        {
+            description: "a start time after maxDate",
+            hour: 18,
+            index: 0,
+            range: [new Date(2024, 0, 20, 10), new Date(2024, 0, 20, 12)],
+        },
+        {
+            description: "an end time after maxDate",
+            hour: 18,
+            index: 1,
+            range: [new Date(2024, 0, 15, 10), new Date(2024, 0, 20, 12)],
+        },
+    ])("doesn't accept $description", ({ hour, index, range }) => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderPicker(range, onChange);
+
+        changeHour(index, hour);
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.getAllByLabelText("hours (24hr clock)")[index]).toHaveValue(range[index]!.getHours());
+    });
+
+    it("accepts any time on days between minDate and maxDate", () => {
+        const onChange = vi.fn<(range: DateRange) => void>();
+        renderPicker([new Date(2024, 0, 11, 10), new Date(2024, 0, 19, 12)], onChange);
+
+        changeHour(0, 8);
+        changeHour(1, 18);
+
+        expect(onChange).toHaveBeenLastCalledWith([new Date(2024, 0, 11, 8), new Date(2024, 0, 19, 18)]);
+    });
+
+    function renderPicker(defaultValue: DateRange, onChange: (range: DateRange) => void) {
+        renderWithTestingLibrary(
+            <DateRangePicker
+                defaultValue={defaultValue}
+                locale={enUSLocale}
+                maxDate={maxDate}
+                minDate={minDate}
+                onChange={onChange}
+                shortcuts={false}
+                timePrecision="minute"
+            />,
+        );
+    }
+
+    function changeHour(index: number, hour: number) {
+        const input = screen.getAllByLabelText("hours (24hr clock)")[index];
+        fireEvent.change(input, { target: { value: hour.toString() } });
+        fireEvent.blur(input);
+    }
+});
+
 function renderMonthName(monthIndex: number) {
     return format(new Date(2023, monthIndex), "LLLL", { locale: enUSLocale });
 }
