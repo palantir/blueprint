@@ -472,7 +472,7 @@ export class MultiSelect<T> extends AbstractPureComponent<MultiSelectProps<T>, M
                 handleQueryListKeyUp?.(e);
             }
 
-            this.props.popoverTargetProps?.onKeyDown?.(e);
+            this.props.popoverTargetProps?.onKeyUp?.(e);
         };
     };
 

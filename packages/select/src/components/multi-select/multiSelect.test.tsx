@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { type HTMLAttributes, mount, type ReactWrapper } from "enzyme";
 import { act } from "react";
 import sinon from "sinon";
@@ -158,6 +160,33 @@ describe("<MultiSelect>", () => {
             expect(wrapper.find(PopoverNext).prop("isOpen")).toBe(true);
         },
     );
+
+    it.each([
+        ["the default target", undefined],
+        ["a custom target", () => <Button text="Target" />],
+    ])("calls each popoverTargetProps key handler once per key press with %s", async (_description, customTarget) => {
+        const user = userEvent.setup();
+        const eventTypes: string[] = [];
+        render(
+            <MultiSelect<Film>
+                {...defaultProps}
+                {...handlers}
+                customTarget={customTarget}
+                popoverProps={{ usePortal: false }}
+                popoverTargetProps={{
+                    onKeyDown: e => eventTypes.push(`onKeyDown: ${e.type}`),
+                    onKeyUp: e => eventTypes.push(`onKeyUp: ${e.type}`),
+                }}
+            />,
+        );
+
+        const target =
+            customTarget === undefined ? screen.getByRole("textbox") : screen.getByRole("button", { name: "Target" });
+        act(() => target.focus());
+        await user.keyboard("a");
+
+        expect(eventTypes).toEqual(["onKeyDown: keydown", "onKeyUp: keyup"]);
+    });
 
     it("allows searching within popover content when custom target provided", async () => {
         // Mount to document for this test to check from input focus
