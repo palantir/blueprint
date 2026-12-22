@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: MultiSelect now calls popoverTargetProps.onKeyUp on key up instead of calling popoverTargetProps.onKeyDown a second time
+  links:
+  - https://github.com/palantir/blueprint/pull/8582
