@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: '[datetime] DateInput: keep the typed day after the system time zone changes'
+  links:
+  - https://github.com/palantir/blueprint/pull/8587
