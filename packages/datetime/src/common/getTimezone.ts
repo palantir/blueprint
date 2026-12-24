@@ -17,20 +17,15 @@
 import { UTC_TIME } from "./timezoneItems";
 
 /**
- * Keep the returned timezone constant for a page load.
- */
-let memoizedTimezone: string | null = null;
-
-/**
  * Gets the users current time zone, for example "Europe/Oslo".
  * This is currently backed by the browser or computer's locale setting.
+ *
+ * The result is intentionally not cached: the system time zone can change while a page stays open
+ * (for example in a remote desktop session), and callers need the zone that is in effect right now.
  */
 export function getCurrentTimezone(): string {
-    if (memoizedTimezone === null) {
-        // Unsupported in IE, which newer Blueprint components do not support.
-        // In the unlikely case that the browser API returns undefined, we default to UTC.
-        // @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/resolvedOptions
-        memoizedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? UTC_TIME.ianaCode;
-    }
-    return memoizedTimezone;
+    // Unsupported in IE, which newer Blueprint components do not support.
+    // In the unlikely case that the browser API returns undefined, we default to UTC.
+    // @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/resolvedOptions
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? UTC_TIME.ianaCode;
 }
