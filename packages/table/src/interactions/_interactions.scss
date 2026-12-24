@@ -70,7 +70,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
   @include grabbable;
   align-items: center;
   bottom: 0;
-  color: $pt-text-color-disabled;
+  color: var(--bp-typography-color-default-disabled, #{$pt-text-color-disabled});
   display: flex;
   justify-content: center;
   left: 0;
@@ -79,7 +79,7 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
   width: $reorder-handle-width;
 
   &:hover {
-    color: $pt-icon-color-hover;
+    color: var(--bp-typography-color-default-rest, #{$pt-icon-color-hover});
   }
 
   &:active {
@@ -87,10 +87,10 @@ $reorder-handle-width: calc(var(--bp-surface-spacing, #{$pt-spacing}) * 5.5) !de
   }
 
   .#{$ns}-dark & {
-    color: $pt-dark-text-color-disabled;
+    color: var(--bp-typography-color-default-disabled, #{$pt-dark-text-color-disabled});
 
     &:hover {
-      color: $pt-dark-icon-color-hover;
+      color: var(--bp-typography-color-default-rest, #{$pt-dark-icon-color-hover});
     }
 
     &:active {
