@@ -68,22 +68,38 @@ $scroll-container-overflow-high-dpi: 10px; // for device pixel-ratio >2.5
 
 .#{$ns}-table-body-is-scrolling-top {
   @extend %table-is-scrolling;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 15%) 0%, transparent 10%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bp-palette-black, #{$black}) 15%, transparent) 0%,
+    transparent 10%
+  );
 }
 
 .#{$ns}-table-body-is-scrolling-right {
   @extend %table-is-scrolling;
-  background: linear-gradient(270deg, rgba(0, 0, 0, 15%) 0%, transparent 10%);
+  background: linear-gradient(
+    270deg,
+    color-mix(in srgb, var(--bp-palette-black, #{$black}) 15%, transparent) 0%,
+    transparent 10%
+  );
 }
 
 .#{$ns}-table-body-is-scrolling-bottom {
   @extend %table-is-scrolling;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 15%) 0%, transparent 10%);
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--bp-palette-black, #{$black}) 15%, transparent) 0%,
+    transparent 10%
+  );
 }
 
 .#{$ns}-table-body-is-scrolling-left {
   @extend %table-is-scrolling;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 15%) 0%, transparent 10%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bp-palette-black, #{$black}) 15%, transparent) 0%,
+    transparent 10%
+  );
 }
 
 .#{$ns}-table-quadrant-body-container {
@@ -109,7 +125,7 @@ $scroll-container-overflow-high-dpi: 10px; // for device pixel-ratio >2.5
   }
 
   .#{$ns}-table-cell-client {
-    background: $white;
+    background: var(--bp-palette-white, #{$white});
   }
 }
 
