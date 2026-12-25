@@ -95,10 +95,13 @@ export const DatePickerCaption = (props: CaptionProps) => {
 
     // allow out-of-bounds years but disable the option.
     // this handles the Dec 2016 case in https://github.com/palantir/blueprint/issues/391
-    if (displayYear > maxYear) {
+    // N.B. copy the memoized list so that the extra option does not accumulate across renders
+    const yearOptions = [...allYearOptions];
+    if (displayYear < minYear || displayYear > maxYear) {
         const displayYearDate = new Date(displayYear, 0);
         const displayYearCaption = formatYearCaption(displayYearDate, { locale });
-        allYearOptions.push({ disabled: true, label: innerText(displayYearCaption), value: displayYear });
+        const displayYearOption = { disabled: true, label: innerText(displayYearCaption), value: displayYear };
+        yearOptions.splice(displayYear < minYear ? 0 : yearOptions.length, 0, displayYearOption);
     }
 
     const handleMonthSelectChange = useCallback(
@@ -133,6 +136,14 @@ export const DatePickerCaption = (props: CaptionProps) => {
     const allMonthOptions = allMonths.map<OptionProps>((month, i) => ({ label: month, value: i }));
     const availableMonthOptions = allMonthOptions.slice(startMonth, endMonth);
     const displayedMonthText = allMonths[displayMonth];
+    if (displayMonth < startMonth || displayMonth >= endMonth) {
+        const displayMonthOption = { ...allMonthOptions[displayMonth], disabled: true };
+        availableMonthOptions.splice(
+            displayMonth < startMonth ? 0 : availableMonthOptions.length,
+            0,
+            displayMonthOption,
+        );
+    }
 
     const monthSelectRightOffset = useMonthSelectRightOffset(monthSelectElement, containerElement, displayedMonthText);
     const monthSelect = (
@@ -171,7 +182,7 @@ export const DatePickerCaption = (props: CaptionProps) => {
             minimal={true}
             onChange={handleYearSelectChange}
             value={displayYear}
-            options={allYearOptions}
+            options={yearOptions}
         />
     );
 
