@@ -916,6 +916,88 @@ describe("<Table>", () => {
         }
     });
 
+    // https://github.com/palantir/blueprint/issues/5778
+    describe("Updating controlled columnWidths and rowHeights", () => {
+        it("renders new column widths right away", () => {
+            const { container, rerender } = render(renderTable({ columnWidths: [100, 230] }));
+            expect(getColumnWidths(container)).to.deep.equal(["100px", "230px"]);
+
+            rerender(renderTable({ columnWidths: [300, 310] }));
+            expect(getColumnWidths(container)).to.deep.equal(["300px", "310px"]);
+            expect(getCell(container, 0, 0).style.width).to.equal("300px");
+            expect(getCell(container, 0, 1).style.width).to.equal("310px");
+        });
+
+        it("renders new row heights right away", () => {
+            const { container, rerender } = render(renderTable({ rowHeights: [30, 40] }));
+            expect(getRowHeights(container)).to.deep.equal(["30px", "40px"]);
+
+            rerender(renderTable({ rowHeights: [50, 60] }));
+            expect(getRowHeights(container)).to.deep.equal(["50px", "60px"]);
+            expect(getCell(container, 0, 0).style.height).to.equal("50px");
+            expect(getCell(container, 1, 0).style.height).to.equal("60px");
+        });
+
+        it("renders new sizes right away when the arrays are sparse", () => {
+            const { container, rerender } = render(
+                renderTable({ columnWidths: [null, 230], defaultColumnWidth: 75, rowHeights: [null, 40] }),
+            );
+            expect(getColumnWidths(container)).to.deep.equal(["75px", "230px"]);
+
+            rerender(renderTable({ columnWidths: [null, 300], defaultColumnWidth: 75, rowHeights: [null, 60] }));
+            expect(getColumnWidths(container)).to.deep.equal(["75px", "300px"]);
+            expect(getRowHeights(container)).to.deep.equal(["20px", "60px"]);
+        });
+
+        it("does not loop forever when a size is NaN", () => {
+            const { container, rerender } = render(renderTable({ columnWidths: [NaN, 100], rowHeights: [30, 40] }));
+            rerender(renderTable({ columnWidths: [200, 100], rowHeights: [NaN, 40] }));
+            expect(getColumnWidths(container)).to.deep.equal(["200px", "100px"]);
+
+            rerender(renderTable({ columnWidths: [200, 100], rowHeights: [50, 40] }));
+            expect(getRowHeights(container)).to.deep.equal(["50px", "40px"]);
+        });
+
+        it("does not re-render cells when the new array has the same widths", () => {
+            const cellRenderer = sinon.stub().returns(<Cell>gg</Cell>);
+            const columns = [<Column key="0" cellRenderer={cellRenderer} />];
+            const { rerender } = render(renderTable({ children: columns, columnWidths: [100] }));
+            const originalCallCount = cellRenderer.callCount;
+
+            rerender(renderTable({ children: columns, columnWidths: [100] }));
+            expect(cellRenderer.callCount).to.equal(originalCallCount);
+        });
+
+        function renderTable(props: Partial<TableProps>) {
+            return (
+                <Table numRows={2} {...props}>
+                    {props.children ?? [
+                        <Column key="0" cellRenderer={renderDummyCell} />,
+                        <Column key="1" cellRenderer={renderDummyCell} />,
+                    ]}
+                </Table>
+            );
+        }
+
+        function getColumnWidths(container: HTMLElement) {
+            const headers = container.querySelectorAll<HTMLElement>(COLUMN_HEADER_SELECTOR);
+            return Array.from(headers, header => header.style.width);
+        }
+
+        function getRowHeights(container: HTMLElement) {
+            const headers = container.querySelectorAll<HTMLElement>(
+                `.${Classes.TABLE_QUADRANT_MAIN} .${Classes.TABLE_ROW_HEADERS} .${Classes.TABLE_HEADER}`,
+            );
+            return Array.from(headers, header => header.style.height);
+        }
+
+        function getCell(container: HTMLElement, rowIndex: number, columnIndex: number) {
+            return container.querySelector<HTMLElement>(
+                `.${Classes.TABLE_QUADRANT_MAIN} .${Classes.rowCellIndexClass(rowIndex)}.${Classes.columnCellIndexClass(columnIndex)}`,
+            )!;
+        }
+    });
+
     describe("Reordering", () => {
         const OLD_INDEX = 0;
         const NEW_INDEX = 1;

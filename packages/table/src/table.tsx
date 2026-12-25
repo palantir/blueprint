@@ -661,7 +661,12 @@ export class Table extends AbstractComponent<TableProps, TableState, TableSnapsh
             this.hotkeys = getHotkeysFromProps(this.props as TablePropsWithDefaults, this.hotkeysImpl);
         }
 
-        if (didCellRendererDependenciesChange) {
+        // Compare state with state here: sparse props never equal the filled-in state, so using them would loop forever.
+        const didGridSizesChange =
+            !Utils.compareSparseArrays(this.state.columnWidths, prevState.columnWidths) ||
+            !Utils.compareSparseArrays(this.state.rowHeights, prevState.rowHeights);
+
+        if (didCellRendererDependenciesChange || didGridSizesChange) {
             // force an update with the new grid
             this.forceUpdate();
         }

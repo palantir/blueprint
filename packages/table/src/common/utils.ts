@@ -340,7 +340,7 @@ export const Utils = {
             a !== undefined &&
             b !== undefined &&
             a.length === b.length &&
-            a.every((aValue, index) => aValue === b[index])
+            a.every((aValue, index) => Object.is(aValue, b[index]))
         );
     },
 };
