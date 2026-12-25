@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { useMemo, useRef } from "react";
+import { Children, type ReactElement, useMemo, useRef } from "react";
 import type { DropdownProps } from "react-day-picker";
 
 import { HTMLSelect } from "@blueprintjs/core";
@@ -40,10 +40,23 @@ export function DatePickerDropdown({ caption, children, ...props }: DropdownProp
         [props.name, monthSelectRightOffset],
     );
 
+    // react-day-picker only lists months and years between fromDate and toDate. If the displayed one is outside that
+    // range, add it as a disabled option so that the select does not fall back to showing its first option.
+    const options = Children.toArray(children) as Array<ReactElement<{ value: number }>>;
+    if (!options.some(option => option.props.value === props.value)) {
+        const displayedOption = (
+            <option disabled={true} key="displayed" value={props.value}>
+                {caption}
+            </option>
+        );
+        const isBeforeRange = Number(props.value) < options[0]?.props.value;
+        options.splice(isBeforeRange ? 0 : options.length, 0, displayedOption);
+    }
+
     return (
         <div ref={containerElement}>
             <HTMLSelect iconProps={iconProps} minimal={true} ref={selectElement} {...props}>
-                {children}
+                {options}
             </HTMLSelect>
         </div>
     );
