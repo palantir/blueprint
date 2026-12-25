@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { fireEvent, render as renderWithTestingLibrary, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render as renderWithTestingLibrary, screen } from "@testing-library/react";
 import { addDays, format, parse } from "date-fns";
 import enUSLocale from "date-fns/locale/en-US";
 import { mount, type ReactWrapper } from "enzyme";
@@ -1660,3 +1660,65 @@ function renderMonthName(monthIndex: number) {
 function getMonthIndex(monthName: string) {
     return parse(monthName, "LLLL", new Date(), { locale: enUSLocale }).getMonth();
 }
+
+describe("<DateRangePicker> non-contiguous captions when the displayed month is out of bounds", () => {
+    // the picker logs an error for an out-of-bounds value
+    beforeEach(() => {
+        vi.spyOn(console, "error").mockImplementation(vi.fn());
+    });
+    afterEach(() => {
+        cleanup();
+        vi.mocked(console.error).mockRestore();
+    });
+
+    function picker(value: Date, minDate: Date, maxDate: Date) {
+        return (
+            <DateRangePicker
+                contiguousCalendarMonths={false}
+                maxDate={maxDate}
+                minDate={minDate}
+                value={[value, null]}
+            />
+        );
+    }
+
+    const getLeftSelect = (name: RegExp) => screen.getAllByRole<HTMLSelectElement>("combobox", { name })[0];
+
+    it("should show a year before minDate as a disabled option", () => {
+        renderWithTestingLibrary(
+            picker(
+                new Date(2001, Months.SEPTEMBER, 30),
+                new Date(2010, Months.JANUARY, 1),
+                new Date(2020, Months.DECEMBER, 31),
+            ),
+        );
+        expect(getLeftSelect(/year/i).value).toBe("2001");
+        expect(getLeftSelect(/year/i).selectedOptions[0].disabled).toBe(true);
+    });
+
+    it("should list a year after maxDate only once across renders", () => {
+        const element = () =>
+            picker(
+                new Date(2030, Months.SEPTEMBER, 30),
+                new Date(2010, Months.JANUARY, 1),
+                new Date(2020, Months.DECEMBER, 31),
+            );
+        const { rerender } = renderWithTestingLibrary(element());
+        rerender(element());
+        const yearSelect = getLeftSelect(/year/i);
+        expect(yearSelect.value).toBe("2030");
+        expect(Array.from(yearSelect.options).filter(option => option.value === "2030")).toHaveLength(1);
+    });
+
+    it("should show a month outside the range as a disabled option", () => {
+        renderWithTestingLibrary(
+            picker(
+                new Date(2010, Months.JANUARY, 15),
+                new Date(2010, Months.MARCH, 1),
+                new Date(2020, Months.DECEMBER, 31),
+            ),
+        );
+        expect(getLeftSelect(/month/i).value).toBe(String(Months.JANUARY));
+        expect(getLeftSelect(/month/i).selectedOptions[0].disabled).toBe(true);
+    });
+});
