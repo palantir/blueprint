@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { cleanup, render, screen } from "@testing-library/react";
 import enUSLocale from "date-fns/locale/en-US";
 import { mount, type ReactWrapper } from "enzyme";
 import { Day } from "react-day-picker";
@@ -913,4 +914,51 @@ describe("<DatePicker>", () => {
             years: wrapper.find(HTMLSelect).filter(`.${Classes.DATEPICKER_YEAR_SELECT}`).find("select"),
         };
     }
+});
+
+describe("<DatePicker> dropdowns when the displayed month is out of bounds", () => {
+    // the picker logs an error for an out-of-bounds value
+    beforeEach(() => {
+        vi.spyOn(console, "error").mockImplementation(vi.fn());
+    });
+    afterEach(() => {
+        cleanup();
+        vi.mocked(console.error).mockRestore();
+    });
+
+    function renderPicker(value: Date, minDate: Date, maxDate: Date) {
+        render(<DatePicker {...LOCALE_LOADER} maxDate={maxDate} minDate={minDate} value={value} />);
+    }
+
+    const getSelect = (name: RegExp) => screen.getByRole<HTMLSelectElement>("combobox", { name });
+
+    it("should show a year after maxDate as a disabled option", () => {
+        renderPicker(
+            new Date(9999, Months.SEPTEMBER, 30),
+            new Date(2010, Months.JANUARY, 1),
+            new Date(2020, Months.DECEMBER, 31),
+        );
+        expect(getSelect(/year/i).value).toBe("9999");
+        expect(getSelect(/year/i).selectedOptions[0].disabled).toBe(true);
+    });
+
+    it("should show a year before minDate as a disabled option", () => {
+        renderPicker(
+            new Date(2001, Months.SEPTEMBER, 30),
+            new Date(2010, Months.JANUARY, 1),
+            new Date(2020, Months.DECEMBER, 31),
+        );
+        expect(getSelect(/year/i).value).toBe("2001");
+        expect(getSelect(/year/i).selectedOptions[0].disabled).toBe(true);
+    });
+
+    it("should show a month outside a single-year range as a disabled option", () => {
+        renderPicker(
+            new Date(2015, Months.SEPTEMBER, 30),
+            new Date(2015, Months.MARCH, 1),
+            new Date(2015, Months.JUNE, 30),
+        );
+        expect(getSelect(/month/i).value).toBe(String(Months.SEPTEMBER));
+        expect(getSelect(/month/i).selectedOptions[0].disabled).toBe(true);
+    });
 });
