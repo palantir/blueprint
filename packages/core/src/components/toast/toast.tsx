@@ -99,7 +99,13 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>((props, ref) => {
             </span>
             <ButtonGroup variant="minimal">
                 {action && <AnchorButton {...action} intent={undefined} onClick={handleActionClick} />}
-                {isCloseButtonShown && <Button aria-label="Close" icon={<XIcon />} onClick={handleCloseClick} />}
+                {isCloseButtonShown && (
+                    <Button
+                        aria-label={props.closeButtonAriaLabel?.trim() || "Close"}
+                        icon={<XIcon />}
+                        onClick={handleCloseClick}
+                    />
+                )}
             </ButtonGroup>
         </div>
     );

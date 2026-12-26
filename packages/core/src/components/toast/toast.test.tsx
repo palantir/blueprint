@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { render, screen } from "@testing-library/react";
 import { mount, shallow } from "enzyme";
 
 import { assert, beforeEach, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
@@ -28,6 +29,17 @@ describe("<Toast>", () => {
         const { action, dismiss } = wrap(<Toast message="Hello World" />);
         assert.lengthOf(action, 0);
         assert.lengthOf(dismiss, 1);
+    });
+
+    it("uses the supplied close button label and falls back to Close", () => {
+        const { rerender } = render(<Toast message="Saved" />);
+        const button = screen.getByRole("button", { name: "Close" });
+
+        rerender(<Toast closeButtonAriaLabel="Cerrar" message="Saved" />);
+        expect(button).toHaveAccessibleName("Cerrar");
+
+        rerender(<Toast closeButtonAriaLabel="" message="Saved" />);
+        expect(button).toHaveAccessibleName("Close");
     });
 
     it("clicking dismiss button triggers onDismiss callback with `false`", () => {

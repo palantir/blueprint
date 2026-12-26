@@ -40,6 +40,13 @@ export interface DrawerProps extends OverlayableProps, BackdropProps, Props {
     children?: React.ReactNode;
 
     /**
+     * Accessible name for the close button. Falls back to "Close" if the label is blank.
+     *
+     * @default "Close"
+     */
+    closeButtonAriaLabel?: string;
+
+    /**
      * Name of a Blueprint UI icon (or an icon element) to render in the
      * drawer's header. Note that the header will only be rendered if `title` is
      * provided.
@@ -166,7 +173,7 @@ export class Drawer extends AbstractPureComponent<DrawerProps> {
         if (this.props.isCloseButtonShown !== false) {
             return (
                 <Button
-                    aria-label="Close"
+                    aria-label={this.props.closeButtonAriaLabel?.trim() || "Close"}
                     className={Classes.DIALOG_CLOSE_BUTTON}
                     icon={<XIcon size={IconSize.LARGE} />}
                     onClick={this.props.onClose}

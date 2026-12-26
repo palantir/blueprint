@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { waitFor } from "@testing-library/dom";
+import { waitFor, within } from "@testing-library/dom";
 import { createRoot, type Root } from "react-dom/client";
 
 import { expectPropValidationError } from "@blueprintjs/test-commons";
@@ -117,6 +117,14 @@ describe("OverlayToaster", () => {
                 assert.lengthOf(toaster.getToasts(), 1, "expected 1 toast");
                 assert.deepEqual(toaster.getToasts()[0].message, "two");
             });
+        });
+
+        it("show() updates the close button label for an existing toast", async () => {
+            const key = toaster.show({ closeButtonAriaLabel: "Fermer", message: "Saved", timeout: 0 });
+            const button = await within(containerElement).findByRole("button", { name: "Fermer" });
+
+            toaster.show({ closeButtonAriaLabel: "Cerrar", message: "Saved", timeout: 0 }, key);
+            await waitFor(() => expect(button).toHaveAccessibleName("Cerrar"));
         });
 
         it("show() updates existing toast in queue", async () => {

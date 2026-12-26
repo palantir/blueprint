@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { render, screen } from "@testing-library/react";
 import { mount, type ReactWrapper } from "enzyme";
 
 import { afterEach, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
@@ -241,6 +242,17 @@ describe("<Drawer>", () => {
 
             drawer.setProps({ isCloseButtonShown: false });
             expect(drawer.find(`.${Classes.DRAWER_HEADER}`).find(Button)).toHaveLength(0);
+        });
+
+        it("uses the supplied close button label and falls back to Close", () => {
+            const { rerender } = render(<Drawer isOpen={true} title="Settings" />);
+            const button = screen.getByRole("button", { name: "Close" });
+
+            rerender(<Drawer closeButtonAriaLabel="Fermer" isOpen={true} title="Settings" />);
+            expect(button).toHaveAccessibleName("Fermer");
+
+            rerender(<Drawer closeButtonAriaLabel=" " isOpen={true} title="Settings" />);
+            expect(button).toHaveAccessibleName("Close");
         });
 
         it("clicking close button triggers onClose", () => {
