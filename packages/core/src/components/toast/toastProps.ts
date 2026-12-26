@@ -26,6 +26,13 @@ export interface ToastProps extends Props, IntentProps {
      */
     action?: ActionProps & LinkProps;
 
+    /**
+     * Accessible name for the close button. Falls back to "Close" if the label is blank.
+     *
+     * @default "Close"
+     */
+    closeButtonAriaLabel?: string;
+
     /** Name of a Blueprint UI icon (or an icon element) to render before the message. */
     icon?: IconName | MaybeElement;
 
