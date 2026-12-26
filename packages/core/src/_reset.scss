@@ -4,16 +4,13 @@
 @import "common/variables";
 @import "common/mixins";
 
-// Apply a natural box layout model to all elements, but allow components to change as necessary
-html {
-  box-sizing: border-box;
-}
-
-// adjust box-sizing for every element ever
+// Apply a natural box layout model to all elements, but allow components to change as necessary.
+// Set the value directly: `box-sizing` is not inherited by default, so with `inherit` Chromium
+// restyles an element's children whenever any of its non-inherited styles change.
 *,
 *::before,
 *::after {
-  box-sizing: inherit;
+  box-sizing: border-box;
 }
 
 // Style resets on top of Normalize.css
