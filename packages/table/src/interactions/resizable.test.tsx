@@ -146,4 +146,31 @@ describe("Resizable", () => {
         expect(onResizeEnd.called).to.be.false;
         expect(onDoubleClick.called).to.be.true;
     });
+
+    it("reports the size including the latest drag movement", () => {
+        const onResizeEnd = sinon.spy();
+        const onSizeChanged = sinon.spy();
+
+        const { container } = render(
+            <Resizable
+                onLayoutLock={sinon.spy()}
+                onResizeEnd={onResizeEnd}
+                onSizeChanged={onSizeChanged}
+                orientation={Orientation.VERTICAL}
+                size={100}
+            >
+                <ResizableDiv />
+            </Resizable>,
+        );
+        const target = container.querySelector(`.${Classes.TABLE_RESIZE_HANDLE_TARGET}`)!;
+
+        fireEvent.mouseDown(target);
+        fireEvent.mouseMove(target, { clientX: 10 });
+        expect(onSizeChanged.lastCall.args[0]).to.equal(110);
+
+        // the pointer is released further along than the last mousemove
+        fireEvent.mouseUp(target, { clientX: 20 });
+        expect(onSizeChanged.lastCall.args[0]).to.equal(120);
+        expect(onResizeEnd.lastCall.args[0]).to.equal(120);
+    });
 });
