@@ -147,4 +147,22 @@ describe("<SegmentedControl>", () => {
         expect(listButton).not.toBeChecked();
         expect(gridButton).not.toBeChecked();
     });
+
+    it("should keep a tab stop when the first option is disabled and nothing is selected", async () => {
+        const user = userEvent.setup();
+        render(<SegmentedControl options={[{ disabled: true, value: "list" }, { value: "grid" }]} />);
+
+        await user.tab();
+
+        expect(screen.getByRole("radio", { name: "grid" })).toHaveFocus();
+    });
+
+    it("should keep a tab stop when the selected option is disabled", async () => {
+        const user = userEvent.setup();
+        render(<SegmentedControl options={OPTIONS} value="grid" />);
+
+        await user.tab();
+
+        expect(screen.getByRole("radio", { name: "List" })).toHaveFocus();
+    });
 });

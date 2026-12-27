@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: "[core] SegmentedControl: keep an enabled option in the tab order"
+  links:
+  - https://github.com/palantir/blueprint/pull/8595
