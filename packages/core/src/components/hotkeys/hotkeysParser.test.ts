@@ -248,5 +248,15 @@ describe("HotkeysParser", () => {
         it("refers to meta key as 'ctrl' on Linux and other platforms", () => {
             expect(normalizeKeyCombo("meta + s", "linux")).to.deep.equal(["ctrl", "s"]);
         });
+
+        it("resolves aliases regardless of casing", () => {
+            expect(normalizeKeyCombo("Mod + S", "Win32")).to.deep.equal(["ctrl", "S"]);
+            expect(normalizeKeyCombo("Cmd + Up", "Mac")).to.deep.equal(["cmd", "ArrowUp"]);
+            expect(normalizeKeyCombo("Meta + Return", "Mac")).to.deep.equal(["cmd", "enter"]);
+        });
+
+        it("keeps the casing of keys that are not aliases", () => {
+            expect(normalizeKeyCombo("Shift + Escape", "Mac")).to.deep.equal(["Shift", "Escape"]);
+        });
     });
 });
