@@ -41,6 +41,9 @@ export abstract class DateFnsLocalizedComponent<
     // N.B. this cannot be named `isMounted` because that conflicts with a React internal property.
     private isComponentMounted = false;
 
+    // locales load asynchronously and in any order, so remember which one was asked for last
+    private requestedLocale: string | Locale | undefined;
+
     // HACKHACK: type fix for setState which does not accept partial state objects in our version of
     // @types/react (v16.14.x)
     public setState<K extends keyof S>(
@@ -70,6 +73,7 @@ export abstract class DateFnsLocalizedComponent<
     }
 
     private async loadLocale(localeOrCode: string | Locale | undefined) {
+        this.requestedLocale = localeOrCode;
         if (localeOrCode === undefined) {
             return;
         } else if (this.state.locale?.code === localeOrCode) {
@@ -79,7 +83,7 @@ export abstract class DateFnsLocalizedComponent<
         if (typeof localeOrCode === "string") {
             const loader = this.props.dateFnsLocaleLoader ?? loadDateFnsLocale;
             const locale = await loader(localeOrCode);
-            if (this.isComponentMounted) {
+            if (this.isComponentMounted && this.requestedLocale === localeOrCode) {
                 this.setState({ locale });
             }
         } else {

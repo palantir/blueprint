@@ -15,7 +15,7 @@
  */
 
 import type { Locale } from "date-fns";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Utils } from "@blueprintjs/core";
 
@@ -55,10 +55,18 @@ export function useDateFnsLocale(
         typeof localeOrCode === "object" ? localeOrCode : undefined,
     );
 
+    // locales load asynchronously and in any order, so remember which one was asked for last
+    const requestedLocale = useRef(localeOrCode);
+
     useEffect(() => {
+        requestedLocale.current = localeOrCode;
         setLocale(prevLocale => {
             if (typeof localeOrCode === "string") {
-                dateFnsLocaleLoader(localeOrCode).then(setLocale);
+                dateFnsLocaleLoader(localeOrCode).then(loadedLocale => {
+                    if (requestedLocale.current === localeOrCode) {
+                        setLocale(loadedLocale);
+                    }
+                });
                 // keep the current locale for now, it will be updated async
                 return prevLocale;
             } else {
