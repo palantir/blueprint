@@ -131,9 +131,7 @@ export class ResizeHandle extends PureComponent<ResizeHandleProps, ResizeHandleS
         this.setState({ isDragging: false });
         this.props.onLayoutLock(false);
 
-        if (this.props.onResizeMove != null) {
-            this.props.onResizeMove(coords.offset[orientationIndex], coords.delta[orientationIndex]);
-        }
+        // no final onResizeMove here: DragEvents calls onDragMove with these coordinates just before onDragEnd
         if (this.props.onResizeEnd != null) {
             this.props.onResizeEnd(coords.offset[orientationIndex]);
         }

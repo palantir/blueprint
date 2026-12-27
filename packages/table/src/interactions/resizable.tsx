@@ -15,6 +15,7 @@
  */
 
 import { Children, cloneElement } from "react";
+import { flushSync } from "react-dom";
 
 import { AbstractPureComponent, type Props } from "@blueprintjs/core";
 
@@ -174,9 +175,12 @@ export class Resizable extends AbstractPureComponent<ResizableProps, ResizeableS
 
     private offsetSize(offset: number) {
         const unclampedSize = this.state.unclampedSize + offset;
-        this.setState({
-            size: Utils.clamp(unclampedSize, this.props.minSize, this.props.maxSize),
-            unclampedSize,
-        });
+        // apply immediately: our callers report `this.state.size` before React would flush a batched update
+        flushSync(() =>
+            this.setState({
+                size: Utils.clamp(unclampedSize, this.props.minSize, this.props.maxSize),
+                unclampedSize,
+            }),
+        );
     }
 }
