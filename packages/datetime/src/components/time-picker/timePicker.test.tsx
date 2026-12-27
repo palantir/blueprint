@@ -724,6 +724,24 @@ describe("<TimePicker>", () => {
             expect(hourInput.value).toBe("0");
         });
     });
+    it("should reformat the hour when useAmPm changes", async () => {
+        const { rerender } = render(<TimePicker defaultValue={createTimeObject(9, 30)} />);
+        const getHourInput = () => screen.getByLabelText<HTMLInputElement>(/^hours/);
+        // change the time, so that falling back to the default value would be noticed
+        for (let i = 0; i < 5; i++) {
+            fireEvent.keyDown(getHourInput(), { key: "ArrowUp" });
+        }
+        expect(getHourInput().value).toBe("14");
+
+        rerender(<TimePicker defaultValue={createTimeObject(9, 30)} useAmPm={true} />);
+
+        expect(getHourInput().value).toBe("2");
+        expect(screen.getByRole("combobox")).toHaveValue("pm");
+
+        rerender(<TimePicker defaultValue={createTimeObject(9, 30)} useAmPm={false} />);
+
+        expect(getHourInput().value).toBe("14");
+    });
 });
 
 function assertTimeIs(hours: string, minutes: string, seconds: string, milliseconds: string) {

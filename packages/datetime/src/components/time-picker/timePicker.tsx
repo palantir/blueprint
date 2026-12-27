@@ -145,6 +145,9 @@ export class TimePicker extends Component<TimePickerProps, TimePickerState> {
 
         if (shouldStateUpdate) {
             this.setState(this.getFullStateFromValue(value, this.props.useAmPm));
+        } else if (prevProps.useAmPm !== this.props.useAmPm) {
+            // only the hour format changed, so reformat the current time
+            this.setState(this.getFullStateFromValue(this.state.value, this.props.useAmPm));
         }
     }
 
