@@ -22,6 +22,7 @@ import {
     Boundary,
     Classes as CoreClasses,
     DISPLAYNAME_PREFIX,
+    FormGroup,
     InputGroup,
     Intent,
     type PopoverClickTargetHandlers,
@@ -32,6 +33,7 @@ import {
     setRef,
     Utils,
 } from "@blueprintjs/core";
+import { WarningSignIcon } from "@blueprintjs/icons";
 
 import { Classes, type DateRange, DateUtils, Errors, type NonNullDateRange } from "../../common";
 import { getDateFnsFormatter, getDateFnsParser, getDefaultDateFnsFormat } from "../../common/dateFnsFormatUtils";
@@ -119,6 +121,8 @@ export class DateRangeInput extends DateFnsLocalizedComponent<DateRangeInputProp
     public startInputElement: HTMLInputElement | null = null;
 
     public endInputElement: HTMLInputElement | null = null;
+
+    private inputErrorId = Utils.uniqueId("date-range-input-error");
 
     private handleStartInputRef = refHandler<HTMLInputElement, "startInputElement">(
         this,
@@ -274,24 +278,49 @@ export class DateRangeInput extends DateFnsLocalizedComponent<DateRangeInputProp
     private renderInputGroup = (boundary: Boundary) => {
         const inputProps = this.getInputProps(boundary);
         const handleInputEvent = boundary === Boundary.START ? this.handleStartInputEvent : this.handleEndInputEvent;
+        const errorMessage = this.getInputErrorMessage(boundary);
+        const isInvalid = errorMessage !== undefined;
+        const errorId = `${this.inputErrorId}-${boundary}`;
+        const describedBy = isInvalid
+            ? [inputProps?.["aria-describedby"], errorId].filter(Boolean).join(" ")
+            : inputProps?.["aria-describedby"];
+        const inputClasses = inputProps?.className?.split(/\s+/) ?? [];
 
         return (
-            <InputGroup
-                autoComplete="off"
-                disabled={inputProps?.disabled ?? this.props.disabled}
-                fill={this.props.fill}
-                {...inputProps}
-                intent={this.isInputInErrorState(boundary) ? Intent.DANGER : inputProps?.intent}
-                inputRef={this.getInputRef(boundary)}
-                onBlur={handleInputEvent}
-                onChange={handleInputEvent}
-                onClick={handleInputEvent}
-                onFocus={handleInputEvent}
-                onKeyDown={handleInputEvent}
-                onMouseDown={handleInputEvent}
-                placeholder={this.getInputPlaceholderString(boundary)}
-                value={this.getInputDisplayString(boundary)}
-            />
+            <FormGroup
+                className={classNames(Classes.DATE_RANGE_INPUT_FIELD, {
+                    [CoreClasses.FILL]: inputClasses.includes(CoreClasses.FILL),
+                    [CoreClasses.FIXED]: inputClasses.includes(CoreClasses.FIXED),
+                })}
+                fill={inputProps?.fill ?? this.props.fill}
+                helperText={
+                    isInvalid ? (
+                        <span id={errorId}>
+                            <WarningSignIcon aria-hidden={true} /> {errorMessage}
+                        </span>
+                    ) : undefined
+                }
+                intent={isInvalid ? Intent.DANGER : undefined}
+            >
+                <InputGroup
+                    autoComplete="off"
+                    disabled={inputProps?.disabled ?? this.props.disabled}
+                    fill={this.props.fill}
+                    {...inputProps}
+                    aria-describedby={describedBy}
+                    aria-invalid={isInvalid || inputProps?.["aria-invalid"]}
+                    intent={isInvalid ? Intent.DANGER : inputProps?.intent}
+                    inputRef={this.getInputRef(boundary)}
+                    onBlur={handleInputEvent}
+                    onChange={handleInputEvent}
+                    onClick={handleInputEvent}
+                    onFocus={handleInputEvent}
+                    onKeyDown={handleInputEvent}
+                    onMouseDown={handleInputEvent}
+                    placeholder={this.getInputPlaceholderString(boundary)}
+                    value={this.getInputDisplayString(boundary)}
+                />
+            </FormGroup>
         );
     };
 
@@ -958,20 +987,29 @@ export class DateRangeInput extends DateFnsLocalizedComponent<DateRangeInputProp
 
     private isInputEmpty = (inputString: string | undefined) => inputString == null || inputString.length === 0;
 
-    private isInputInErrorState = (boundary: Boundary) => {
+    private getInputErrorMessage = (boundary: Boundary): string | undefined => {
         const values = this.getStateKeysAndValuesForBoundary(boundary).values;
         const { isInputFocused, hoverString, inputString, selectedValue } = values;
-        if (hoverString != null || this.isInputEmpty(inputString)) {
+        if (hoverString != null || (isInputFocused && this.isInputEmpty(inputString))) {
             // don't show an error state while we're hovering over a valid date.
-            return false;
+            return undefined;
         }
 
-        const boundaryValue = isInputFocused ? this.parseDate(inputString) : selectedValue;
-        return (
-            boundaryValue != null &&
-            (!this.isDateValidAndInRange(boundaryValue) ||
-                this.doesEndBoundaryOverlapStartBoundary(boundaryValue, boundary))
-        );
+        // The input can still display an error message when refocused. parseDate treats these
+        // messages as null, so use the selected value until the user edits the text.
+        const isErrorMessage =
+            inputString === this.props.invalidDateMessage || inputString === this.props.outOfRangeMessage;
+        const boundaryValue = isInputFocused && !isErrorMessage ? this.parseDate(inputString) : selectedValue;
+        if (boundaryValue == null) {
+            return undefined;
+        } else if (!isValid(boundaryValue)) {
+            return this.props.invalidDateMessage;
+        } else if (!this.isDateValidAndInRange(boundaryValue)) {
+            return this.props.outOfRangeMessage;
+        } else if (this.doesEndBoundaryOverlapStartBoundary(boundaryValue, boundary)) {
+            return this.props.overlappingDatesMessage;
+        }
+        return undefined;
     };
 
     private isDateValidAndInRange = (date: Date | null): date is Date => {
