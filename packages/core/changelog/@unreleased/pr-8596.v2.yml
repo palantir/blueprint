@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: "[core] KeyComboTag: resolve key aliases regardless of casing"
+  links:
+  - https://github.com/palantir/blueprint/pull/8596
