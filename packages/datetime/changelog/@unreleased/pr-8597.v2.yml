@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: "[datetime] TimePicker: reformat the hour when useAmPm changes"
+  links:
+  - https://github.com/palantir/blueprint/pull/8597
