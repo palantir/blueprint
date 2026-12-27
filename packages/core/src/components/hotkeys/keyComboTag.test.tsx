@@ -50,4 +50,12 @@ describe("KeyCombo", () => {
         expect(icon).to.exist;
         expect(screen.getByText("left")).to.exist;
     });
+
+    it("should render capitalized aliases like their lowercase form", () => {
+        const { container } = render(<KeyComboTagInternal combo="Cmd+Up" platformOverride="Mac" />);
+
+        expect(container.querySelector('[data-icon="arrow-up"]')).to.exist;
+        expect(screen.getByText("cmd")).to.exist;
+        expect(screen.getByText("up")).to.exist;
+    });
 });

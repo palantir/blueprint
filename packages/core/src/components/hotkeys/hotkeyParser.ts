@@ -267,8 +267,11 @@ function isAltModifiedCharacter(key: string): boolean {
 export const normalizeKeyCombo = (combo: string, platformOverride: string | undefined): string[] => {
     const keys = combo.replace(/\s/g, "").split("+");
     return keys.map(key => {
-        const keyName = CONFIG_ALIASES[key] != null ? CONFIG_ALIASES[key] : key;
-        return keyName === "meta" ? (isMac(platformOverride) ? "cmd" : "ctrl") : keyName;
+        // aliases are case-insensitive, matching parseKeyCombo(); other keys keep the casing they were given
+        const lowerKey = key.toLowerCase();
+        const alias = CONFIG_ALIASES[lowerKey];
+        const keyName = alias != null && alias !== lowerKey ? alias : key;
+        return keyName.toLowerCase() === "meta" ? (isMac(platformOverride) ? "cmd" : "ctrl") : keyName;
     });
 };
 
