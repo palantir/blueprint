@@ -180,7 +180,9 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = forwardRef((pro
         [Classes.INLINE]: inline,
     });
 
-    const isAnySelected = options.some(option => selectedValue === option.value);
+    // "roving tabIndex" must land on an enabled option, otherwise the control cannot be reached by keyboard
+    const enabledOptions = options.filter(option => !option.disabled);
+    const tabbableValue = (enabledOptions.find(option => option.value === selectedValue) ?? enabledOptions[0])?.value;
     const buttonRole = (
         {
             /* eslint-disable sort-keys */
@@ -200,7 +202,7 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = forwardRef((pro
             className={classes}
             ref={mergeRefs(ref, outerRef)}
         >
-            {options.map((option, index) => {
+            {options.map(option => {
                 const isSelected = selectedValue === option.value;
                 return (
                     <SegmentedControlOption
@@ -220,10 +222,8 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = forwardRef((pro
                             ? {
                                   "aria-checked": isSelected,
                                   // "roving tabIndex" on a radiogroup: https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#kbd_roving_tabindex
-                                  // `!isAnySelected` accounts for case where no value is currently selected
-                                  // (passed value/defaultValue is not one of the values of the passed options.)
-                                  // In this case, set first item to be tabbable even though it's unselected.
-                                  tabIndex: isSelected || (index === 0 && !isAnySelected) ? 0 : -1,
+                                  // If no enabled option is selected, the first enabled option is tabbable instead.
+                                  tabIndex: option.value === tabbableValue ? 0 : -1,
                               }
                             : {
                                   "aria-pressed": isSelected,
