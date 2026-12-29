@@ -220,7 +220,10 @@ export class Tabs extends AbstractPureComponent<TabsProps, TabsState> {
     }
 
     public componentDidUpdate(prevProps: TabsProps, prevState: TabsState) {
-        if (this.state.selectedTabId !== prevState.selectedTabId) {
+        if (this.props.animate !== prevProps.animate) {
+            // the indicator element was just added or removed, so put it in place without a transition
+            this.moveSelectionIndicator(false);
+        } else if (this.state.selectedTabId !== prevState.selectedTabId) {
             this.moveSelectionIndicator();
         } else if (prevState.selectedTabId != null) {
             // comparing React nodes is difficult to do with simple logic, so
@@ -230,7 +233,11 @@ export class Tabs extends AbstractPureComponent<TabsProps, TabsState> {
                 this.getTabChildrenProps(),
                 Utils.shallowCompareKeys,
             );
-            if (didChildrenChange) {
+            // these props change the size or position of the selected tab
+            const didLayoutChange = !Utils.shallowCompareKeys(prevProps, this.props, {
+                include: ["fill", "large", "size", "vertical"],
+            });
+            if (didChildrenChange || didLayoutChange) {
                 this.moveSelectionIndicator();
             }
         }
