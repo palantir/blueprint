@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: "[core] Tabs: update the indicator when layout props change"
+  links:
+  - https://github.com/palantir/blueprint/pull/8600

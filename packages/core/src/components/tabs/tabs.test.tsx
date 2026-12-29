@@ -14,6 +14,7 @@
  */
 
 import { waitFor } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { mount, type ReactWrapper } from "enzyme";
 import { act } from "react";
 
@@ -294,6 +295,62 @@ describe("<Tabs>", () => {
         const tabIdsWithoutLastTab = TAB_IDS.slice(0, lastTabIndex - 1);
         wrapper.setProps({ children: getTabsContents(tabIdsWithoutLastTab) });
         assertIndicatorPosition(wrapper, "first");
+    });
+
+    describe("when a prop which affects the layout of tabs changes", () => {
+        let width = 0;
+        let offsetTop = 0;
+
+        beforeEach(() => {
+            width = 50;
+            offsetTop = 0;
+            // jsdom does not compute layout
+            vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(() => width);
+            vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(() => offsetTop);
+        });
+
+        afterEach(() => vi.restoreAllMocks());
+
+        const getIndicator = (container: HTMLElement) =>
+            container.querySelector<HTMLElement>(`.${Classes.TAB_INDICATOR_WRAPPER}`)!;
+
+        const renderTabs = (props: Partial<TabsProps>) => (
+            <Tabs id={ID} {...props}>
+                <Tab id="first" title="first" />
+                <Tab id="second" title="second" />
+            </Tabs>
+        );
+
+        const layoutProps: Array<Partial<TabsProps>> = [
+            { fill: true },
+            { large: true },
+            { size: "large" },
+            { vertical: true },
+        ];
+
+        for (const props of layoutProps) {
+            it(`updates indicator when ${Object.keys(props)[0]} changes`, () => {
+                const { container, rerender } = render(renderTabs({ defaultSelectedTabId: "second" }));
+                expect(getIndicator(container).style.width).toBe("50px");
+
+                width = 80;
+                offsetTop = 30;
+                rerender(renderTabs({ defaultSelectedTabId: "second", ...props }));
+
+                expect(getIndicator(container).style.width).toBe("80px");
+                expect(getIndicator(container).style.transform).toContain("translateY(30px)");
+            });
+        }
+
+        it("places indicator without a transition when animate is turned on", () => {
+            const { container, rerender } = render(renderTabs({ animate: false }));
+            expect(getIndicator(container)).toBeNull();
+
+            rerender(renderTabs({ animate: true }));
+
+            expect(getIndicator(container).style.width).toBe("50px");
+            expect(getIndicator(container).style.transition).toContain("none");
+        });
     });
 
     describe("when state is managed internally", () => {
