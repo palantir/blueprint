@@ -33,6 +33,7 @@ export const PopoverTarget = forwardRef<HTMLElement, PopoverTargetProps>((props,
         renderTarget = undefined,
         targetProps,
         targetTagName = "span",
+        usePortal = true,
     } = props;
 
     const tagName = fill ? "div" : targetTagName;
@@ -76,6 +77,24 @@ export const PopoverTarget = forwardRef<HTMLElement, PopoverTargetProps>((props,
         event.currentTarget.click();
     }, []);
 
+    const handleHoverKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+        if (event.key !== "Tab" || event.shiftKey || event.defaultPrevented || !isOpen) {
+            return;
+        }
+
+        // Portaled content isn't next to the target in the document's tab order.
+        const popup = floatingData.refs.floating.current;
+        if (popup != null) {
+            for (const element of Utils.getFocusableElements(popup)) {
+                element.focus();
+                if (element.ownerDocument.activeElement === element) {
+                    event.preventDefault();
+                    break;
+                }
+            }
+        }
+    };
+
     const targetEventHandlers: PopoverHoverTargetHandlers | PopoverClickTargetHandlers = isHoverInteractionKind
         ? {
               onBlur: handleTargetBlur,
@@ -112,6 +131,9 @@ export const PopoverTarget = forwardRef<HTMLElement, PopoverTargetProps>((props,
         }),
         ref,
         ...targetEventHandlers,
+        ...(interactionKind === PopoverInteractionKind.HOVER && usePortal && openOnTargetFocus
+            ? { onKeyDown: handleHoverKeyDown }
+            : {}),
     } satisfies React.HTMLProps<HTMLElement>;
     const childTargetProps = {
         "aria-expanded": isHoverInteractionKind ? undefined : isOpen,

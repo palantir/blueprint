@@ -448,6 +448,7 @@ export interface PopoverTargetProps
         | "renderTarget"
         | "targetProps"
         | "targetTagName"
+        | "usePortal"
     > {
     className?: string;
     floatingData: ReturnType<typeof usePopover>;
