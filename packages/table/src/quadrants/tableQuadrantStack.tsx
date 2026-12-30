@@ -171,6 +171,7 @@ interface TableQuadrantStackProps extends Props {
         resizeHandler: (verticalGuides: number[] | null) => void,
         reorderingHandler: (oldIndex: number, newIndex: number, length: number) => void,
         showFrozenColumnsOnly?: boolean,
+        unfrozenColumnsOnly?: boolean,
     ) => React.JSX.Element | undefined;
 
     /**
@@ -245,6 +246,16 @@ interface TableQuadrantStackProps extends Props {
      * custom renderers which may affect quadrant layout measurements.
      */
     didHeadersMount: boolean;
+
+    /**
+     * Opt-in unified header mode: renders the unfrozen header fragment once as a sticky layer
+     * inside the MAIN quadrant's scroll container and the frozen fragment (if any) as a second
+     * sticky fragment in the TOP_LEFT quadrant, instead of duplicating the full header in every
+     * quadrant. See `TableQuadrant`'s `unifiedHeaderEnabled` prop.
+     *
+     * @default false
+     */
+    unifiedHeaderEnabled?: boolean;
 
     /**
      * If `false`, hides the column headers. Affects the layout
@@ -324,6 +335,10 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
     // cancel function for the debounced view sync handler
     private cancelPendingViewSync?: () => void;
 
+    // cancel function for the pending animation-frame coalescing the scroll-offset
+    // sync of the dependent (TOP / LEFT) quadrants
+    private cancelPendingScrollOffsetSync?: () => void;
+
     private cache: TableQuadrantStackCache;
 
     // Public
@@ -396,10 +411,12 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
     }
 
     public render() {
-        const { grid, enableRowHeader, bodyRenderer, throttleScrolling, enableColumnHeader } = this.props;
+        const { grid, enableRowHeader, bodyRenderer, throttleScrolling, enableColumnHeader, unifiedHeaderEnabled } =
+            this.props;
+        const { numFrozenColumns } = this.props;
 
         // use the more generic "scroll" event for the main quadrant to capture
-        // *both* scrollbar interactions and trackpad/mousewheel gestures.
+        // *both* scrollbar interactions and trackpad/mouse wheel gestures.
         const onMainQuadrantScroll = throttleScrolling
             ? this.throttledHandleMainQuadrantScroll
             : this.handleMainQuadrantScroll;
@@ -410,7 +427,9 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
             enableColumnHeader,
             enableRowHeader,
             grid,
+            numFrozenColumns,
             onWheel,
+            unifiedHeaderEnabled,
         };
 
         const shouldRenderLeftQuadrants = this.shouldRenderLeftQuadrants();
@@ -517,7 +536,7 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
 
     // Column header
 
-    private renderMainQuadrantColumnHeader = (showFrozenColumnsOnly: boolean) => {
+    private renderMainQuadrantColumnHeader = (showFrozenColumnsOnly: boolean, unfrozenColumnsOnly?: boolean) => {
         const refHandler = this.quadrantRefHandlers[QuadrantType.MAIN].columnHeader;
         const resizeHandler = this.handleColumnResizeGuideMain;
         const reorderingHandler = this.handleColumnsReordering;
@@ -526,7 +545,13 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
             return undefined;
         }
 
-        return this.props.columnHeaderRenderer?.(refHandler, resizeHandler, reorderingHandler, showFrozenColumnsOnly);
+        return this.props.columnHeaderRenderer?.(
+            refHandler,
+            resizeHandler,
+            reorderingHandler,
+            showFrozenColumnsOnly,
+            unfrozenColumnsOnly,
+        );
     };
 
     private renderTopQuadrantColumnHeader = (showFrozenColumnsOnly: boolean) => {
@@ -952,10 +977,31 @@ export class TableQuadrantStack extends AbstractComponent<TableQuadrantStackProp
     };
 
     private handleScrollOffsetChange = (scrollKey: "scrollLeft" | "scrollTop", offset: number) => {
+        // always update the cache synchronously, so that subsequent wheel/scroll
+        // events (and guide-adjustment helpers) read the latest offsets.
         this.cache.setScrollOffset(scrollKey, offset);
+        if (this.props.throttleScrolling === false) {
+            // synchronous mode (used by unit tests): update dependent quadrants immediately.
+            this.syncDependentQuadrantScrollOffset(scrollKey);
+            return;
+        }
+        // Coalesce the layout-triggering scroll-offset writes of the dependent quadrants into
+        // a single animation frame: multiple wheel/scroll events within the same frame pay for
+        // only one sync, applied just before the next paint. The cache was already updated
+        // above, so the deferred writes apply the latest offsets for each quadrant.
+        if (this.cancelPendingScrollOffsetSync == null) {
+            this.cancelPendingScrollOffsetSync = this.requestAnimationFrame(() => {
+                this.cancelPendingScrollOffsetSync = undefined;
+                this.maybeSetQuadrantScrollOffset(QuadrantType.TOP, "scrollLeft");
+                this.maybeSetQuadrantScrollOffset(QuadrantType.LEFT, "scrollTop");
+            });
+        }
+    };
+
+    private syncDependentQuadrantScrollOffset(scrollKey: "scrollLeft" | "scrollTop") {
         const dependentQuadrantType = scrollKey === "scrollLeft" ? QuadrantType.TOP : QuadrantType.LEFT;
         this.maybeSetQuadrantScrollOffset(dependentQuadrantType, scrollKey);
-    };
+    }
 
     // this function is named 'update' instead of 'set', because a 'set'
     // function typically takes the new value as a parameter. we avoid that to

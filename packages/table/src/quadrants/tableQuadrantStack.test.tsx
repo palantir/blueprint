@@ -16,7 +16,7 @@
 
 import { render } from "@testing-library/react";
 import { mount } from "enzyme";
-import { act } from "react";
+import { act, createRef } from "react";
 import * as TestUtils from "react-dom/test-utils";
 import sinon from "sinon";
 
@@ -95,6 +95,66 @@ describe("TableQuadrantStack", () => {
         expect(isMainQuadrantChild(rowHeaderRef)).to.be.true;
         expect(isMainQuadrantChild(columnHeaderRef)).to.be.true;
         expect(isMainQuadrantChild(scrollContainerRef)).to.be.true;
+    });
+
+    describe("unified header", () => {
+        const UH_CONTAINER_WIDTH = GRID_WIDTH - 1;
+        const UH_CONTAINER_HEIGHT = GRID_HEIGHT - 1;
+        const HEADER_MARKER_CLASS = "unified-test-header-marker";
+
+        const renderStack = (unifiedHeaderEnabled: boolean) => {
+            return render(
+                <div style={{ height: UH_CONTAINER_HEIGHT, width: UH_CONTAINER_WIDTH }}>
+                    <TableQuadrantStack
+                        grid={grid}
+                        bodyRenderer={renderGridBody()}
+                        columnHeaderRenderer={() => <div className={HEADER_MARKER_CLASS} />}
+                        throttleScrolling={false}
+                        unifiedHeaderEnabled={unifiedHeaderEnabled}
+                    />
+                </div>,
+            ).container;
+        };
+
+        it("renders one column header per quadrant by default", () => {
+            const container = renderStack(false);
+            const headers = container.querySelectorAll(`.${HEADER_MARKER_CLASS}`);
+            expect(headers.length).to.equal(4);
+        });
+
+        it("renders exactly one column header in unified mode, pinned in the MAIN quadrant", () => {
+            const container = renderStack(true);
+            const headers = container.querySelectorAll(`.${HEADER_MARKER_CLASS}`);
+            expect(headers.length).to.equal(1);
+
+            // the single header lives inside the MAIN quadrant, in a sticky-positioned
+            // top container, inside the MAIN quadrant's scroll container
+            const header = headers[0];
+            const topContainer = header.closest(`.${Classes.TABLE_TOP_CONTAINER}`)!;
+            expect(topContainer.classList.contains(Classes.TABLE_UNIFIED_HEADER)).to.be.true;
+            expect(header.closest(`.${Classes.TABLE_QUADRANT_MAIN} .${Classes.TABLE_QUADRANT_SCROLL_CONTAINER}`)).not.to
+                .be.null;
+        });
+
+        it("keeps rendering frozen body sections for the TOP quadrant in unified mode", () => {
+            const bodyRendererSpy = renderGridBody();
+            render(
+                <div style={{ height: UH_CONTAINER_HEIGHT, width: UH_CONTAINER_WIDTH }}>
+                    <TableQuadrantStack
+                        grid={grid}
+                        bodyRenderer={bodyRendererSpy}
+                        columnHeaderRenderer={() => <div className={HEADER_MARKER_CLASS} />}
+                        throttleScrolling={false}
+                        unifiedHeaderEnabled={true}
+                    />
+                </div>,
+            );
+            // the TOP quadrant still renders its frozen-rows body section, only the duplicated
+            // column header is dropped
+            const topBodyCall = bodyRendererSpy.getCalls().find(call => call.args[0] === QuadrantType.TOP);
+            expect(topBodyCall).not.to.be.undefined;
+            expect(topBodyCall!.args[1]).to.equal(true); // showFrozenRowsOnly
+        });
     });
 
     it("on row resize, doesn't throw an error if handleRowResizeGuide not provided", () => {
@@ -688,6 +748,129 @@ describe("TableQuadrantStack", () => {
         function findQuadrantScrollContainer(element: HTMLElement, quadrantType: QuadrantType) {
             const quadrantClass = getQuadrantCssClass(quadrantType);
             return element.querySelector<HTMLElement>(`.${quadrantClass} .${Classes.TABLE_QUADRANT_SCROLL_CONTAINER}`)!;
+        }
+
+        function getQuadrantCssClass(quadrantType: QuadrantType) {
+            switch (quadrantType) {
+                case QuadrantType.MAIN:
+                    return Classes.TABLE_QUADRANT_MAIN;
+                case QuadrantType.TOP:
+                    return Classes.TABLE_QUADRANT_TOP;
+                case QuadrantType.LEFT:
+                    return Classes.TABLE_QUADRANT_LEFT;
+                case QuadrantType.TOP_LEFT:
+                    return Classes.TABLE_QUADRANT_TOP_LEFT;
+                default:
+                    return undefined;
+            }
+        }
+    });
+
+    describe("Scroll sync coalescing (requestAnimationFrame)", () => {
+        const CONTAINER_WIDTH = GRID_WIDTH - 1;
+        const CONTAINER_HEIGHT = GRID_HEIGHT - 1;
+
+        let container: HTMLElement;
+        let mainScrollContainer: HTMLElement;
+        let leftScrollContainer: HTMLElement;
+        let topScrollContainer: HTMLElement;
+        let frameCallbacks: Array<() => void>;
+        let maybeSetQuadrantScrollOffsetSpy: sinon.SinonSpy;
+        let originalRequestAnimationFrame: typeof window.requestAnimationFrame;
+        let stackRef: React.RefObject<TableQuadrantStack>;
+
+        beforeEach(() => {
+            frameCallbacks = [];
+            stackRef = createRef<TableQuadrantStack>();
+            container = render(
+                <div style={{ height: CONTAINER_HEIGHT, width: CONTAINER_WIDTH }}>
+                    <TableQuadrantStack
+                        grid={grid}
+                        bodyRenderer={renderGridBody()}
+                        ref={stackRef}
+                        throttleScrolling={true}
+                    />
+                </div>,
+            ).container;
+            const scrollContainers = findScrollContainers();
+            mainScrollContainer = scrollContainers.mainScrollContainer;
+            leftScrollContainer = scrollContainers.leftScrollContainer;
+            topScrollContainer = scrollContainers.topScrollContainer;
+
+            // replace the global rAF with a manual frame queue, so we can control frame
+            // boundaries (the wheel/scroll handlers themselves are rAF-throttled too)
+            originalRequestAnimationFrame = window.requestAnimationFrame;
+            window.requestAnimationFrame = ((callback: () => void) => {
+                frameCallbacks.push(callback);
+                return frameCallbacks.length;
+            }) as unknown as typeof window.requestAnimationFrame;
+            maybeSetQuadrantScrollOffsetSpy = sinon.spy(stackRef.current! as any, "maybeSetQuadrantScrollOffset");
+        });
+
+        afterEach(() => {
+            window.requestAnimationFrame = originalRequestAnimationFrame;
+            maybeSetQuadrantScrollOffsetSpy.restore();
+        });
+
+        it("coalesces multiple wheel events within one frame into a single dependent-quadrant sync", () => {
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+
+            // frame 1: the throttled wheel handler runs once and schedules one coalesced sync
+            flushFrame();
+            // frame 2: the coalesced sync runs
+            flushFrame();
+
+            const dependentSyncCalls = maybeSetQuadrantScrollOffsetSpy
+                .getCalls()
+                .filter(call => call.args[0] === QuadrantType.TOP);
+            expect(dependentSyncCalls.length).to.equal(1);
+        });
+
+        it("applies the latest scroll offsets to dependent quadrants after each frame", () => {
+            // one wheel gesture per frame (the throttled handler runs once per frame);
+            // after each frame the dependent quadrants must land on the latest offsets
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+            flushFrame();
+            flushFrame();
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+            flushFrame();
+            flushFrame();
+            act(() => {
+                TestUtils.Simulate.wheel(mainScrollContainer, { deltaX: 1, deltaY: 1 });
+            });
+            flushFrame();
+            flushFrame();
+
+            expect(topScrollContainer.scrollLeft).to.equal(3);
+            expect(leftScrollContainer.scrollTop).to.equal(3);
+        });
+
+        function flushFrame() {
+            act(() => {
+                const callbacks = frameCallbacks;
+                frameCallbacks = [];
+                callbacks.forEach(callback => callback());
+            });
+        }
+
+        function findScrollContainers() {
+            const find = (quadrantType: QuadrantType) =>
+                container.querySelector<HTMLElement>(
+                    `.${getQuadrantCssClass(quadrantType)} .${Classes.TABLE_QUADRANT_SCROLL_CONTAINER}`,
+                )!;
+            return {
+                leftScrollContainer: find(QuadrantType.LEFT),
+                mainScrollContainer: find(QuadrantType.MAIN),
+                topScrollContainer: find(QuadrantType.TOP),
+            };
         }
 
         function getQuadrantCssClass(quadrantType: QuadrantType) {
