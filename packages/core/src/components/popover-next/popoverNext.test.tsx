@@ -521,6 +521,64 @@ describe("<PopoverNext>", () => {
                 });
             });
 
+            it.each([true, false])(
+                "tabs into hover content rendered in a portal (enforceFocus=%s)",
+                async enforceFocus => {
+                    const user = userEvent.setup();
+                    render(
+                        <>
+                            <PopoverNext
+                                content={
+                                    <>
+                                        <button disabled={true}>Unavailable</button>
+                                        <button>First</button>
+                                        <button>Second</button>
+                                    </>
+                                }
+                                enforceFocus={enforceFocus}
+                                hoverOpenDelay={0}
+                                hoverCloseDelay={0}
+                                interactionKind="hover"
+                            >
+                                <Button text="target" />
+                            </PopoverNext>
+                            <button>After</button>
+                        </>,
+                    );
+
+                    await user.tab();
+                    const first = await screen.findByText("First");
+                    expect(screen.getByText("target").closest("button")).toHaveFocus();
+                    await user.tab();
+                    expect(first).toHaveFocus();
+                    await user.tab();
+                    expect(screen.getByText("Second")).toHaveFocus();
+                },
+            );
+
+            it("keeps the natural tab order for non-interactive hover content", async () => {
+                const user = userEvent.setup();
+                render(
+                    <>
+                        <Button text="Before" />
+                        <PopoverNext content="Details" interactionKind="hover" enforceFocus={false} hoverOpenDelay={0}>
+                            <Button text="target" />
+                        </PopoverNext>
+                        <Button text="After" />
+                    </>,
+                );
+
+                await user.tab();
+                await user.tab();
+                await screen.findByText("Details");
+                await user.tab({ shift: true });
+                expect(screen.getByRole("button", { name: "Before" })).toHaveFocus();
+                await user.tab();
+                await screen.findByText("Details");
+                await user.tab();
+                expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
+            });
+
             it("opens popover on target focus when interactionKind is HOVER_TARGET_ONLY", async () => {
                 render(
                     <PopoverNext content="content" interactionKind="hover-target" enforceFocus={false}>
