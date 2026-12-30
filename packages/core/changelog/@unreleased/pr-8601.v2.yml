@@ -1,0 +1,5 @@
+type: fix
+fix:
+  description: Allow Tab to move from a PopoverNext hover target to the first focusable control in its portaled content.
+  links:
+  - https://github.com/palantir/blueprint/pull/8601
