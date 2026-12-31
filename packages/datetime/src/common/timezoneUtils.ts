@@ -82,29 +82,25 @@ export function getDateObjectFromIsoString(
     return convertLocalDateToTimezoneTime(date, timezone);
 }
 /**
- * Converts a date in local timezone to represent better the passed through timezone
- * representation for the user, meaning if 8 AM local time is currently the date, and local time is Oslo
- * and the user has a default of UTC in selection, the new date should represent 7 AM.
+ * Returns the wall time to display in the selected timezone. The input Date already
+ * represents an instant. Reconstructing it from local fields would lose the distinction
+ * between the two occurrences of the same hour when daylight saving time ends.
  *
- * @param date the current existing date object
- * @param newTimezone the new timezone that we need to update the date to represent
- * @returns The date converted to match the new timezone
+ * @param date The instant to display.
+ * @param newTimezone The timezone selected by the user.
+ * @returns A Date whose local fields show the time in the selected timezone.
  */
 export function convertLocalDateToTimezoneTime(date: Date, newTimezone: string) {
-    const nowUtc = zonedTimeToUtc(date, getCurrentTimezone());
-    return utcToZonedTime(nowUtc, newTimezone);
+    return utcToZonedTime(date, newTimezone);
 }
 
 /**
- * Converts a date to match a new timezone selection. The date is the internal local time
- * representation for the user, meaning if 8 AM local time is currently selected, and local time is Oslo
- * and the user switches timezone to UTC, the new date should represent 9 AM in Oslo time.
+ * Interprets the input's local date and time fields in the selected timezone.
  *
- * @param date the current existing date object
- * @param newTimezone the new timezone that the date should be converted to represent
- * @returns The date converted to match the new timezone
+ * @param date The wall time entered by the user.
+ * @param newTimezone The timezone selected by the user.
+ * @returns The corresponding instant, without rebuilding it from local fields.
  */
 export function convertDateToLocalEquivalentOfTimezoneTime(date: Date, newTimezone: string) {
-    const nowUtc = zonedTimeToUtc(date, newTimezone);
-    return utcToZonedTime(nowUtc, getCurrentTimezone());
+    return zonedTimeToUtc(date, newTimezone);
 }
