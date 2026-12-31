@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { mount, type ReactWrapper } from "enzyme";
-import { act } from "react";
 import * as sinon from "sinon";
 
 import { InputGroup, MenuItem, PopoverNext, type PopoverProps } from "@blueprintjs/core";
-import { afterEach, beforeEach, describe, expect, it } from "@blueprintjs/test-commons/vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
 import { unmountWrappers } from "@blueprintjs/test-commons/vitest-utils";
 
 import { type Film, renderFilm, TOP_100_FILMS } from "../../__examples__";
@@ -211,6 +212,99 @@ describe("Suggest", () => {
     });
 
     describe("closeOnSelect", () => {
+        function renderSuggest(props: Partial<SuggestProps<Film>> = {}) {
+            const user = userEvent.setup();
+            render(
+                <>
+                    <button>Previous</button>
+                    <Suggest
+                        inputValueRenderer={inputValueRenderer}
+                        itemRenderer={renderFilm}
+                        items={TOP_100_FILMS.slice(0, 2)}
+                        onItemSelect={handlers.onItemSelect}
+                        {...props}
+                    />
+                    <button>Next</button>
+                </>,
+            );
+            return { input: screen.getByRole("combobox"), user };
+        }
+
+        it("tabs to the next field after clicking an item", async () => {
+            const { input, user } = renderSuggest();
+            await user.click(input);
+            await user.click(screen.getByText(TOP_100_FILMS[1].title, { exact: false }));
+
+            expect(input).toHaveValue(TOP_100_FILMS[1].title);
+            expect(input).toHaveAttribute("aria-expanded", "false");
+            expect(input).toHaveFocus();
+            await user.tab();
+            expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+        });
+
+        it("tabs back to the previous field after keyboard selection", async () => {
+            const { input, user } = renderSuggest();
+            await user.click(input);
+            await user.keyboard("{ArrowDown}{Enter}");
+
+            expect(input).toHaveValue(TOP_100_FILMS[1].title);
+            expect(input).toHaveAttribute("aria-expanded", "false");
+            expect(input).toHaveFocus();
+            await user.tab({ shift: true });
+            expect(screen.getByRole("button", { name: "Previous" })).toHaveFocus();
+        });
+
+        it.each(["click", "ArrowDown"])("reopens the focused input on %s", async interaction => {
+            const { input, user } = renderSuggest();
+            await user.click(input);
+            await user.keyboard("{Enter}");
+            expect(input).toHaveAttribute("aria-expanded", "false");
+            expect(input).toHaveFocus();
+
+            if (interaction === "click") {
+                await user.click(input);
+            } else {
+                await user.keyboard("{ArrowDown}");
+            }
+            expect(input).toHaveAttribute("aria-expanded", "true");
+            expect(handlers.onItemSelect.callCount).toBe(1);
+        });
+
+        it("preserves the first edit after selection with resetOnClose", async () => {
+            const { input, user } = renderSuggest({ resetOnClose: true });
+            await user.click(input);
+            await user.keyboard("{Enter}");
+            await user.keyboard("{Control>}a{/Control}a");
+
+            expect(input).toHaveValue("a");
+            expect(input).toHaveAttribute("aria-expanded", "true");
+            expect(handlers.onItemSelect.callCount).toBe(1);
+        });
+
+        it("keeps the new query's active item when the previous close transition ends", async () => {
+            const transitionDuration = 100;
+            const { input, user } = renderSuggest({
+                itemPredicate: filterByYear,
+                popoverProps: { transitionDuration },
+            });
+            await user.click(input);
+
+            vi.useFakeTimers();
+            try {
+                fireEvent.click(screen.getByText(TOP_100_FILMS[0].title, { exact: false }));
+                fireEvent.change(input, { target: { value: TOP_100_FILMS[1].year.toString() } });
+                act(() => {
+                    vi.advanceTimersByTime(transitionDuration);
+                });
+            } finally {
+                vi.useRealTimers();
+            }
+
+            await user.keyboard("{Enter}");
+            expect(input).toHaveValue(TOP_100_FILMS[1].title);
+            expect(handlers.onItemSelect.callCount).toBe(2);
+        });
+
         it("clicking an item closes the popover if closeOnSelect=true", () => {
             const ITEM_INDEX = 4;
             const wrapper = suggest(); // closeOnSelect=true by default
