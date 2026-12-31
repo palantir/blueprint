@@ -38,6 +38,7 @@ import { QueryList, type QueryListRendererProps } from "../query-list/queryList"
 export interface SuggestProps<T> extends ListItemsProps<T>, Omit<SelectPopoverProps, "popoverTargetProps"> {
     /**
      * Whether the popover should close after selecting an item.
+     * Focus stays on the input so Tab moves to the next field.
      *
      * @default true
      */
@@ -143,6 +144,10 @@ export class Suggest<T> extends AbstractPureComponent<SuggestProps<T>, SuggestSt
 
     private queryList: QueryList<T> | null = null;
 
+    private cancelSelectText?: () => void;
+
+    private isOpeningFromChange = false;
+
     private handleInputRef: React.Ref<HTMLInputElement> = refHandler(
         this,
         "inputElement",
@@ -187,11 +192,13 @@ export class Suggest<T> extends AbstractPureComponent<SuggestProps<T>, SuggestSt
             // just closed, likely by keyboard interaction
             // wait until the transition ends so there isn't a flash of content in the popover
             const timeout = this.props.popoverProps?.transitionDuration ?? DEFAULT_POPOVER_TRANSITION_DURATION;
-            setTimeout(() => this.maybeResetActiveItemToSelectedItem(), timeout);
+            this.setTimeout(() => this.maybeResetActiveItemToSelectedItem(), timeout);
         }
 
-        if (this.state.isOpen && !prevState.isOpen && this.queryList != null) {
-            this.queryList.scrollActiveItemIntoView();
+        if (this.state.isOpen && !prevState.isOpen) {
+            // A pending reset from the previous close would overwrite the new query's active item.
+            this.clearTimeouts();
+            this.queryList?.scrollActiveItemIntoView();
         }
     }
 
@@ -270,7 +277,8 @@ export class Suggest<T> extends AbstractPureComponent<SuggestProps<T>, SuggestSt
                     className={classNames(targetProps.className, inputProps.className)}
                     fill={fill}
                     inputRef={mergeRefs(this.handleInputRef, ref)}
-                    onChange={listProps.handleQueryChange}
+                    onChange={this.getTargetChangeHandler(listProps.handleQueryChange)}
+                    onClick={this.getTargetClickHandler(inputProps.onClick ?? targetProps.onClick)}
                     onFocus={this.handleInputFocus}
                     onKeyDown={this.getTargetKeyDownHandler(handleKeyDown)}
                     onKeyUp={this.getTargetKeyUpHandler(handleKeyUp)}
@@ -283,33 +291,34 @@ export class Suggest<T> extends AbstractPureComponent<SuggestProps<T>, SuggestSt
 
     private selectText = () => {
         // wait until the input is properly focused to select the text inside of it
-        this.requestAnimationFrame(() => {
+        this.cancelSelectText?.();
+        this.cancelSelectText = this.requestAnimationFrame(() => {
             this.inputElement?.setSelectionRange(0, this.inputElement.value.length);
         });
     };
 
-    private handleInputFocus = (event: React.FocusEvent<HTMLInputElement>) => {
-        this.selectText();
-
-        // TODO can we leverage Popover.openOnTargetFocus for this?
-        if (!this.props.openOnKeyDown) {
+    // After selection the input is still focused, so clicking or editing it won't fire another focus event.
+    private maybeOpenPopover(trigger: "change" | "click" | "focus") {
+        if (!this.state.isOpen && !this.props.openOnKeyDown) {
+            this.isOpeningFromChange = trigger === "change";
+            if (trigger === "click") {
+                this.selectText();
+            }
             this.setState({ isOpen: true });
         }
+    }
 
+    private handleInputFocus = (event: React.FocusEvent<HTMLInputElement>) => {
+        this.selectText();
+        this.maybeOpenPopover("focus");
         this.props.inputProps?.onFocus?.(event);
     };
 
     private handleItemSelect = (item: T, event?: React.SyntheticEvent<HTMLElement>) => {
-        let nextOpenState: boolean;
-
-        if (!this.props.closeOnSelect) {
-            this.inputElement?.focus();
-            this.selectText();
-            nextOpenState = true;
-        } else {
-            this.inputElement?.blur();
-            nextOpenState = false;
-        }
+        // Restore focus before closing so Tab continues from the input, even after a pointer selection.
+        this.inputElement?.focus();
+        this.selectText();
+        const nextOpenState = !this.props.closeOnSelect;
 
         // the internal state should only change when uncontrolled.
         if (this.props.selectedItem === undefined) {
@@ -351,9 +360,11 @@ export class Suggest<T> extends AbstractPureComponent<SuggestProps<T>, SuggestSt
     private handlePopoverOpening = (node: HTMLElement) => {
         // reset query before opening instead of when closing to prevent flash of unfiltered items.
         // this is a limitation of the interactions between QueryList state and Popover transitions.
-        if (this.props.resetOnClose && this.queryList) {
+        // An edit in the still-focused input has already replaced the previous query.
+        if (this.props.resetOnClose && !this.isOpeningFromChange && this.queryList) {
             this.queryList.setQuery("", true);
         }
+        this.isOpeningFromChange = false;
         this.props.popoverProps?.onOpening?.(node);
     };
 
@@ -364,6 +375,19 @@ export class Suggest<T> extends AbstractPureComponent<SuggestProps<T>, SuggestSt
         }
         this.props.popoverProps?.onOpened?.(node);
     };
+
+    private getTargetChangeHandler =
+        (handleChange: React.ChangeEventHandler<HTMLInputElement>) => (event: React.ChangeEvent<HTMLInputElement>) => {
+            this.cancelSelectText?.();
+            this.maybeOpenPopover("change");
+            handleChange(event);
+        };
+
+    private getTargetClickHandler =
+        (handleClick?: React.MouseEventHandler<HTMLInputElement>) => (event: React.MouseEvent<HTMLInputElement>) => {
+            this.maybeOpenPopover("click");
+            handleClick?.(event);
+        };
 
     private getTargetKeyDownHandler = (
         handleQueryListKeyDown: React.EventHandler<React.KeyboardEvent<HTMLElement>>,
@@ -377,7 +401,8 @@ export class Suggest<T> extends AbstractPureComponent<SuggestProps<T>, SuggestSt
                 }
                 this.setState({ isOpen: false });
             } else if (
-                this.props.openOnKeyDown &&
+                !this.state.isOpen &&
+                (this.props.openOnKeyDown || e.key === "ArrowDown" || e.key === "ArrowUp") &&
                 e.key !== "Backspace" &&
                 e.key !== "ArrowLeft" &&
                 e.key !== "ArrowRight"
