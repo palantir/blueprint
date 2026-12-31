@@ -16,12 +16,18 @@
 
 import { getTimezoneOffset } from "date-fns-tz";
 
-import { describe, expect, it } from "@blueprintjs/test-commons/vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "@blueprintjs/test-commons/vitest";
 
-import { getCurrentTimezone } from "./getTimezone";
-import { convertDateToLocalEquivalentOfTimezoneTime, convertLocalDateToTimezoneTime } from "./timezoneUtils";
+import * as Timezone from "./getTimezone";
+import { TimePrecision } from "./timePrecision";
+import {
+    convertDateToLocalEquivalentOfTimezoneTime,
+    convertLocalDateToTimezoneTime,
+    getDateObjectFromIsoString,
+    getIsoEquivalentWithUpdatedTimezone,
+} from "./timezoneUtils";
 
-const CURRENT_TZ = getCurrentTimezone();
+const CURRENT_TZ = Timezone.getCurrentTimezone();
 // try to pick timezones which are different from the ones where developers live and where CI tests are run (UTC)
 const OSLO_TZ = "Europe/Oslo";
 const HAWAII_TZ = "Pacific/Honolulu";
@@ -119,6 +125,32 @@ describe("convertDateToLocalEquivalentOfTimezoneTime", () => {
             expectedDate.getHours() - getTimzoneOffsetRelativeToCurrentInHours(HAWAII_TZ, MOCK_SUMMER_DATE),
         );
         expect(checkIfDatesAreEqual(expectedDate, convertedDate)).toBe(true);
+    });
+});
+
+describe("UTC input during the repeated hour in New York", () => {
+    beforeAll(() => {
+        vi.stubEnv("TZ", "America/New_York");
+        // getCurrentTimezone has already cached the original system timezone.
+        vi.spyOn(Timezone, "getCurrentTimezone").mockReturnValue("America/New_York");
+    });
+
+    afterAll(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllEnvs();
+    });
+
+    // Both 05:00 and 06:00 UTC are 01:00 in New York when daylight saving time ends.
+    it("displays the second occurrence at its original UTC hour", () => {
+        const date = getDateObjectFromIsoString("2023-11-05T06:00:00Z", "Etc/UTC");
+        expect(date).toEqual(new Date(2023, 10, 5, 6));
+    });
+
+    it("preserves the selected UTC hour when formatting the input value", () => {
+        const date = new Date(2023, 10, 5, 6);
+        expect(getIsoEquivalentWithUpdatedTimezone(date, "Etc/UTC", TimePrecision.MINUTE)).toBe(
+            "2023-11-05T06:00+00:00",
+        );
     });
 });
 
